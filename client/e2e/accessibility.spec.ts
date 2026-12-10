@@ -380,7 +380,7 @@ test('landing motion stages entrances, scroll chrome, and the workflow trace', a
           return { color: style.backgroundColor, scale: matrix.isIdentity }
         }),
       )
-      .toEqual({ color: 'rgb(240, 165, 26)', scale: true })
+      .toEqual({ color: 'rgb(27, 6, 36)', scale: true })
     await workflow.getByRole('tab', { name: 'Report' }).click()
     await expect
       .poll(() =>
@@ -411,8 +411,8 @@ test('admin screens pass axe and keyboard quality gates at both viewports', asyn
       return { background: spine.backgroundColor, text: wordmark.color }
     })
   expect(utilityWordmarkColors).toEqual({
-    background: 'rgb(32, 52, 59)',
-    text: 'rgb(251, 252, 248)',
+    background: 'rgb(248, 246, 246)',
+    text: 'rgb(27, 6, 36)',
   })
 
   await exerciseKeyboardInteractions(page, { width: 360, height: 800 }, '201')

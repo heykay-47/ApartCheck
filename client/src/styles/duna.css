@@ -1,0 +1,377 @@
+/* Vendored verbatim from docs/design/reference.css (independent Duna-inspired system; docs/ is not tracked). Edit app styles in global.css, not here. */
+/* Independent Duna-inspired system. Load licensed fonts. */
+:root {
+  color-scheme: light;
+  --duna-palette-neutral-0: #FFFFFF;
+  --duna-palette-neutral-25: #FCFBFB;
+  --duna-palette-neutral-50: #F8F6F6;
+  --duna-palette-neutral-100: #F0EEED;
+  --duna-palette-neutral-200: #E0DDDC;
+  --duna-palette-neutral-300: #C7C3C1;
+  --duna-palette-neutral-400: #A5A09E;
+  --duna-palette-neutral-500: #847F7C;
+  --duna-palette-neutral-600: #67625F;
+  --duna-palette-neutral-700: #4C4744;
+  --duna-palette-neutral-800: #342F2C;
+  --duna-palette-neutral-900: #292421;
+  --duna-palette-plum-0: #FFFFFF;
+  --duna-palette-plum-25: #FDFAFF;
+  --duna-palette-plum-50: #FAF5FC;
+  --duna-palette-plum-100: #F2ECF6;
+  --duna-palette-plum-200: #E4DAE9;
+  --duna-palette-plum-300: #CBBFD2;
+  --duna-palette-plum-400: #AA9BB2;
+  --duna-palette-plum-500: #8A7993;
+  --duna-palette-plum-600: #6E5B77;
+  --duna-palette-plum-700: #533F5C;
+  --duna-palette-plum-800: #3B2745;
+  --duna-palette-plum-900: #25102E;
+  --duna-palette-plum-950: #1B0624;
+  --duna-palette-red-0: #FFFFFF;
+  --duna-palette-red-25: #FFFBFA;
+  --duna-palette-red-50: #FFF4F3;
+  --duna-palette-red-100: #FFE8E7;
+  --duna-palette-red-200: #FFD1CF;
+  --duna-palette-red-300: #FFAAA7;
+  --duna-palette-red-400: #F07878;
+  --duna-palette-red-500: #C83440;
+  --duna-palette-red-600: #B12534;
+  --duna-palette-red-700: #88071E;
+  --duna-palette-red-800: #600011;
+  --duna-palette-red-900: #3A0007;
+  --duna-palette-yellow-0: #FFFFFF;
+  --duna-palette-yellow-25: #FFFBF6;
+  --duna-palette-yellow-50: #FFF5E8;
+  --duna-palette-yellow-100: #FDECD5;
+  --duna-palette-yellow-200: #F1DABB;
+  --duna-palette-yellow-300: #DDBF95;
+  --duna-palette-yellow-400: #C09A65;
+  --duna-palette-yellow-500: #A27736;
+  --duna-palette-yellow-600: #926517;
+  --duna-palette-yellow-700: #614000;
+  --duna-palette-yellow-800: #432B00;
+  --duna-palette-yellow-900: #271700;
+  --duna-palette-green-0: #FFFFFF;
+  --duna-palette-green-25: #F5FEF9;
+  --duna-palette-green-50: #EDFBF3;
+  --duna-palette-green-100: #E0F4EA;
+  --duna-palette-green-200: #CAE6D7;
+  --duna-palette-green-300: #A9CEBB;
+  --duna-palette-green-400: #7FAE96;
+  --duna-palette-green-500: #578E74;
+  --duna-palette-green-600: #24684C;
+  --duna-palette-green-700: #14543B;
+  --duna-palette-green-800: #003B26;
+  --duna-palette-green-900: #002114;
+  --duna-palette-teal-0: #FFFFFF;
+  --duna-palette-teal-25: #F5FEFF;
+  --duna-palette-teal-50: #EBFAFC;
+  --duna-palette-teal-100: #DEF3F6;
+  --duna-palette-teal-200: #C7E4E9;
+  --duna-palette-teal-300: #A5CCD2;
+  --duna-palette-teal-400: #7AABB3;
+  --duna-palette-teal-500: #47848D;
+  --duna-palette-teal-600: #356D75;
+  --duna-palette-teal-700: #1E5057;
+  --duna-palette-teal-800: #0A373D;
+  --duna-palette-teal-900: #001F24;
+  --duna-color-text-strong: var(--duna-palette-neutral-800);
+  --duna-color-text-sub: var(--duna-palette-neutral-700);
+  --duna-color-text-disabled: var(--duna-palette-neutral-300);
+  --duna-color-text-white: var(--duna-palette-neutral-0);
+  --duna-color-text-inverse: var(--duna-palette-neutral-0);
+  --duna-color-bg-strong: var(--duna-palette-neutral-900);
+  --duna-color-bg-surface: var(--duna-palette-neutral-700);
+  --duna-color-bg-sub: var(--duna-palette-neutral-200);
+  --duna-color-bg-soft: var(--duna-palette-neutral-50);
+  --duna-color-bg-weak: var(--duna-palette-neutral-0);
+  --duna-color-stroke-strong: var(--duna-palette-neutral-800);
+  --duna-color-stroke-sub: var(--duna-palette-neutral-600);
+  --duna-color-stroke-soft: var(--duna-palette-neutral-200);
+  --duna-color-stroke-white: var(--duna-palette-neutral-0);
+  --duna-color-brand-color: var(--duna-palette-plum-950);
+  --duna-color-brand-text: var(--duna-palette-plum-950);
+  --duna-color-error-text: var(--duna-palette-red-700);
+  --duna-color-error-border: var(--duna-palette-red-500);
+  --duna-color-error-bg: var(--duna-palette-red-50);
+  --duna-color-warning-text: var(--duna-palette-yellow-700);
+  --duna-color-warning-border: var(--duna-palette-yellow-500);
+  --duna-color-warning-bg: var(--duna-palette-yellow-50);
+  --duna-color-success-text: var(--duna-palette-green-700);
+  --duna-color-success-border: var(--duna-palette-green-500);
+  --duna-color-success-bg: var(--duna-palette-green-50);
+  --duna-color-information-text: var(--duna-palette-teal-700);
+  --duna-color-information-border: var(--duna-palette-teal-500);
+  --duna-color-information-bg: var(--duna-palette-teal-50);
+  --duna-font-gt-america: "GT America", Inter, system-ui, -apple-system, Arial, sans-serif;
+  --duna-space-4: 4px;
+  --duna-space-8: 8px;
+  --duna-space-12: 12px;
+  --duna-space-16: 16px;
+  --duna-space-24: 24px;
+  --duna-space-32: 32px;
+  --duna-space-48: 48px;
+  --duna-space-64: 64px;
+  --duna-space-96: 96px;
+  --duna-space-120: 120px;
+  --duna-radius-none: 0px;
+  --duna-radius-small: 8px;
+  --duna-radius-card: 16px;
+  --duna-radius-large: 24px;
+  --duna-radius-pill: 9999px;
+  --duna-radius-buttons: var(--duna-radius-pill);
+  --duna-radius-inputs: var(--duna-radius-small);
+  --duna-radius-badges: var(--duna-radius-pill);
+  --duna-radius-tiles: var(--duna-radius-card);
+  --duna-radius-cards: var(--duna-radius-card);
+  --duna-radius-windows: var(--duna-radius-small);
+  --duna-radius-modals: var(--duna-radius-large);
+  --duna-radius-navigation: var(--duna-radius-none);
+  --duna-radius-large-panels: var(--duna-radius-large);
+  --duna-shadow-flat: none;
+  --duna-shadow-floating: rgba(45, 32, 50, 0.08) 0px 1px 2px -1px, rgba(45, 32, 50, 0.09) 0px 2px 7px -1px, rgba(45, 32, 50, 0.12) 0px 10px 30px -2px;
+  --duna-shadow-buttons: var(--duna-shadow-flat);
+  --duna-shadow-inputs: var(--duna-shadow-flat);
+  --duna-shadow-cards: var(--duna-shadow-flat);
+  --duna-shadow-tiles: var(--duna-shadow-flat);
+  --duna-shadow-windows: var(--duna-shadow-flat);
+  --duna-shadow-modals: var(--duna-shadow-floating);
+  --duna-shadow-popovers: var(--duna-shadow-floating);
+  --duna-shadow-navigation: var(--duna-shadow-flat);
+  --duna-shadow-sections: var(--duna-shadow-flat);
+  --duna-layout-content-max: 1280px;
+  --duna-layout-panel-padding: 24px;
+  --duna-layout-element-gap: 16px;
+  --duna-layout-section-gap: 96px;
+  --duna-layout-mobile-gutter: 16px;
+  --duna-layout-mobile-section-gap: 48px;
+  --duna-interaction-control-height: 44px;
+  --duna-interaction-focus-width: 2px;
+  --duna-interaction-focus-offset: 3px;
+  --duna-interaction-disabled-opacity: 0.4;
+  --duna-interaction-transition: 160ms;
+  --duna-interaction-focus-color: var(--duna-color-stroke-strong);
+  --duna-interaction-error-border: var(--duna-color-error-border);
+}
+:root {
+  --duna-type-hero-4-size: 72px;
+  --duna-type-hero-4-weight: 400;
+  --duna-type-hero-4-line: 1.0;
+  --duna-type-hero-4-tracking: -4.3px;
+  --duna-type-headings-7-size: 44px;
+  --duna-type-headings-7-weight: 400;
+  --duna-type-headings-7-line: 1.1;
+  --duna-type-headings-7-tracking: -2.2px;
+  --duna-type-body-15-size: 22px;
+  --duna-type-body-15-weight: 400;
+  --duna-type-body-15-line: 1.2;
+  --duna-type-body-15-tracking: -0.4px;
+  --duna-type-body-10-size: 20px;
+  --duna-type-body-10-weight: 400;
+  --duna-type-body-10-line: 1.4;
+  --duna-type-body-10-tracking: -0.4px;
+  --duna-type-body-10-weight-500-size: 20px;
+  --duna-type-body-10-weight-500-weight: 500;
+  --duna-type-body-10-weight-500-line: 1.4;
+  --duna-type-body-10-weight-500-tracking: -0.4px;
+  --duna-type-body-9-size: 18px;
+  --duna-type-body-9-weight: 400;
+  --duna-type-body-9-line: 1.2;
+  --duna-type-body-9-tracking: -0.2px;
+  --duna-type-body-9-weight-500-size: 18px;
+  --duna-type-body-9-weight-500-weight: 500;
+  --duna-type-body-9-weight-500-line: 1.2;
+  --duna-type-body-9-weight-500-tracking: -0.2px;
+  --duna-type-body-1-size: 16px;
+  --duna-type-body-1-weight: 400;
+  --duna-type-body-1-line: 1.5;
+  --duna-type-body-1-tracking: -0.2px;
+  --duna-type-body-1-weight-500-size: 16px;
+  --duna-type-body-1-weight-500-weight: 500;
+  --duna-type-body-1-weight-500-line: 1.5;
+  --duna-type-body-1-weight-500-tracking: -0.2px;
+  --duna-type-body-8-size: 80px;
+  --duna-type-body-8-weight: 500;
+  --duna-type-body-8-line: 1.0;
+  --duna-type-body-8-tracking: 0px;
+  --duna-type-headings-11-size: 32px;
+  --duna-type-headings-11-weight: 400;
+  --duna-type-headings-11-line: 1.2;
+  --duna-type-headings-11-tracking: -1px;
+  --duna-type-body-5-size: 24px;
+  --duna-type-body-5-weight: 400;
+  --duna-type-body-5-line: 1.4;
+  --duna-type-body-5-tracking: -0.7px;
+  --duna-type-body-6-size: 20px;
+  --duna-type-body-6-weight: 400;
+  --duna-type-body-6-line: 1.0;
+  --duna-type-body-6-tracking: -0.6px;
+  --duna-type-body-2-size: 16px;
+  --duna-type-body-2-weight: 400;
+  --duna-type-body-2-line: 1.0;
+  --duna-type-body-2-tracking: -0.2px;
+  --duna-type-body-18-size: 16px;
+  --duna-type-body-18-weight: 400;
+  --duna-type-body-18-line: 1.6;
+  --duna-type-body-18-tracking: 0px;
+  --duna-type-other-12-size: 14px;
+  --duna-type-other-12-weight: 400;
+  --duna-type-other-12-line: 1.7;
+  --duna-type-other-12-tracking: 0px;
+  --duna-type-other-16-size: 12px;
+  --duna-type-other-16-weight: 400;
+  --duna-type-other-16-line: 1.3;
+  --duna-type-other-16-tracking: 0.2px;
+}
+@media (max-width: 767px) {
+:root {
+  --duna-type-hero-4-size: 44px;
+  --duna-type-hero-4-weight: 400;
+  --duna-type-hero-4-line: 1.1;
+  --duna-type-hero-4-tracking: -1.8px;
+  --duna-type-headings-7-size: 36px;
+  --duna-type-headings-7-weight: 400;
+  --duna-type-headings-7-line: 1.1;
+  --duna-type-headings-7-tracking: -1.8px;
+  --duna-type-body-15-size: 18px;
+  --duna-type-body-15-weight: 400;
+  --duna-type-body-15-line: 1.2;
+  --duna-type-body-15-tracking: -0.4px;
+  --duna-type-body-10-size: 20px;
+  --duna-type-body-10-weight: 400;
+  --duna-type-body-10-line: 1.4;
+  --duna-type-body-10-tracking: -0.4px;
+  --duna-type-body-10-weight-500-size: 20px;
+  --duna-type-body-10-weight-500-weight: 500;
+  --duna-type-body-10-weight-500-line: 1.4;
+  --duna-type-body-10-weight-500-tracking: -0.4px;
+  --duna-type-body-9-size: 18px;
+  --duna-type-body-9-weight: 400;
+  --duna-type-body-9-line: 1.2;
+  --duna-type-body-9-tracking: -0.2px;
+  --duna-type-body-9-weight-500-size: 18px;
+  --duna-type-body-9-weight-500-weight: 500;
+  --duna-type-body-9-weight-500-line: 1.2;
+  --duna-type-body-9-weight-500-tracking: -0.2px;
+  --duna-type-body-1-size: 16px;
+  --duna-type-body-1-weight: 400;
+  --duna-type-body-1-line: 1.5;
+  --duna-type-body-1-tracking: -0.4px;
+  --duna-type-body-1-weight-500-size: 16px;
+  --duna-type-body-1-weight-500-weight: 500;
+  --duna-type-body-1-weight-500-line: 1.5;
+  --duna-type-body-1-weight-500-tracking: -0.4px;
+  --duna-type-body-8-size: 32px;
+  --duna-type-body-8-weight: 500;
+  --duna-type-body-8-line: 1.2;
+  --duna-type-body-8-tracking: 0px;
+  --duna-type-headings-11-size: 22px;
+  --duna-type-headings-11-weight: 400;
+  --duna-type-headings-11-line: 1.2;
+  --duna-type-headings-11-tracking: -0.7px;
+  --duna-type-body-6-size: 20px;
+  --duna-type-body-6-weight: 400;
+  --duna-type-body-6-line: 1.0;
+  --duna-type-body-6-tracking: -0.5px;
+  --duna-type-body-5-size: 18px;
+  --duna-type-body-5-weight: 400;
+  --duna-type-body-5-line: 1.5;
+  --duna-type-body-5-tracking: -0.4px;
+  --duna-type-body-2-size: 16px;
+  --duna-type-body-2-weight: 400;
+  --duna-type-body-2-line: 1.0;
+  --duna-type-body-2-tracking: -0.5px;
+  --duna-type-body-18-size: 16px;
+  --duna-type-body-18-weight: 400;
+  --duna-type-body-18-line: 1.6;
+  --duna-type-body-18-tracking: 0px;
+  --duna-type-other-12-size: 14px;
+  --duna-type-other-12-weight: 400;
+  --duna-type-other-12-line: 1.7;
+  --duna-type-other-12-tracking: 0px;
+  --duna-type-other-16-size: 12px;
+  --duna-type-other-16-weight: 400;
+  --duna-type-other-16-line: 1.3;
+  --duna-type-other-16-tracking: 0.2px;
+}
+}
+.type-hero-4 { font-family:var(--duna-font-gt-america);font-size:var(--duna-type-hero-4-size);font-weight:var(--duna-type-hero-4-weight);line-height:var(--duna-type-hero-4-line);letter-spacing:var(--duna-type-hero-4-tracking); }
+.type-headings-7 { font-family:var(--duna-font-gt-america);font-size:var(--duna-type-headings-7-size);font-weight:var(--duna-type-headings-7-weight);line-height:var(--duna-type-headings-7-line);letter-spacing:var(--duna-type-headings-7-tracking); }
+.type-body-15 { font-family:var(--duna-font-gt-america);font-size:var(--duna-type-body-15-size);font-weight:var(--duna-type-body-15-weight);line-height:var(--duna-type-body-15-line);letter-spacing:var(--duna-type-body-15-tracking); }
+.type-body-10 { font-family:var(--duna-font-gt-america);font-size:var(--duna-type-body-10-size);font-weight:var(--duna-type-body-10-weight);line-height:var(--duna-type-body-10-line);letter-spacing:var(--duna-type-body-10-tracking); }
+.type-body-10-weight-500 { font-family:var(--duna-font-gt-america);font-size:var(--duna-type-body-10-weight-500-size);font-weight:var(--duna-type-body-10-weight-500-weight);line-height:var(--duna-type-body-10-weight-500-line);letter-spacing:var(--duna-type-body-10-weight-500-tracking); }
+.type-body-9 { font-family:var(--duna-font-gt-america);font-size:var(--duna-type-body-9-size);font-weight:var(--duna-type-body-9-weight);line-height:var(--duna-type-body-9-line);letter-spacing:var(--duna-type-body-9-tracking); }
+.type-body-9-weight-500 { font-family:var(--duna-font-gt-america);font-size:var(--duna-type-body-9-weight-500-size);font-weight:var(--duna-type-body-9-weight-500-weight);line-height:var(--duna-type-body-9-weight-500-line);letter-spacing:var(--duna-type-body-9-weight-500-tracking); }
+.type-body-1 { font-family:var(--duna-font-gt-america);font-size:var(--duna-type-body-1-size);font-weight:var(--duna-type-body-1-weight);line-height:var(--duna-type-body-1-line);letter-spacing:var(--duna-type-body-1-tracking); }
+.type-body-1-weight-500 { font-family:var(--duna-font-gt-america);font-size:var(--duna-type-body-1-weight-500-size);font-weight:var(--duna-type-body-1-weight-500-weight);line-height:var(--duna-type-body-1-weight-500-line);letter-spacing:var(--duna-type-body-1-weight-500-tracking); }
+.type-body-8 { font-family:var(--duna-font-gt-america);font-size:var(--duna-type-body-8-size);font-weight:var(--duna-type-body-8-weight);line-height:var(--duna-type-body-8-line);letter-spacing:var(--duna-type-body-8-tracking); }
+.type-headings-11 { font-family:var(--duna-font-gt-america);font-size:var(--duna-type-headings-11-size);font-weight:var(--duna-type-headings-11-weight);line-height:var(--duna-type-headings-11-line);letter-spacing:var(--duna-type-headings-11-tracking); }
+.type-body-5 { font-family:var(--duna-font-gt-america);font-size:var(--duna-type-body-5-size);font-weight:var(--duna-type-body-5-weight);line-height:var(--duna-type-body-5-line);letter-spacing:var(--duna-type-body-5-tracking); }
+.type-body-6 { font-family:var(--duna-font-gt-america);font-size:var(--duna-type-body-6-size);font-weight:var(--duna-type-body-6-weight);line-height:var(--duna-type-body-6-line);letter-spacing:var(--duna-type-body-6-tracking); }
+.type-body-2 { font-family:var(--duna-font-gt-america);font-size:var(--duna-type-body-2-size);font-weight:var(--duna-type-body-2-weight);line-height:var(--duna-type-body-2-line);letter-spacing:var(--duna-type-body-2-tracking); }
+.type-body-18 { font-family:var(--duna-font-gt-america);font-size:var(--duna-type-body-18-size);font-weight:var(--duna-type-body-18-weight);line-height:var(--duna-type-body-18-line);letter-spacing:var(--duna-type-body-18-tracking); }
+.type-other-12 { font-family:var(--duna-font-gt-america);font-size:var(--duna-type-other-12-size);font-weight:var(--duna-type-other-12-weight);line-height:var(--duna-type-other-12-line);letter-spacing:var(--duna-type-other-12-tracking); }
+.type-other-16 { font-family:var(--duna-font-gt-america);font-size:var(--duna-type-other-16-size);font-weight:var(--duna-type-other-16-weight);line-height:var(--duna-type-other-16-line);letter-spacing:var(--duna-type-other-16-tracking); }
+
+body { margin:0;background:var(--duna-color-bg-weak);color:var(--duna-color-text-strong);font-family:var(--duna-font-gt-america);line-height:1.5; }
+.container { width:min(calc(100% - 48px),var(--duna-layout-content-max));margin-inline:auto; }
+.section { padding-block:var(--duna-layout-section-gap); }
+.card { padding:var(--duna-layout-panel-padding);background:var(--duna-color-bg-soft);border:1px solid var(--duna-color-stroke-soft);border-radius:var(--duna-radius-cards);box-shadow:var(--duna-shadow-cards); }
+.button,.input { box-sizing:border-box;min-height:var(--duna-interaction-control-height);font:var(--duna-type-body-2-weight) 16px/1.5 var(--duna-font-gt-america); }
+.button { box-shadow:var(--duna-shadow-buttons);padding:8px 16px;border:1px solid transparent;border-radius:var(--duna-radius-buttons);background:var(--duna-color-bg-strong);color:var(--duna-color-text-inverse);cursor:pointer; }
+.button:hover:not(:disabled) { background:var(--duna-color-bg-surface); }
+.button:active:not(:disabled) { background:var(--duna-color-bg-strong);box-shadow:inset 0 0 0 1px currentColor; }
+.input { box-shadow:var(--duna-shadow-inputs);width:100%;padding:8px 12px;border:1px solid var(--duna-color-stroke-sub);border-radius:var(--duna-radius-inputs);background:var(--duna-color-bg-sub);color:var(--duna-color-text-strong); }
+.input::placeholder { color:var(--duna-color-text-sub); }
+:where(a,button,input,select,textarea,[tabindex]):focus-visible { outline:var(--duna-interaction-focus-width) solid var(--duna-color-stroke-strong);outline-offset:var(--duna-interaction-focus-offset); }
+:disabled,[aria-disabled="true"] { opacity:var(--duna-interaction-disabled-opacity);cursor:not-allowed; }
+[aria-invalid="true"] { border-color:var(--duna-color-error-border); }
+[aria-busy="true"] { cursor:progress; }
+@media(max-width:767px) { :root { --duna-layout-panel-padding:16px;--duna-layout-section-gap:var(--duna-layout-mobile-section-gap); } .container { width:calc(100% - 2 * var(--duna-layout-mobile-gutter)); } }
+@media(prefers-reduced-motion:reduce) { .button,.input { transition:none;animation:none; } }
+.button {font-family:var(--duna-font-gt-america);font-size:var(--duna-type-body-2-size);font-weight:var(--duna-type-body-2-weight);line-height:var(--duna-type-body-2-line);letter-spacing:var(--duna-type-body-2-tracking);}
+.button--large {font-family:var(--duna-font-gt-america);font-size:var(--duna-type-body-6-size);font-weight:var(--duna-type-body-6-weight);line-height:var(--duna-type-body-6-line);letter-spacing:var(--duna-type-body-6-tracking);}
+.feedback-error {color:var(--duna-color-error-text);background:var(--duna-color-error-bg);border:1px solid var(--duna-color-error-border);padding:16px;border-radius:var(--duna-radius-inputs);}
+.feedback-warning {color:var(--duna-color-warning-text);background:var(--duna-color-warning-bg);border:1px solid var(--duna-color-warning-border);padding:16px;border-radius:var(--duna-radius-inputs);}
+.feedback-success {color:var(--duna-color-success-text);background:var(--duna-color-success-bg);border:1px solid var(--duna-color-success-border);padding:16px;border-radius:var(--duna-radius-inputs);}
+.feedback-information {color:var(--duna-color-information-text);background:var(--duna-color-information-bg);border:1px solid var(--duna-color-information-border);padding:16px;border-radius:var(--duna-radius-inputs);}
+
+/* stylemoth-token-completeness:start */
+:root {
+  --duna-radius-use-buttons: var(--duna-radius-pill);
+  --duna-radius-use-inputs: var(--duna-radius-small);
+  --duna-radius-use-badges: var(--duna-radius-pill);
+  --duna-radius-use-tiles: var(--duna-radius-card);
+  --duna-radius-use-cards: var(--duna-radius-card);
+  --duna-radius-use-windows: var(--duna-radius-small);
+  --duna-radius-use-modals: var(--duna-radius-large);
+  --duna-radius-use-navigation: var(--duna-radius-none);
+  --duna-radius-use-large-panels: var(--duna-radius-large);
+  --duna-shadow-use-buttons: var(--duna-shadow-flat);
+  --duna-shadow-use-inputs: var(--duna-shadow-flat);
+  --duna-shadow-use-cards: var(--duna-shadow-flat);
+  --duna-shadow-use-tiles: var(--duna-shadow-flat);
+  --duna-shadow-use-windows: var(--duna-shadow-flat);
+  --duna-shadow-use-modals: var(--duna-shadow-floating);
+  --duna-shadow-use-popovers: var(--duna-shadow-floating);
+  --duna-shadow-use-navigation: var(--duna-shadow-flat);
+  --duna-shadow-use-sections: var(--duna-shadow-flat);
+  --duna-type-hero-4-family: var(--duna-font-gt-america);
+  --duna-type-headings-7-family: var(--duna-font-gt-america);
+  --duna-type-body-15-family: var(--duna-font-gt-america);
+  --duna-type-body-10-family: var(--duna-font-gt-america);
+  --duna-type-body-10-weight-500-family: var(--duna-font-gt-america);
+  --duna-type-body-9-family: var(--duna-font-gt-america);
+  --duna-type-body-9-weight-500-family: var(--duna-font-gt-america);
+  --duna-type-body-1-family: var(--duna-font-gt-america);
+  --duna-type-body-1-weight-500-family: var(--duna-font-gt-america);
+  --duna-type-body-8-family: var(--duna-font-gt-america);
+  --duna-type-headings-11-family: var(--duna-font-gt-america);
+  --duna-type-body-5-family: var(--duna-font-gt-america);
+  --duna-type-body-6-family: var(--duna-font-gt-america);
+  --duna-type-body-2-family: var(--duna-font-gt-america);
+  --duna-type-body-18-family: var(--duna-font-gt-america);
+  --duna-type-other-12-family: var(--duna-font-gt-america);
+  --duna-type-other-16-family: var(--duna-font-gt-america);
+}
+/* stylemoth-token-completeness:end */

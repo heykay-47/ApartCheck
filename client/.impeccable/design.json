@@ -1,309 +1,581 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-08-17T17:50:46.000Z",
+  "generatedAt": "2026-12-10T00:00:00.000Z",
   "title": "Design System: ApartCheck",
   "extensions": {
     "colorMeta": {
-      "plaster": {
+      "text-strong": {
         "role": "neutral",
-        "displayName": "Plaster Field",
-        "canonical": "#eef0ec",
+        "displayName": "Warm Ink",
+        "canonical": "#342F2C",
+        "source": "--duna-color-text-strong",
         "tonalRamp": [
-          "#202521",
-          "#3d443e",
-          "#5d665e",
-          "#7f897f",
-          "#a4ada4",
-          "#c9cec8",
-          "#eef0ec",
-          "#f8f9f6"
+          "#292421",
+          "#342F2C",
+          "#4C4744",
+          "#847F7C",
+          "#C7C3C1",
+          "#E0DDDC",
+          "#F8F6F6",
+          "#FFFFFF"
         ]
       },
-      "chalk": {
+      "text-sub": {
         "role": "neutral",
-        "displayName": "Chalk Stock",
-        "canonical": "#fbfcf8",
+        "displayName": "Muted Ink",
+        "canonical": "#4C4744",
+        "source": "--duna-color-text-sub",
         "tonalRamp": [
-          "#222421",
-          "#41443f",
-          "#62665f",
-          "#858a82",
-          "#aaaea6",
-          "#d0d3cc",
-          "#eff1eb",
-          "#fbfcf8"
+          "#292421",
+          "#342F2C",
+          "#4C4744",
+          "#847F7C",
+          "#C7C3C1",
+          "#E0DDDC",
+          "#F8F6F6",
+          "#FFFFFF"
         ]
       },
-      "slate": {
+      "text-disabled": {
         "role": "neutral",
-        "displayName": "Monsoon Slate",
-        "canonical": "#20343b",
+        "displayName": "Disabled Ink",
+        "canonical": "#C7C3C1",
+        "source": "--duna-color-text-disabled",
         "tonalRamp": [
-          "#101a1e",
-          "#20343b",
-          "#3e535b",
-          "#5e747c",
-          "#81969d",
-          "#a6b8bd",
-          "#cedadd",
-          "#eef3f4"
+          "#292421",
+          "#342F2C",
+          "#4C4744",
+          "#847F7C",
+          "#C7C3C1",
+          "#E0DDDC",
+          "#F8F6F6",
+          "#FFFFFF"
         ]
       },
-      "pump": {
+      "text-inverse": {
+        "role": "neutral",
+        "displayName": "Inverse White",
+        "canonical": "#FFFFFF",
+        "source": "--duna-color-text-inverse",
+        "tonalRamp": [
+          "#292421",
+          "#342F2C",
+          "#4C4744",
+          "#847F7C",
+          "#C7C3C1",
+          "#E0DDDC",
+          "#F8F6F6",
+          "#FFFFFF"
+        ]
+      },
+      "bg-weak": {
+        "role": "neutral",
+        "displayName": "Paper White",
+        "canonical": "#FFFFFF",
+        "source": "--duna-color-bg-weak",
+        "tonalRamp": [
+          "#292421",
+          "#342F2C",
+          "#4C4744",
+          "#847F7C",
+          "#C7C3C1",
+          "#E0DDDC",
+          "#F8F6F6",
+          "#FFFFFF"
+        ]
+      },
+      "bg-soft": {
+        "role": "neutral",
+        "displayName": "Soft Panel",
+        "canonical": "#F8F6F6",
+        "source": "--duna-color-bg-soft",
+        "tonalRamp": [
+          "#292421",
+          "#342F2C",
+          "#4C4744",
+          "#847F7C",
+          "#C7C3C1",
+          "#E0DDDC",
+          "#F8F6F6",
+          "#FFFFFF"
+        ]
+      },
+      "bg-sub": {
+        "role": "neutral",
+        "displayName": "Field Gray",
+        "canonical": "#E0DDDC",
+        "source": "--duna-color-bg-sub",
+        "tonalRamp": [
+          "#292421",
+          "#342F2C",
+          "#4C4744",
+          "#847F7C",
+          "#C7C3C1",
+          "#E0DDDC",
+          "#F8F6F6",
+          "#FFFFFF"
+        ]
+      },
+      "bg-surface": {
+        "role": "neutral",
+        "displayName": "Hover Umber",
+        "canonical": "#4C4744",
+        "source": "--duna-color-bg-surface",
+        "tonalRamp": [
+          "#292421",
+          "#342F2C",
+          "#4C4744",
+          "#847F7C",
+          "#C7C3C1",
+          "#E0DDDC",
+          "#F8F6F6",
+          "#FFFFFF"
+        ]
+      },
+      "bg-strong": {
+        "role": "neutral",
+        "displayName": "Deep Umber",
+        "canonical": "#292421",
+        "source": "--duna-color-bg-strong",
+        "tonalRamp": [
+          "#292421",
+          "#342F2C",
+          "#4C4744",
+          "#847F7C",
+          "#C7C3C1",
+          "#E0DDDC",
+          "#F8F6F6",
+          "#FFFFFF"
+        ]
+      },
+      "stroke-strong": {
+        "role": "neutral",
+        "displayName": "Strong Edge",
+        "canonical": "#342F2C",
+        "source": "--duna-color-stroke-strong",
+        "tonalRamp": [
+          "#292421",
+          "#342F2C",
+          "#4C4744",
+          "#847F7C",
+          "#C7C3C1",
+          "#E0DDDC",
+          "#F8F6F6",
+          "#FFFFFF"
+        ]
+      },
+      "stroke-sub": {
+        "role": "neutral",
+        "displayName": "Sub Edge",
+        "canonical": "#67625F",
+        "source": "--duna-color-stroke-sub",
+        "tonalRamp": [
+          "#292421",
+          "#342F2C",
+          "#4C4744",
+          "#847F7C",
+          "#C7C3C1",
+          "#E0DDDC",
+          "#F8F6F6",
+          "#FFFFFF"
+        ]
+      },
+      "stroke-soft": {
+        "role": "neutral",
+        "displayName": "Soft Edge",
+        "canonical": "#E0DDDC",
+        "source": "--duna-color-stroke-soft",
+        "tonalRamp": [
+          "#292421",
+          "#342F2C",
+          "#4C4744",
+          "#847F7C",
+          "#C7C3C1",
+          "#E0DDDC",
+          "#F8F6F6",
+          "#FFFFFF"
+        ]
+      },
+      "stroke-white": {
+        "role": "neutral",
+        "displayName": "White Edge",
+        "canonical": "#FFFFFF",
+        "source": "--duna-color-stroke-white",
+        "tonalRamp": [
+          "#292421",
+          "#342F2C",
+          "#4C4744",
+          "#847F7C",
+          "#C7C3C1",
+          "#E0DDDC",
+          "#F8F6F6",
+          "#FFFFFF"
+        ]
+      },
+      "brand-color": {
         "role": "primary",
-        "displayName": "Pump Blue",
-        "canonical": "#315c66",
+        "displayName": "Deep Plum",
+        "canonical": "#1B0624",
+        "source": "--duna-color-brand-color",
         "tonalRamp": [
-          "#172d33",
-          "#315c66",
-          "#4e7b85",
-          "#6e9ca6",
-          "#91bec7",
-          "#b6dce2",
-          "#d8f0f3",
-          "#effafb"
+          "#1B0624",
+          "#25102E",
+          "#3B2745",
+          "#6E5B77",
+          "#AA9BB2",
+          "#E4DAE9",
+          "#FAF5FC",
+          "#FDFAFF"
         ]
       },
-      "marigold": {
-        "role": "secondary",
-        "displayName": "Marigold Trace",
-        "canonical": "#f2b134",
+      "error-text": {
+        "role": "feedback",
+        "displayName": "Error Text",
+        "canonical": "#88071E",
+        "source": "--duna-color-error-text",
         "tonalRamp": [
-          "#352407",
-          "#64460c",
-          "#956b16",
-          "#c79223",
-          "#f2b134",
-          "#f7c968",
-          "#fbe2a2",
-          "#fff5dc"
+          "#3A0007",
+          "#88071E",
+          "#B12534",
+          "#C83440",
+          "#F07878",
+          "#FFD1CF",
+          "#FFF4F3",
+          "#FFFBFA"
         ]
       },
-      "verified": {
-        "role": "secondary",
-        "displayName": "Verified Green",
-        "canonical": "#237a63",
+      "error-border": {
+        "role": "feedback",
+        "displayName": "Error Border",
+        "canonical": "#C83440",
+        "source": "--duna-color-error-border",
         "tonalRamp": [
-          "#0c281f",
-          "#164d3e",
-          "#237a63",
-          "#429b83",
-          "#69bba5",
-          "#98d6c5",
-          "#c7ece1",
-          "#ecfaf5"
+          "#3A0007",
+          "#88071E",
+          "#B12534",
+          "#C83440",
+          "#F07878",
+          "#FFD1CF",
+          "#FFF4F3",
+          "#FFFBFA"
         ]
       },
-      "error": {
-        "role": "secondary",
-        "displayName": "Record Error",
-        "canonical": "#a32626",
+      "error-bg": {
+        "role": "feedback",
+        "displayName": "Error Bg",
+        "canonical": "#FFF4F3",
+        "source": "--duna-color-error-bg",
         "tonalRamp": [
-          "#330909",
-          "#641313",
-          "#8a1e1e",
-          "#a32626",
-          "#c34a4a",
-          "#df7b7b",
-          "#efb3b3",
-          "#fbe8e8"
+          "#3A0007",
+          "#88071E",
+          "#B12534",
+          "#C83440",
+          "#F07878",
+          "#FFD1CF",
+          "#FFF4F3",
+          "#FFFBFA"
         ]
       },
-      "white": {
-        "role": "neutral",
-        "displayName": "QR White",
-        "canonical": "#ffffff",
+      "warning-text": {
+        "role": "feedback",
+        "displayName": "Warning Text",
+        "canonical": "#614000",
+        "source": "--duna-color-warning-text",
         "tonalRamp": [
-          "#262626",
-          "#4a4a4a",
-          "#707070",
-          "#979797",
-          "#bdbdbd",
-          "#dedede",
-          "#f2f2f2",
-          "#ffffff"
+          "#271700",
+          "#614000",
+          "#926517",
+          "#A27736",
+          "#C09A65",
+          "#F1DABB",
+          "#FFF5E8",
+          "#FFFBF6"
         ]
       },
-      "landing-ink": {
-        "role": "neutral",
-        "displayName": "Landing Graphite",
-        "canonical": "#171a18",
+      "warning-border": {
+        "role": "feedback",
+        "displayName": "Warning Border",
+        "canonical": "#A27736",
+        "source": "--duna-color-warning-border",
         "tonalRamp": [
-          "#0d0e0d",
-          "#171a18",
-          "#363a37",
-          "#555a56",
-          "#777c77",
-          "#a0a49f",
-          "#cbd0ca",
-          "#f1f3ef"
+          "#271700",
+          "#614000",
+          "#926517",
+          "#A27736",
+          "#C09A65",
+          "#F1DABB",
+          "#FFF5E8",
+          "#FFFBF6"
         ]
       },
-      "landing-muted": {
-        "role": "neutral",
-        "displayName": "Landing Muted Ink",
-        "canonical": "#626761",
+      "warning-bg": {
+        "role": "feedback",
+        "displayName": "Warning Bg",
+        "canonical": "#FFF5E8",
+        "source": "--duna-color-warning-bg",
         "tonalRamp": [
-          "#20231f",
-          "#343833",
-          "#4a504a",
-          "#626761",
-          "#858a84",
-          "#a9aea8",
-          "#d1d5cf",
-          "#f2f4ef"
+          "#271700",
+          "#614000",
+          "#926517",
+          "#A27736",
+          "#C09A65",
+          "#F1DABB",
+          "#FFF5E8",
+          "#FFFBF6"
         ]
       },
-      "landing-line": {
-        "role": "neutral",
-        "displayName": "Landing Rule",
-        "canonical": "#d9ddd7",
+      "success-text": {
+        "role": "feedback",
+        "displayName": "Success Text",
+        "canonical": "#14543B",
+        "source": "--duna-color-success-text",
         "tonalRamp": [
-          "#222522",
-          "#414640",
-          "#626861",
-          "#858b84",
-          "#aab0a9",
-          "#c1c6c0",
-          "#d9ddd7",
-          "#f4f6f1"
+          "#002114",
+          "#14543B",
+          "#24684C",
+          "#578E74",
+          "#7FAE96",
+          "#CAE6D7",
+          "#EDFBF3",
+          "#F5FEF9"
         ]
       },
-      "landing-paper": {
-        "role": "neutral",
-        "displayName": "Landing Paper",
-        "canonical": "#f7f8f4",
+      "success-border": {
+        "role": "feedback",
+        "displayName": "Success Border",
+        "canonical": "#578E74",
+        "source": "--duna-color-success-border",
         "tonalRamp": [
-          "#222522",
-          "#414641",
-          "#626861",
-          "#858b84",
-          "#aab0aa",
-          "#cdd2cb",
-          "#e7eae4",
-          "#f7f8f4"
+          "#002114",
+          "#14543B",
+          "#24684C",
+          "#578E74",
+          "#7FAE96",
+          "#CAE6D7",
+          "#EDFBF3",
+          "#F5FEF9"
         ]
       },
-      "landing-panel": {
-        "role": "neutral",
-        "displayName": "Landing Panel",
-        "canonical": "#ffffff",
+      "success-bg": {
+        "role": "feedback",
+        "displayName": "Success Bg",
+        "canonical": "#EDFBF3",
+        "source": "--duna-color-success-bg",
         "tonalRamp": [
-          "#262626",
-          "#4a4a4a",
-          "#707070",
-          "#979797",
-          "#bdbdbd",
-          "#dedede",
-          "#f2f2f2",
-          "#ffffff"
+          "#002114",
+          "#14543B",
+          "#24684C",
+          "#578E74",
+          "#7FAE96",
+          "#CAE6D7",
+          "#EDFBF3",
+          "#F5FEF9"
         ]
       },
-      "landing-accent": {
-        "role": "secondary",
-        "displayName": "Landing Signal Amber",
-        "canonical": "#f0a51a",
+      "information-text": {
+        "role": "feedback",
+        "displayName": "Information Text",
+        "canonical": "#1E5057",
+        "source": "--duna-color-information-text",
         "tonalRamp": [
-          "#332406",
-          "#60450b",
-          "#8f6814",
-          "#bd8b1d",
-          "#f0a51a",
-          "#f6c35b",
-          "#fbe0a0",
-          "#fff5dc"
+          "#001F24",
+          "#1E5057",
+          "#356D75",
+          "#47848D",
+          "#7AABB3",
+          "#C7E4E9",
+          "#EBFAFC",
+          "#F5FEFF"
         ]
       },
-      "landing-deep": {
-        "role": "neutral",
-        "displayName": "Landing Deep Graphite",
-        "canonical": "#27332f",
+      "information-border": {
+        "role": "feedback",
+        "displayName": "Information Border",
+        "canonical": "#47848D",
+        "source": "--duna-color-information-border",
         "tonalRamp": [
-          "#131a18",
-          "#27332f",
-          "#414d48",
-          "#5c6862",
-          "#7b8580",
-          "#a1aaa5",
-          "#cbd1cd",
-          "#eff2ef"
+          "#001F24",
+          "#1E5057",
+          "#356D75",
+          "#47848D",
+          "#7AABB3",
+          "#C7E4E9",
+          "#EBFAFC",
+          "#F5FEFF"
+        ]
+      },
+      "information-bg": {
+        "role": "feedback",
+        "displayName": "Information Bg",
+        "canonical": "#EBFAFC",
+        "source": "--duna-color-information-bg",
+        "tonalRamp": [
+          "#001F24",
+          "#1E5057",
+          "#356D75",
+          "#47848D",
+          "#7AABB3",
+          "#C7E4E9",
+          "#EBFAFC",
+          "#F5FEFF"
         ]
       }
     },
     "typographyMeta": {
-      "display": {
-        "displayName": "Display",
-        "purpose": "Oversized section statements in condensed industrial type."
+      "hero": {
+        "displayName": "Hero",
+        "purpose": "Landing H1 only; hero-4, 44px below 768px."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "The compact first-viewport statement."
+        "purpose": "Authenticated page titles and landing section H2s; headings-7, 36px on mobile."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Record and operational section titles."
+        "purpose": "Asset name on the identity plate, landing benefit titles, preview Ticket title; headings-11, 22px on mobile."
+      },
+      "section-title": {
+        "displayName": "Section Title",
+        "purpose": "Section, panel, history and dialog titles; body-15, 18px on mobile."
+      },
+      "landing-lead": {
+        "displayName": "Landing Lead",
+        "purpose": "Landing hero supporting sentence; body-5, 18px on mobile."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Page lede and landing section intros; body-10."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "App-shell ApartCheck wordmark in Deep Plum; body-10 weight 500."
+      },
+      "subsection": {
+        "displayName": "Subsection",
+        "purpose": "Evidence subsection titles and the landing masthead wordmark; body-9 weight 500."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Readable instructions, explanations, and evidence."
+        "purpose": "All reading text and form values; body-1."
+      },
+      "body-emphasis": {
+        "displayName": "Body Emphasis",
+        "purpose": "Field labels, short row emphasis, active navigation; body-1 weight 500."
+      },
+      "identifier": {
+        "displayName": "Identifier",
+        "purpose": "Asset Codes, QR tokens and temporary passwords: body with tabular figures and ss02 instead of a monospace family."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Every action label; body-2. body-6 (20px) is the defined large variant."
       },
       "label": {
-        "displayName": "Record Label",
-        "purpose": "Metadata, controls, stages, and system boundaries."
+        "displayName": "Label",
+        "purpose": "Eyebrows, column headers, counts, definition terms, timestamps, status badges, field errors; other-12."
       },
-      "landing-headline": {
-        "displayName": "Landing Headline",
-        "purpose": "Readable public first-viewport value statement."
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Landing preview history timestamps; other-16."
       },
-      "landing-body": {
-        "displayName": "Landing Body",
-        "purpose": "Public product explanation and benefit copy."
-      },
-      "landing-label": {
-        "displayName": "Landing Label",
-        "purpose": "Public masthead, preview metadata, evidence labels, and workflow controls."
+      "metric": {
+        "displayName": "Metric",
+        "purpose": "Dashboard counts; body-8, 32px on mobile."
       }
     },
     "shadows": [
       {
-        "name": "confirmation-offset",
-        "value": "8px 8px 0 var(--color-slate)",
-        "purpose": "Fixed confirmation panels."
+        "name": "flat",
+        "value": "none",
+        "purpose": "Buttons, inputs, cards, tiles, windows, navigation and sections."
       },
       {
-        "name": "dialog-offset",
-        "value": "10px 10px 0 var(--color-slate)",
-        "purpose": "Credential dialogs."
+        "name": "floating",
+        "value": "rgba(45, 32, 50, 0.08) 0px 1px 2px -1px, rgba(45, 32, 50, 0.09) 0px 2px 7px -1px, rgba(45, 32, 50, 0.12) 0px 10px 30px -2px",
+        "purpose": "Dialogs, the confirmation panel and the mobile navigation popover only."
       },
       {
-        "name": "landing-preview-offset",
-        "value": "9px 9px 0 #171a18",
-        "purpose": "Public Ticket preview depth kept inside the mobile viewport."
+        "name": "pressed-edge",
+        "value": "inset 0 0 0 1px currentColor",
+        "purpose": "Pressed state of dark pill actions."
+      },
+      {
+        "name": "modal-backdrop",
+        "value": "rgb(41 36 33 / 0.6)",
+        "purpose": "Dialog backdrop: neutral-900 at 60%, derived from bg-strong rather than a source token."
       }
     ],
     "motion": [
       {
-        "name": "landing-reveal",
-        "value": "700ms cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Progressive [data-reveal] entrance using opacity and vertical translation."
+        "name": "interaction-transition",
+        "value": "160ms ease",
+        "purpose": "Control background, border and underline state changes."
+      },
+      {
+        "name": "modal-open",
+        "value": "250ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Dialogs fade in and scale from 0.96; close over 150ms."
+      },
+      {
+        "name": "dropdown-open",
+        "value": "250ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Mobile menu fades in and scales from 0.97 at its top-right origin; closes over 150ms to 0.99."
       },
       {
         "name": "scan-result",
         "value": "250ms cubic-bezier(0.22, 1, 0.36, 1)",
-        "purpose": "Protected scan-result opacity and vertical reveal."
+        "purpose": "Protected scan result fades in and rises 8px."
       },
       {
-        "name": "operate-surface",
-        "value": "250ms cubic-bezier(0.22, 1, 0.36, 1)",
-        "purpose": "Shared dialog and mobile-navigation entrances using opacity and restrained scale from their interaction origin."
+        "name": "landing-reveal",
+        "value": "700ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Landing [data-reveal] entrance: opacity and a 24px rise with 70ms reading-order offsets."
+      },
+      {
+        "name": "landing-fast",
+        "value": "180ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Landing hover nudges, preview step changes and the workflow trace."
+      },
+      {
+        "name": "workflow-step",
+        "value": "1400ms",
+        "purpose": "Workflow tour dwell per step during one-time autoplay."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "not applied",
+        "purpose": "No reduced-motion overrides in the app by project decision; the reference guide recommends them (open difference)."
       }
     ],
     "breakpoints": [
-      { "name": "landing-stack", "value": "1099px" },
-      { "name": "landing-mobile", "value": "760px" },
-      { "name": "landing-tight", "value": "600px" },
-      { "name": "shell-mobile", "value": "700px" },
-      { "name": "minimum-supported", "value": "360px" }
+      {
+        "name": "landing-stack",
+        "value": "1099px"
+      },
+      {
+        "name": "landing-scope-narrow",
+        "value": "761px-840px"
+      },
+      {
+        "name": "landing-mobile",
+        "value": "760px"
+      },
+      {
+        "name": "duna-mobile-type",
+        "value": "767px"
+      },
+      {
+        "name": "shell-mobile",
+        "value": "700px"
+      },
+      {
+        "name": "landing-tight",
+        "value": "600px"
+      },
+      {
+        "name": "minimum-supported",
+        "value": "320px"
+      }
     ]
   },
   "components": [
@@ -311,112 +583,115 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Pump-filled primary action with a hard slate hover state.",
-      "html": "<button class=\"ds-btn-primary\">SAVE RECORD</button>",
-      "css": ".ds-btn-primary { min-height: 46px; padding: 10px 18px; border: 2px solid var(--color-pump); border-radius: 0; background: var(--color-pump); color: var(--color-chalk); font: 600 0.78rem/1 var(--font-utility); letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; } .ds-btn-primary:hover { border-color: var(--color-slate); background: var(--color-slate); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-marigold); outline-offset: 3px; } .ds-btn-primary:active { transform: translateY(1px); }"
+      "description": "Dark pill for a section's one main action.",
+      "html": "<button class=\"ds-btn-primary\">Save Asset</button>",
+      "css": ".ds-btn-primary { min-height: 44px; padding: 8px 24px; border: 1px solid transparent; border-radius: 9999px; background: var(--duna-color-bg-strong); color: var(--duna-color-text-inverse); font-family: var(--duna-font-gt-america); font-size: 16px; font-weight: 400; line-height: 1; letter-spacing: -0.2px; cursor: pointer; transition: background-color 160ms ease; } .ds-btn-primary:hover { background: var(--duna-color-bg-surface); } .ds-btn-primary:active { background: var(--duna-color-bg-strong); box-shadow: inset 0 0 0 1px currentColor; } .ds-btn-primary:focus-visible { outline: 2px solid var(--duna-color-stroke-strong); outline-offset: 3px; } .ds-btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Transparent outcome control framed by slate block-axis rules.",
-      "html": "<button class=\"ds-btn-secondary\">OPEN THE WORK RECORD</button>",
-      "css": ".ds-btn-secondary { min-height: 44px; padding: 10px 18px; border: 0; border-block: 2px solid var(--color-slate); border-radius: 0; background: transparent; color: var(--color-slate); font: 600 0.78rem/1 var(--font-utility); letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; } .ds-btn-secondary:hover { background: var(--color-marigold); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-marigold); outline-offset: 3px; } .ds-btn-secondary:active { background: var(--color-chalk); }"
+      "description": "Outlined pill for supporting actions such as evidence Remove and View.",
+      "html": "<button class=\"ds-btn-secondary\">View photo</button>",
+      "css": ".ds-btn-secondary { min-height: 44px; padding: 8px 16px; border: 1px solid var(--duna-color-stroke-strong); border-radius: 9999px; background: var(--duna-color-bg-weak); color: var(--duna-color-text-strong); font-family: var(--duna-font-gt-america); font-size: 16px; line-height: 1; letter-spacing: -0.2px; cursor: pointer; transition: background-color 160ms ease; } .ds-btn-secondary:hover { background: var(--duna-color-bg-soft); } .ds-btn-secondary:active { background: var(--duna-color-bg-sub); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--duna-color-stroke-strong); outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Action",
+      "kind": "button",
+      "refersTo": "",
+      "description": "Underlined low-emphasis action; destructive variant uses error-text.",
+      "html": "<button class=\"ds-text-btn\">Cancel</button> <button class=\"ds-text-btn ds-destructive\">Archive Asset</button>",
+      "css": ".ds-text-btn { padding: 0; border: 0; background: none; color: var(--duna-color-text-strong); font-family: var(--duna-font-gt-america); font-size: 16px; text-decoration: underline; text-decoration-color: var(--duna-color-stroke-soft); text-underline-offset: 4px; cursor: pointer; transition: text-decoration-color 160ms ease; } .ds-text-btn:hover { text-decoration-color: currentColor; } .ds-text-btn:focus-visible { outline: 2px solid var(--duna-color-stroke-strong); outline-offset: 3px; } .ds-destructive { color: var(--duna-color-error-text); }"
     },
     {
       "name": "Record Field",
       "kind": "input",
       "refersTo": "field",
-      "description": "Labeled chalk field with a persistent slate boundary.",
-      "html": "<label class=\"ds-field\"><span>ASSET CODE</span><input value=\"LFT-0007\" aria-label=\"Asset Code\"></label>",
-      "css": ".ds-field { display: grid; gap: 6px; color: var(--color-slate); font: 500 0.72rem/1.3 var(--font-utility); letter-spacing: 0.08em; } .ds-field input { min-height: 46px; padding: 10px 12px; border: 1px solid var(--color-slate); border-radius: 0; background: var(--color-chalk); color: var(--color-slate); font: 400 17px/1.4 var(--font-body); } .ds-field input:hover { background: var(--color-chalk); } .ds-field input:focus-visible { outline: 2px solid var(--color-marigold); outline-offset: 3px; }"
+      "description": "Field Gray input with a persistent label and named error text.",
+      "html": "<label class=\"ds-field\"><span>Asset name</span><input aria-invalid=\"true\" value=\"\" placeholder=\"Lift A\"><small>Enter an Asset name.</small></label>",
+      "css": ".ds-field { display: grid; gap: 8px; font-family: var(--duna-font-gt-america); color: var(--duna-color-text-strong); } .ds-field span { font-size: 16px; font-weight: 500; } .ds-field input { min-height: 44px; padding: 8px 12px; border: 1px solid var(--duna-color-stroke-sub); border-radius: 8px; background: var(--duna-color-bg-sub); color: var(--duna-color-text-strong); font: inherit; transition: border-color 160ms ease; } .ds-field input:hover { border-color: var(--duna-color-stroke-strong); } .ds-field input:focus-visible { outline: 2px solid var(--duna-color-stroke-strong); outline-offset: 3px; } .ds-field input[aria-invalid='true'] { border-color: var(--duna-color-error-border); } .ds-field small { font-size: 14px; line-height: 1.7; color: var(--duna-color-error-text); }"
     },
     {
-      "name": "Landing Navigation",
+      "name": "Navigation Spine",
       "kind": "nav",
-      "description": "Sticky paper masthead with divided mono product anchors and existing-user sign-in.",
-      "html": "<nav class=\"ds-landing-nav\" aria-label=\"Landing page\"><a href=\"#product-tour\">PRODUCT</a><a href=\"#workflow\">WORKFLOW</a><a href=\"#security\">SECURITY</a></nav>",
-      "css": ".ds-landing-nav { display: flex; border-inline: 1px solid var(--color-landing-line, #d9ddd7); background: var(--color-landing-panel, #fff); } .ds-landing-nav a { min-height: 44px; padding: 0 18px; display: grid; place-items: center; color: var(--color-landing-ink, #171a18); font: 500 0.68rem/1.2 var(--font-utility); letter-spacing: 0.08em; text-transform: uppercase; text-underline-offset: 0.3em; } .ds-landing-nav a + a { border-left: 1px solid var(--color-landing-line, #d9ddd7); } .ds-landing-nav a:hover { background: var(--color-landing-paper, #f7f8f4); } .ds-landing-nav a:focus-visible { outline: 2px solid var(--color-landing-accent, #f0a51a); outline-offset: -4px; }"
-    },
-    {
-      "name": "Ledger Row",
-      "kind": "custom",
-      "description": "Ruled record row with mono identity and readable record detail.",
-      "html": "<div class=\"ds-ledger\"><div class=\"ds-ledger-row\"><span>LFT-0007</span><strong>North tower passenger lift</strong><span>ACTIVE</span></div></div>",
-      "css": ".ds-ledger { border-top: 2px solid var(--color-slate); color: var(--color-slate); } .ds-ledger-row { padding: 16px 0; display: grid; grid-template-columns: 0.8fr 1.5fr 0.6fr; gap: 16px; align-items: center; border-bottom: 1px solid color-mix(in srgb, var(--color-slate) 35%, transparent); } .ds-ledger-row span { font: 500 0.72rem/1.3 var(--font-utility); letter-spacing: 0.06em; } .ds-ledger-row strong { font: 600 1rem/1.3 var(--font-body); } .ds-ledger-row:hover { background: color-mix(in srgb, var(--color-chalk) 45%, transparent); }"
+      "refersTo": "nav-link",
+      "description": "Soft Panel spine with the plum wordmark and pill links; the active link sits on Field Gray.",
+      "html": "<nav class=\"ds-spine\"><strong>ApartCheck</strong><a href=\"#\" class=\"is-active\">Assets</a><a href=\"#\">Tickets</a><a href=\"#\">Units</a></nav>",
+      "css": ".ds-spine { display: grid; gap: 4px; width: 248px; padding: 32px 16px; background: var(--duna-color-bg-soft); border-right: 1px solid var(--duna-color-stroke-soft); font-family: var(--duna-font-gt-america); } .ds-spine strong { padding: 0 16px 16px; color: var(--duna-color-brand-color); font-size: 20px; font-weight: 500; } .ds-spine a { display: flex; align-items: center; min-height: 44px; padding: 8px 16px; border-radius: 9999px; color: var(--duna-color-text-sub); text-decoration: none; transition: background-color 160ms ease; } .ds-spine a:hover { background: var(--duna-color-bg-weak); color: var(--duna-color-text-strong); } .ds-spine a.is-active { background: var(--duna-color-bg-sub); color: var(--duna-color-text-strong); font-weight: 500; } .ds-spine a:focus-visible { outline: 2px solid var(--duna-color-stroke-strong); outline-offset: 3px; }"
     },
     {
       "name": "Ticket Ledger Row",
       "kind": "custom",
-      "description": "Accountable maintenance record exposing linked location, ownership, state, and recency without status pills.",
-      "html": "<a class=\"ds-ticket-row\" href=\"#ticket\"><strong>Lift guide is worn</strong><span><b>UNIT</b>A / 4 / 401</span><span><b>ASSET</b>LFT-0007</span><span><b>STATUS</b>AWAITING VERIFICATION</span><span><b>ASSIGNEE</b>R. Shah</span><time><b>UPDATED</b>13 AUG, 01:16</time></a>",
-      "css": ".ds-ticket-row { padding: 16px 0; display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.15fr 1fr 1fr; gap: 16px; align-items: center; border-top: 2px solid var(--color-slate); border-bottom: 1px solid color-mix(in srgb, var(--color-slate) 35%, transparent); color: var(--color-slate); text-decoration: none; } .ds-ticket-row strong { min-width: 0; font: 600 1rem/1.3 var(--font-body); overflow-wrap: anywhere; } .ds-ticket-row span, .ds-ticket-row time { min-width: 0; font: 500 0.72rem/1.35 var(--font-utility); letter-spacing: 0.04em; overflow-wrap: anywhere; } .ds-ticket-row b { display: none; } .ds-ticket-row:hover { background: color-mix(in srgb, var(--color-chalk) 45%, transparent); } .ds-ticket-row:focus-visible { outline: 2px solid var(--color-marigold); outline-offset: 3px; } @media (max-width: 700px) { .ds-ticket-row { grid-template-columns: 1fr; gap: 7px; } .ds-ticket-row b { display: inline; margin-right: 8px; font-weight: 500; } }"
-    },
-    {
-      "name": "Ticket Lifecycle History",
-      "kind": "custom",
-      "description": "Immutable ruled event history tying actor, transition, evidence note, and timestamp to one Ticket.",
-      "html": "<section class=\"ds-history\"><h2>Immutable history</h2><article><strong>R. Shah submitted work for verification</strong><p>IN PROGRESS → AWAITING VERIFICATION</p><blockquote>Replaced the worn guide and tested two full cycles.</blockquote><time>13 AUG 2026, 01:16</time></article></section>",
-      "css": ".ds-history { padding: 0 18px 20px; border-top: 2px solid var(--color-slate); border-bottom: 1px solid color-mix(in srgb, var(--color-slate) 35%, transparent); color: var(--color-slate); } .ds-history h2 { margin: 12px 0; font: 600 2.4rem/1 var(--font-display); } .ds-history article { padding: 16px 0; border-top: 1px solid color-mix(in srgb, var(--color-slate) 35%, transparent); overflow-wrap: anywhere; } .ds-history strong { font: 600 1rem/1.4 var(--font-body); } .ds-history p, .ds-history time { font: 500 0.72rem/1.4 var(--font-utility); letter-spacing: 0.04em; } .ds-history blockquote { margin: 8px 0; padding-left: 14px; border-left: 3px solid var(--color-marigold); font: 400 1rem/1.5 var(--font-body); }"
-    },
-    {
-      "name": "Ticket Completion Evidence",
-      "kind": "custom",
-      "description": "Ruled active-photo uploader and immutable attempt gallery with explicit readiness, outcomes, and contextual controls.",
-      "html": "<section class=\"ds-ticket-evidence\"><h2>Completion evidence</h2><p>1 more photo required.</p><label>Completion photos<input type=\"file\" multiple></label><button>Remove evidence photo 1</button><h3>Submission attempt 1 — Returned</h3><button>View evidence photo 1 from submission attempt 1</button></section>",
-      "css": ".ds-ticket-evidence { border-top: 2px solid var(--color-slate); color: var(--color-slate); overflow-wrap: anywhere; } .ds-ticket-evidence input, .ds-ticket-evidence button { min-height: 44px; } .ds-ticket-evidence button:focus-visible, .ds-ticket-evidence input:focus-visible { outline: 2px solid var(--color-marigold); outline-offset: 3px; } @media (max-width: 700px) { .ds-ticket-evidence { display: grid; gap: 10px; } .ds-ticket-evidence button { width: 100%; } }"
+      "refersTo": "status-badge",
+      "description": "Ruled record row with a neutral written status pill.",
+      "html": "<div class=\"ds-ledger\"><a class=\"ds-row\" href=\"#\"><span>Lift door stalls</span><span>Unit 4B</span><span class=\"ds-status\">In progress</span><time>10 Dec 2026</time></a></div>",
+      "css": ".ds-ledger { border-top: 1px solid var(--duna-color-stroke-sub); font-family: var(--duna-font-gt-america); } .ds-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 16px; align-items: center; padding: 16px 8px; border-bottom: 1px solid var(--duna-color-stroke-soft); color: var(--duna-color-text-strong); text-decoration: none; } .ds-row:hover { background: var(--duna-color-bg-soft); } .ds-row:focus-visible { outline: 2px solid var(--duna-color-stroke-strong); outline-offset: 3px; } .ds-status { width: fit-content; padding: 2px 12px; border: 1px solid var(--duna-color-stroke-sub); border-radius: 9999px; background: var(--duna-color-bg-weak); font-size: 14px; line-height: 1.7; } .ds-row time { font-size: 14px; color: var(--duna-color-text-sub); font-variant-numeric: tabular-nums; }"
     },
     {
       "name": "Asset Identity Plate",
-      "kind": "custom",
+      "kind": "card",
       "refersTo": "identity-plate",
-      "description": "Hard-edged Asset record binding identity, location, state, and QR substrate.",
-      "html": "<article class=\"ds-plate\"><div><span>ASSET IDENTITY / LIFT</span><strong>LFT-0007</strong><h2>North tower passenger lift</h2><dl><dt>LOCATION</dt><dd>Ground-floor lobby</dd><dt>STATE</dt><dd>Active</dd></dl></div><div class=\"ds-plate-qr\" aria-label=\"QR code for LFT-0007\"><span></span><span></span><span></span></div></article>",
-      "css": ".ds-plate { padding: 28px; display: grid; grid-template-columns: 1fr 150px; gap: 30px; border: 2px solid var(--color-slate); border-left: 12px solid var(--color-marigold); border-radius: 0; background: var(--color-chalk); color: var(--color-slate); } .ds-plate > div > span, .ds-plate dt { font: 500 0.7rem/1.3 var(--font-utility); letter-spacing: 0.08em; } .ds-plate strong { display: block; margin-top: 8px; font: 600 3.5rem/0.9 var(--font-display); } .ds-plate h2 { margin: 18px 0; font: 600 2rem/1 var(--font-display); } .ds-plate dl { margin: 0; } .ds-plate dd { margin: 2px 0 10px; font: 400 1rem/1.3 var(--font-body); } .ds-plate-qr { min-height: 150px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px; place-self: center; border: 2px solid var(--color-slate); background: var(--color-white, #fff); } .ds-plate-qr span { background: var(--color-slate); }"
+      "description": "24px-radius Soft Panel binding Asset Code, name, metadata and a square QR region.",
+      "html": "<article class=\"ds-plate\"><div><p class=\"ds-code\">LFT-001</p><h2>Lift A</h2><dl><dt>Category</dt><dd>Lift</dd><dt>State</dt><dd>Active</dd></dl></div><div class=\"ds-qr\"><svg viewBox=\"0 0 21 21\" width=\"160\" height=\"160\" aria-label=\"QR for LFT-001\"><rect width=\"21\" height=\"21\" fill=\"#fff\"/><path d=\"M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0zM9 9h3v3H9zM15 15h2v2h-2z\" fill=\"#292421\"/></svg></div></article>",
+      "css": ".ds-plate { display: grid; grid-template-columns: 1fr 180px; gap: 32px; padding: 24px; border-radius: 24px; background: var(--duna-color-bg-soft); color: var(--duna-color-text-strong); font-family: var(--duna-font-gt-america); } .ds-code { margin: 0; font-feature-settings: 'tnum', 'ss02'; } .ds-plate h2 { margin: 4px 0 24px; font-size: 32px; font-weight: 400; line-height: 1.2; letter-spacing: -1px; } .ds-plate dl { display: grid; gap: 4px; margin: 0; } .ds-plate dt { font-size: 14px; color: var(--duna-color-text-sub); } .ds-plate dd { margin: 0 0 8px; } .ds-qr { display: grid; place-items: center; padding: 8px; border-radius: 8px; background: var(--duna-color-bg-weak); }"
     },
     {
-      "name": "Workflow Tour",
+      "name": "Dialog",
+      "kind": "card",
+      "refersTo": "dialog",
+      "description": "The one floating surface: white, 24px radius, floating shadow.",
+      "html": "<div class=\"ds-dialog\"><h2>Share temporary password</h2><p class=\"ds-secret\">Kx7-ql0O-2Ivb</p><button class=\"ds-dialog-btn\">Done</button></div>",
+      "css": ".ds-dialog { max-width: 440px; padding: 32px; border-radius: 24px; background: var(--duna-color-bg-weak); color: var(--duna-color-text-strong); box-shadow: var(--duna-shadow-floating); font-family: var(--duna-font-gt-america); } .ds-dialog h2 { margin: 0 0 16px; font-size: 22px; font-weight: 400; line-height: 1.2; letter-spacing: -0.4px; } .ds-secret { font-feature-settings: 'tnum', 'ss02'; } .ds-dialog-btn { min-height: 44px; padding: 8px 24px; border: 0; border-radius: 9999px; background: var(--duna-color-bg-strong); color: var(--duna-color-text-inverse); font: inherit; cursor: pointer; } .ds-dialog-btn:hover { background: var(--duna-color-bg-surface); } .ds-dialog-btn:focus-visible { outline: 2px solid var(--duna-color-stroke-strong); outline-offset: 3px; }"
+    },
+    {
+      "name": "Workflow Tour Tab",
       "kind": "custom",
-      "description": "Keyboard-operable Report, Assign, Complete, and Verify tabs synchronized with one synthetic Ticket preview.",
-      "html": "<div class=\"ds-workflow\" role=\"tablist\"><button role=\"tab\" aria-selected=\"true\">REPORT</button><button role=\"tab\" aria-selected=\"false\">ASSIGN</button><button role=\"tab\" aria-selected=\"false\">COMPLETE</button><button role=\"tab\" aria-selected=\"false\">VERIFY</button></div>",
-      "css": ".ds-workflow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 2px solid var(--color-slate); } .ds-workflow button { min-height: 54px; padding: 14px 16px; border: 0; border-right: 1px solid var(--color-landing-line, #d9ddd7); background: transparent; color: var(--color-slate); font: 500 0.68rem/1.2 var(--font-utility); letter-spacing: 0.08em; text-align: left; } .ds-workflow button[aria-selected=\"true\"] { border-top: 3px solid var(--color-landing-accent, #f0a51a); background: var(--color-landing-paper, #f7f8f4); } .ds-workflow button:focus-visible { outline: 2px solid var(--color-landing-accent, #f0a51a); outline-offset: -4px; }"
+      "refersTo": "workflow-tab",
+      "description": "Landing workflow tab tile; the selected tab gains a 4px Deep Plum edge above a plum progress trace.",
+      "html": "<div class=\"ds-tour\"><div class=\"ds-trace\"></div><button class=\"ds-tab\" aria-selected=\"true\"><span>01</span><strong>Report</strong></button><button class=\"ds-tab\" aria-selected=\"false\"><span>02</span><strong>Assign</strong></button></div>",
+      "css": ".ds-tour { position: relative; display: grid; gap: 8px; padding-top: 20px; font-family: var(--duna-font-gt-america); } .ds-trace { position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--duna-color-stroke-soft); } .ds-trace::after { content: ''; display: block; width: 25%; height: 100%; background: var(--duna-color-brand-color); } .ds-tab { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; padding: 24px 16px 16px; border: 1px solid var(--duna-color-stroke-soft); border-radius: 16px; background: var(--duna-color-bg-soft); color: var(--duna-color-text-sub); text-align: left; font: inherit; cursor: pointer; transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-tab span { font-size: 14px; } .ds-tab strong { color: var(--duna-color-text-strong); font-size: 20px; font-weight: 500; } .ds-tab:hover, .ds-tab[aria-selected='true'] { border-color: var(--duna-color-stroke-strong); background: var(--duna-color-bg-weak); } .ds-tab:hover { transform: translateX(4px); } .ds-tab[aria-selected='true']::before { content: ''; position: absolute; top: -1px; left: -1px; width: 4px; height: calc(100% + 2px); border-radius: 16px 0 0 16px; background: var(--duna-color-brand-color); } .ds-tab:focus-visible { outline: 2px solid var(--duna-color-stroke-strong); outline-offset: 3px; }"
     }
   ],
   "narrative": {
-    "northStar": "The Maintenance Artifact",
-    "overview": "ApartCheck looks like a durable field record attached to physical infrastructure: pale plaster and chalk stock, dark monsoon-slate ink, ruled ledgers, registration marks, identity plates, completion evidence, and immutable lifecycle records. The authenticated product remains operational rather than ornamental. Structure comes from borders, alignment, typography, and recorded states instead of soft cards, decorative imagery, or generic SaaS chrome.\n\nThe public landing surface is a deliberately scoped Lifecycle Control Room expression of that system. It uses warm and cool white planes, graphite structure, a signal-amber trace, and precise square product geometry to explain one Ticket lifecycle before an existing Member signs in. Condensed display type remains the voice of authenticated Asset identity; readable Hind carries the landing value statement, while monospaced labels record metadata and controls.",
+    "northStar": "The Calm Record",
+    "overview": "ApartCheck reads as a quiet, trustworthy maintenance record: white reading surfaces, soft warm-gray panels, dark pill actions, and regular-weight type that never shouts. Hierarchy comes from size, tone, and hairline rules rather than heavy weight, color, or shadow. The system is an independent implementation inspired by the Duna website's visual language (warm neutrals, plum identity detail, pill actions, calm regular type); ApartCheck keeps its own name, copy, and product content, and copies no source branding or assets.\n\nThe authenticated product is an Operate surface. Ledgers, identity plates, Ticket records, and evidence lists stay dense and scannable, built from ruled rows on white with soft-gray panels for grouped content. The public landing uses the same tokens with more air: a large regular-weight hero, a synthetic Ticket preview in a contained window, alternating soft and dark benefit panels, and a workflow tour whose progress trace is the one place the plum brand tone moves.\n\nThe previous system (condensed display type, monospace labels, hard offset shadows, square geometry, and a marigold accent) is removed. Nothing replaces marigold as an action color: actions are neutral and dark.",
     "keyCharacteristics": [
-      "Hard-edged, square-cornered surfaces with visible construction.",
-      "Strong readable landing statements paired with compact monospaced record labels.",
-      "Flat plaster and chalk fields separated by slate rules.",
-      "Identity plates, ledgers, and lifecycle histories as the recurring information forms.",
-      "Completion evidence presented as readable active readiness and immutable attempt records.",
-      "Sparse, functional color that distinguishes action, trace, and state."
+      "Warm neutral surfaces separated by tone and 1px rules; flat at rest.",
+      "One family in two weights (400 and 500); emphasis comes from size and tone.",
+      "Dark pill primary actions, outlined pill secondary actions, underlined text actions.",
+      "Rounded geometry by role: square navigation, 8px controls and windows, 16px cards and tiles, 24px large panels and dialogs.",
+      "Plum brand tone limited to the wordmark and a few progress highlights.",
+      "Feedback colors appear only with written state, never as decoration."
     ],
     "rules": [
       {
-        "name": "The Hard-Ink Rule",
-        "body": "Slate rules define hierarchy. Do not replace borders and ruled divisions with low-contrast card shadows or decorative gradients.",
+        "name": "The Neutral Action Rule",
+        "body": "Actions are dark or outlined neutrals. A brand or feedback color never becomes a button fill.",
         "section": "colors"
       },
       {
-        "name": "The Trace-Accent Rule",
-        "body": "Marigold appears as a narrow edge, focus ring, or compact label, never as a broad page wash.",
+        "name": "The Plum Signature Rule",
+        "body": "Deep Plum appears only on the wordmark and on small progress highlights. If plum covers an area larger than a 4px edge or a 2px rule, it is misused.",
         "section": "colors"
       },
       {
         "name": "The State-Is-Redundant Rule",
-        "body": "Error, archived, active, and verified meaning must remain available in text or semantics, never color alone.",
+        "body": "Error, archived, active, verified, and lifecycle meaning must remain available in text or semantics, never color alone.",
         "section": "colors"
       },
       {
-        "name": "The Three-Voice Rule",
-        "body": "Condensed type states, Hind explains, and mono labels. Do not interchange those jobs for novelty.",
+        "name": "The Whole-Style Rule",
+        "body": "Family, size, weight, line height, and tracking move together as one named style. Layout rules never set fonts; the type-role registry at the top of `global.css` is the single place a selector gains a style.",
+        "section": "typography"
+      },
+      {
+        "name": "The Identifier Rule",
+        "body": "Asset Codes, QR tokens, and temporary passwords keep the body style and add `font-feature-settings: 'tnum', 'ss02'` for tabular figures and I/l/1, O/0 disambiguation. Do not reintroduce a monospace family.",
         "section": "typography"
       },
       {
         "name": "The Direct-Heading Rule",
-        "body": "Major headings begin the section directly; generic eyebrow text above a headline is not part of this system.",
+        "body": "Headings choose a style by purpose; HTML heading levels follow page structure. Generic eyebrow text above a headline is not a substitute for a real heading.",
         "section": "typography"
       },
       {
@@ -426,42 +701,41 @@
       },
       {
         "name": "The Boundary Rule",
-        "body": "The public Lifecycle Control Room is a landing-only explanation of the shipped Ticket lifecycle. Its synthetic preview, section pacing, and workflow tour are not templates for authenticated screens.",
+        "body": "The landing's synthetic preview, section pacing, dark contrast panels, and workflow tour explain the shipped Ticket lifecycle. They are not templates for authenticated screens.",
         "section": "layout"
       },
       {
         "name": "The Flat-By-Default Rule",
-        "body": "Resting surfaces use borders and tonal fields. Do not add blur shadows, glass effects, or floating-card depth.",
+        "body": "Resting surfaces separate by tone and rules. A shadow means the surface floats over the page and can be dismissed.",
         "section": "elevation"
       },
       {
-        "name": "The No-Radius Rule",
-        "body": "Buttons, fields, ledgers, plates, dialogs, labels, and navigation stay at zero radius.",
-        "section": "shapes"
-      },
-      {
         "name": "The Identity-Plate Rule",
-        "body": "An identity plate must visibly bind an Asset Code, Asset name, location or state metadata, and a square QR region inside one bordered record. It is not a generic content card.",
+        "body": "An identity plate must visibly bind an Asset Code, Asset name, location or state metadata, and a square QR region inside one panel. It is not a generic content card.",
         "section": "shapes"
       }
     ],
     "dos": [
-      "Do build hierarchy with plaster/chalk fields, slate rules, square geometry, and the three established type voices.",
+      "Do build hierarchy from size, tone, and 1px rules on white and Soft Panel surfaces, using only the named type styles at weights 400 and 500.",
+      "Do use the dark pill for a section's one main action, the outlined pill for supporting actions, and underlined text for low-emphasis and destructive actions.",
+      "Do assign radius by role: 0 navigation, pill buttons and badges, 8px inputs and windows, 16px cards and tiles, 24px dialogs and large panels.",
+      "Do give identifiers `font-feature-settings: 'tnum', 'ss02'` instead of a monospace family.",
       "Do preserve canonical terms including Society, Member, Administrator, Resident, Technician, Unit, Asset, Asset Code, QR Token, and Archive.",
-      "Do keep controls keyboard operable, expose a visible :focus-visible treatment, and maintain 44px minimum targets on narrow screens.",
-      "Do stack grids and ledgers deliberately at the documented breakpoints and verify the complete 360px width without horizontal overflow.",
-      "Do play the defined animation timings consistently across device settings.",
+      "Do keep controls keyboard operable with the 2px Strong Edge outline at 3px offset and 44px minimum targets.",
+      "Do stack grids and ledgers deliberately at the documented breakpoints and verify the full 320px width without horizontal overflow.",
       "Do keep QR marks square, high contrast, textually identified, and attached to the relevant Asset record.",
-      "Do present Ticket status, assignment, actions, and immutable history as one accountable record with a stable reading order."
+      "Do present Ticket status, assignment, actions, evidence, and immutable history as one accountable record with a stable reading order."
     ],
     "donts": [
-      "Don't use gradients, background images, glassmorphism, blurred ambient shadows, rounded cards, pills, or soft floating containers.",
+      "Don't reintroduce the removed system: condensed display type, monospace labels, hard offset shadows, square buttons, or a marigold accent.",
+      "Don't use Deep Plum or any feedback color as a button fill, a broad surface, or decoration.",
+      "Don't add shadows to resting surfaces, or use gradients, glassmorphism, or background imagery in the product UI.",
+      "Don't add bold (600+) weights; use the 500 weight for short emphasis only.",
       "Don't use a generic centered SaaS hero, feature-card grid, ornamental eyebrow, or decorative illustration in place of an implemented record form.",
-      "Don't promote the landing page's synthetic Ticket preview, workflow tour, or section sequence into a system-wide layout requirement.",
-      "Don't use marigold as a broad fill or verified green as decoration.",
-      "Don't communicate error, archive, active, or verified state through color alone.",
+      "Don't promote the landing page's synthetic Ticket preview, workflow tour, dark contrast panels, or section sequence into a system-wide layout requirement.",
+      "Don't communicate error, archive, active, verified, or lifecycle state through color alone, or color the status badge by state.",
       "Don't visualize vendors, costs, PDFs, comments, richer uploads/media beyond Ticket completion photos, SLAs, notifications, analytics, integrations, or multi-Society administration as shipped behavior.",
-      "Don't turn Ticket statuses into decorative pills, hide lifecycle meaning behind color, or detach history from its Ticket record.",
+      "Don't copy source branding, imagery, or copy from the design reference; ApartCheck keeps its own name and content.",
       "Don't remove semantic landmarks, labels, skip links, programmatic errors, expected dialog focus/Escape behavior, or the single-main-landmark contract for visual cleanliness."
     ]
   }

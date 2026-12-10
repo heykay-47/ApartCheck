@@ -23,7 +23,7 @@ import { formatTicketDate } from './ticket-format'
 import type { Ticket } from './ticket-api'
 
 const globalCss = readFileSync('src/styles/global.css', 'utf8')
-const tokensCss = readFileSync('src/styles/tokens.css', 'utf8')
+const dunaCss = readFileSync('src/styles/duna.css', 'utf8')
 
 function renderWithClient(
   element: React.ReactNode,
@@ -596,12 +596,14 @@ describe('Ticket client workflow', () => {
   })
 
   it('hardens long Ticket records and narrow-screen action targets', () => {
-    expect(tokensCss).toMatch(/--color-error:\s*#a32626/)
+    expect(dunaCss).toMatch(
+      /--duna-color-error-text:\s*var\(--duna-palette-red-700\)/,
+    )
     expect(globalCss).toMatch(
       /\.ticket-detail-page \.lede,[\s\S]*?\.ticket-detail-page \.eyebrow\s*\{[^}]*overflow-wrap:\s*anywhere[^}]*\}/,
     )
     expect(globalCss).toMatch(
-      /\.ticket-actions\s*\{[^}]*padding:\s*18px 0[^}]*border-top:\s*2px solid var\(--color-slate\)[^}]*border-bottom:\s*1px solid rgb\(32 52 59 \/ 0\.35\)[^}]*\}/,
+      /\.ticket-actions\s*\{[^}]*padding:\s*16px 0[^}]*border-top:\s*1px solid var\(--duna-color-stroke-sub\)[^}]*border-bottom:\s*1px solid var\(--duna-color-stroke-soft\)[^}]*\}/,
     )
     expect(globalCss).toMatch(
       /\.ticket-event time,\s*\.ticket-definition time\s*\{[^}]*font-variant-numeric:\s*tabular-nums[^}]*\}/,
@@ -876,7 +878,7 @@ describe('Ticket client workflow', () => {
 
   it('styles resilient Ticket report states and narrow-screen actions', () => {
     expect(globalCss).toMatch(
-      /\.lookup-state\s*\{[^}]*margin:\s*-12px 0 18px[^}]*max-width:\s*70ch[^}]*\}/,
+      /\.lookup-state\s*\{[^}]*margin:\s*-12px 0 16px[^}]*max-width:\s*70ch[^}]*\}/,
     )
     expect(globalCss).toMatch(
       /\.ticket-form input,\s*\.ticket-form textarea,\s*\.ticket-form select\s*\{[^}]*overflow-wrap:\s*anywhere[^}]*\}/,

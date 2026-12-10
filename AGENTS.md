@@ -4,6 +4,7 @@
 
 - npm workspaces: `client/` is React/Vite; `server/` is Express/Mongoose. Production Express serves `client/dist` and the SPA fallback from one origin.
 - Node must be `>=22.12.0`; use the root lockfile with `npm ci`.
+- Client styling uses the Duna-inspired token system: `client/src/styles/duna.css` is a verbatim, Prettier-ignored copy of the reference CSS (do not edit it; use its `--duna-*` roles). `global.css` starts with a type-role registry, so layout rules never set fonts. Only Inter 400/500 is loaded, as the documented fallback for the licensed GT America. `client/DESIGN.md` records the system.
 - Server feature modules own model, Zod schema, service, controller, and routes. Mount resource routes through `createProtectedApiRouter()` so authentication and forced-password checks cannot be bypassed.
 
 ## Environment

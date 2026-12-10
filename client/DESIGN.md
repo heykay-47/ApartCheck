@@ -1,331 +1,461 @@
 ---
 name: ApartCheck
-description: A hard-edged maintenance-artifact system for physical Asset identity, Tickets, and accountable records.
+description: A calm, warm-neutral record system for physical Asset identity, Tickets, and accountable maintenance history.
 colors:
-  plaster: '#eef0ec'
-  chalk: '#fbfcf8'
-  slate: '#20343b'
-  pump: '#315c66'
-  marigold: '#f2b134'
-  verified: '#237a63'
-  error: '#a32626'
-  white: '#ffffff'
-  landing-ink: '#171a18'
-  landing-muted: '#626761'
-  landing-line: '#d9ddd7'
-  landing-paper: '#f7f8f4'
-  landing-panel: '#ffffff'
-  landing-accent: '#f0a51a'
-  landing-deep: '#27332f'
+  text-strong: '#342F2C'
+  text-sub: '#4C4744'
+  text-disabled: '#C7C3C1'
+  text-inverse: '#FFFFFF'
+  bg-weak: '#FFFFFF'
+  bg-soft: '#F8F6F6'
+  bg-sub: '#E0DDDC'
+  bg-surface: '#4C4744'
+  bg-strong: '#292421'
+  stroke-strong: '#342F2C'
+  stroke-sub: '#67625F'
+  stroke-soft: '#E0DDDC'
+  stroke-white: '#FFFFFF'
+  brand-color: '#1B0624'
+  error-text: '#88071E'
+  error-border: '#C83440'
+  error-bg: '#FFF4F3'
+  warning-text: '#614000'
+  warning-border: '#A27736'
+  warning-bg: '#FFF5E8'
+  success-text: '#14543B'
+  success-border: '#578E74'
+  success-bg: '#EDFBF3'
+  information-text: '#1E5057'
+  information-border: '#47848D'
+  information-bg: '#EBFAFC'
 typography:
-  display:
-    fontFamily: 'Barlow Condensed, sans-serif'
-    fontSize: 'clamp(3.5rem, 7vw, 6rem)'
-    fontWeight: 700
-    lineHeight: 0.9
-    letterSpacing: '-0.025em'
-  headline:
-    fontFamily: 'Barlow Condensed, sans-serif'
-    fontSize: 'clamp(4.5rem, 7vw, 6rem)'
-    fontWeight: 700
-    lineHeight: 0.84
-    letterSpacing: '-0.035em'
-  title:
-    fontFamily: 'Barlow Condensed, sans-serif'
-    fontSize: '2.4rem'
-    fontWeight: 600
+  hero:
+    fontFamily: 'GT America, Inter, system-ui, -apple-system, Arial, sans-serif'
+    fontSize: '72px'
+    fontWeight: 400
     lineHeight: 1
-  body:
-    fontFamily: 'Hind, sans-serif'
-    fontSize: '17px'
+    letterSpacing: '-4.3px'
+  headline:
+    fontFamily: 'GT America, Inter, system-ui, -apple-system, Arial, sans-serif'
+    fontSize: '44px'
     fontWeight: 400
-    lineHeight: 1.6
-  label:
-    fontFamily: 'IBM Plex Mono, monospace'
-    fontSize: '0.72rem'
+    lineHeight: 1.1
+    letterSpacing: '-2.2px'
+  title:
+    fontFamily: 'GT America, Inter, system-ui, -apple-system, Arial, sans-serif'
+    fontSize: '32px'
+    fontWeight: 400
+    lineHeight: 1.2
+    letterSpacing: '-1px'
+  section-title:
+    fontFamily: 'GT America, Inter, system-ui, -apple-system, Arial, sans-serif'
+    fontSize: '22px'
+    fontWeight: 400
+    lineHeight: 1.2
+    letterSpacing: '-0.4px'
+  landing-lead:
+    fontFamily: 'GT America, Inter, system-ui, -apple-system, Arial, sans-serif'
+    fontSize: '24px'
+    fontWeight: 400
+    lineHeight: 1.4
+    letterSpacing: '-0.7px'
+  lead:
+    fontFamily: 'GT America, Inter, system-ui, -apple-system, Arial, sans-serif'
+    fontSize: '20px'
+    fontWeight: 400
+    lineHeight: 1.4
+    letterSpacing: '-0.4px'
+  wordmark:
+    fontFamily: 'GT America, Inter, system-ui, -apple-system, Arial, sans-serif'
+    fontSize: '20px'
     fontWeight: 500
-    lineHeight: 1.3
-    letterSpacing: '0.08em'
-  landing-headline:
-    fontFamily: 'Hind, sans-serif'
-    fontSize: 'clamp(3.8rem, 6.2vw, 5.75rem)'
-    fontWeight: 600
-    lineHeight: 0.91
-    letterSpacing: '-0.035em'
-  landing-body:
-    fontFamily: 'Hind, sans-serif'
-    fontSize: 'clamp(1rem, 1.3vw, 1.15rem)'
-    fontWeight: 400
-    lineHeight: 1.55
-  landing-label:
-    fontFamily: 'IBM Plex Mono, monospace'
-    fontSize: '0.68rem'
+    lineHeight: 1.4
+    letterSpacing: '-0.4px'
+  subsection:
+    fontFamily: 'GT America, Inter, system-ui, -apple-system, Arial, sans-serif'
+    fontSize: '18px'
     fontWeight: 500
     lineHeight: 1.2
-    letterSpacing: '0.08em'
+    letterSpacing: '-0.2px'
+  body:
+    fontFamily: 'GT America, Inter, system-ui, -apple-system, Arial, sans-serif'
+    fontSize: '16px'
+    fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: '-0.2px'
+  body-emphasis:
+    fontFamily: 'GT America, Inter, system-ui, -apple-system, Arial, sans-serif'
+    fontSize: '16px'
+    fontWeight: 500
+    lineHeight: 1.5
+    letterSpacing: '-0.2px'
+  identifier:
+    fontFamily: 'GT America, Inter, system-ui, -apple-system, Arial, sans-serif'
+    fontSize: '16px'
+    fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: '-0.2px'
+    fontFeature: "'tnum', 'ss02'"
+  button:
+    fontFamily: 'GT America, Inter, system-ui, -apple-system, Arial, sans-serif'
+    fontSize: '16px'
+    fontWeight: 400
+    lineHeight: 1
+    letterSpacing: '-0.2px'
+  label:
+    fontFamily: 'GT America, Inter, system-ui, -apple-system, Arial, sans-serif'
+    fontSize: '14px'
+    fontWeight: 400
+    lineHeight: 1.7
+    letterSpacing: '0px'
+  caption:
+    fontFamily: 'GT America, Inter, system-ui, -apple-system, Arial, sans-serif'
+    fontSize: '12px'
+    fontWeight: 400
+    lineHeight: 1.3
+    letterSpacing: '0.2px'
+  metric:
+    fontFamily: 'GT America, Inter, system-ui, -apple-system, Arial, sans-serif'
+    fontSize: '80px'
+    fontWeight: 500
+    lineHeight: 1
+    letterSpacing: '0px'
 rounded:
-  none: '0'
+  none: '0px'
+  small: '8px'
+  card: '16px'
+  large: '24px'
+  pill: '9999px'
 spacing:
-  control-x: '18px'
-  control-y: '10px'
-  field-gap: '6px'
-  mobile-gutter: '18px'
-  page-gutter: 'clamp(1.125rem, 4vw, 4rem)'
-  section: 'clamp(4rem, 9vw, 9rem)'
-  landing-gutter: 'clamp(1.25rem, 4vw, 4.75rem)'
-  landing-section: 'clamp(5rem, 10vw, 10rem)'
+  space-4: '4px'
+  space-8: '8px'
+  space-12: '12px'
+  space-16: '16px'
+  space-24: '24px'
+  space-32: '32px'
+  space-48: '48px'
+  space-64: '64px'
+  space-96: '96px'
+  space-120: '120px'
+  panel-padding: '24px'
+  element-gap: '16px'
+  section-gap: '96px'
+  mobile-gutter: '16px'
+  mobile-section-gap: '48px'
 components:
   button-primary:
-    backgroundColor: '{colors.pump}'
-    textColor: '{colors.chalk}'
-    typography: '{typography.label}'
-    rounded: '{rounded.none}'
-    padding: '10px 18px'
-    height: '46px'
+    backgroundColor: '{colors.bg-strong}'
+    textColor: '{colors.text-inverse}'
+    typography: '{typography.button}'
+    rounded: '{rounded.pill}'
+    padding: '8px 24px'
+    height: '44px'
   button-primary-hover:
-    backgroundColor: '{colors.slate}'
-    textColor: '{colors.chalk}'
+    backgroundColor: '{colors.bg-surface}'
+    textColor: '{colors.text-inverse}'
+  button-primary-active:
+    backgroundColor: '{colors.bg-strong}'
+    textColor: '{colors.text-inverse}'
   button-secondary:
-    backgroundColor: 'transparent'
-    textColor: '{colors.slate}'
-    typography: '{typography.label}'
-    rounded: '{rounded.none}'
-    padding: '10px 18px'
+    backgroundColor: '{colors.bg-weak}'
+    textColor: '{colors.text-strong}'
+    typography: '{typography.button}'
+    rounded: '{rounded.pill}'
+    padding: '8px 16px'
     height: '44px'
+  button-secondary-hover:
+    backgroundColor: '{colors.bg-soft}'
+    textColor: '{colors.text-strong}'
+  button-secondary-active:
+    backgroundColor: '{colors.bg-sub}'
+    textColor: '{colors.text-strong}'
   field:
-    backgroundColor: '{colors.chalk}'
-    textColor: '{colors.slate}'
+    backgroundColor: '{colors.bg-sub}'
+    textColor: '{colors.text-strong}'
     typography: '{typography.body}'
-    rounded: '{rounded.none}'
-    padding: '10px 12px'
-    height: '46px'
-  identity-plate:
-    backgroundColor: '{colors.chalk}'
-    textColor: '{colors.slate}'
-    rounded: '{rounded.none}'
-    padding: '28px'
-  landing-primary-action:
-    backgroundColor: '{colors.landing-ink}'
-    textColor: '{colors.landing-panel}'
-    typography: '{typography.landing-label}'
-    rounded: '{rounded.none}'
-    padding: '12px 18px'
+    rounded: '{rounded.small}'
+    padding: '8px 12px'
     height: '44px'
-  landing-secondary-action:
+  nav-link:
     backgroundColor: 'transparent'
-    textColor: '{colors.landing-ink}'
-    typography: '{typography.landing-label}'
-    rounded: '{rounded.none}'
-    padding: '12px 18px'
+    textColor: '{colors.text-sub}'
+    typography: '{typography.body}'
+    rounded: '{rounded.pill}'
+    padding: '8px 16px'
     height: '44px'
+  nav-link-active:
+    backgroundColor: '{colors.bg-sub}'
+    textColor: '{colors.text-strong}'
+    typography: '{typography.body-emphasis}'
+  status-badge:
+    backgroundColor: '{colors.bg-weak}'
+    textColor: '{colors.text-strong}'
+    typography: '{typography.label}'
+    rounded: '{rounded.pill}'
+    padding: '2px 12px'
+  panel:
+    backgroundColor: '{colors.bg-soft}'
+    textColor: '{colors.text-strong}'
+    rounded: '{rounded.card}'
+    padding: '24px'
+  identity-plate:
+    backgroundColor: '{colors.bg-soft}'
+    textColor: '{colors.text-strong}'
+    rounded: '{rounded.large}'
+    padding: '24px'
+  dialog:
+    backgroundColor: '{colors.bg-weak}'
+    textColor: '{colors.text-strong}'
+    rounded: '{rounded.large}'
+    padding: '32px'
+  landing-preview:
+    backgroundColor: '{colors.bg-weak}'
+    textColor: '{colors.text-strong}'
+    rounded: '{rounded.small}'
+    padding: '24px'
+  workflow-tab:
+    backgroundColor: '{colors.bg-soft}'
+    textColor: '{colors.text-sub}'
+    rounded: '{rounded.card}'
+    padding: '24px 16px 16px'
+  workflow-tab-selected:
+    backgroundColor: '{colors.bg-weak}'
+    textColor: '{colors.text-strong}'
 ---
 
 # Design System: ApartCheck
 
 ## Overview
 
-**Creative North Star: "The Maintenance Artifact"**
+**Creative North Star: "The Calm Record"**
 
-ApartCheck looks like a durable field record attached to physical infrastructure: pale plaster and chalk stock, dark monsoon-slate ink, ruled ledgers, registration marks, identity plates, and immutable lifecycle records. The authenticated product remains operational rather than ornamental. Structure comes from borders, alignment, typography, and recorded states instead of soft cards, decorative imagery, or generic SaaS chrome.
+ApartCheck reads as a quiet, trustworthy maintenance record: white reading surfaces, soft warm-gray panels, dark pill actions, and regular-weight type that never shouts. Hierarchy comes from size, tone, and hairline rules rather than heavy weight, color, or shadow. The system is an independent implementation inspired by the Duna website's visual language (warm neutrals, plum identity detail, pill actions, calm regular type); ApartCheck keeps its own name, copy, and product content, and copies no source branding or assets.
 
-The public landing surface is a deliberately scoped Lifecycle Control Room expression of that system. It uses warm and cool white planes, graphite structure, a signal-amber trace, and precise square product geometry to explain one Ticket lifecycle before an existing Member signs in. These landing tokens and compositions do not replace the authenticated shell's Maintenance Artifact rules.
+The authenticated product is an Operate surface. Ledgers, identity plates, Ticket records, and evidence lists stay dense and scannable, built from ruled rows on white with soft-gray panels for grouped content. The public landing uses the same tokens with more air: a large regular-weight hero, a synthetic Ticket preview in a contained window, alternating soft and dark benefit panels, and a workflow tour whose progress trace is the one place the plum brand tone moves.
 
-Condensed display type supplies the force of stamped headings and Asset Codes. Humanist body type keeps instructions and evidence readable, while monospaced labels make metadata, controls, stages, and system boundaries feel recorded. Pump blue identifies primary action, marigold marks a trace or selected edge, and verified green is reserved for positive state.
+The previous system (condensed display type, monospace labels, hard offset shadows, square geometry, and a marigold accent) is removed. Nothing replaces marigold as an action color: actions are neutral and dark.
 
 **Key Characteristics:**
 
-- Hard-edged, square-cornered surfaces with visible construction.
-- Strong readable landing statements paired with compact monospaced record labels.
-- Flat plaster and chalk fields separated by slate rules.
-- Identity plates, ledgers, and lifecycle histories as the recurring information forms.
-- Sparse, functional color that distinguishes action, trace, and state.
+- Warm neutral surfaces separated by tone and 1px rules; flat at rest.
+- One family in two weights (400 and 500); emphasis comes from size and tone.
+- Dark pill primary actions, outlined pill secondary actions, underlined text actions.
+- Rounded geometry by role: square navigation, 8px controls and windows, 16px cards and tiles, 24px large panels and dialogs.
+- Plum brand tone limited to the wordmark and a few progress highlights.
+- Feedback colors appear only with written state, never as decoration.
 
 ## Colors
 
-The palette reproduces painted plaster, paper stock, technical ink, pump hardware, and inspection markings; the frontmatter values are normative.
-
-The public landing adds a warmer paper/graphite subset so the product tour reads as a customer-facing control room without changing authenticated color semantics.
+A warm-gray neutral ramp carries almost everything; one deep plum names the brand; four feedback families explain state. The frontmatter values are normative and resolve the `--duna-color-*` semantic roles in `client/src/styles/duna.css`.
 
 ### Primary
 
-- **Pump Blue:** The primary action fill and interactive text accent. It remains distinct from the darker structural ink.
-
-### Secondary
-
-- **Marigold Trace:** A narrow trace mark, active navigation edge, focus outline, or status label. Its rarity makes it directional.
-- **Verified Green:** Positive and verified state only; it is not a general decorative accent.
-- **Record Error:** Field and feedback errors, with accompanying text or programmatic state rather than color alone.
+- **Deep Plum** (brand-color): The ApartCheck wordmark and key highlights only, such as the landing workflow progress trace, the selected workflow tab's 4px edge, and the 2px top rule on reached preview history rows. `brand-text` resolves to the same plum-950 value. It is never a button fill or a body-text color.
 
 ### Neutral
 
-- **Plaster Field:** The default page and work-surface ground.
-- **Chalk Stock:** Identity plates, fields, mastheads, and raised record surfaces.
-- **Monsoon Slate:** Primary text, borders, rules, navigation spines, and dark inverse sections.
-- **QR White:** The explicit white substrate behind generated QR marks where printer and scanner contrast requires it.
-- **Landing Graphite:** Public landing ink and structure; it is local to the Lifecycle Control Room surface.
-- **Landing Paper:** Public landing ground and panel fields; it is not an authenticated work-surface replacement.
-- **Landing Signal Amber:** Public landing CTA, selected workflow edge, and focus support only.
+- **Warm Ink** (text-strong): Primary text, headings, and values.
+- **Muted Ink** (text-sub): Secondary text, lead copy, labels, column headers, timestamps, inactive navigation.
+- **Disabled Ink** (text-disabled): Reserved for disabled text where opacity is not used.
+- **Inverse White** (text-inverse): Text on `bg-strong` and `bg-surface`. `text-white` resolves to the same value.
+- **Paper White** (bg-weak): The page canvas, work surface, dialogs, and the landing preview window.
+- **Soft Panel** (bg-soft): Grouped content, the authenticated navigation spine, dashboard tiles, ruled panels, the identity plate, row hover, and secondary-button hover.
+- **Field Gray** (bg-sub): Form fields, the active navigation item, and the pressed secondary button.
+- **Hover Umber** (bg-surface): Primary-button hover.
+- **Deep Umber** (bg-strong): Primary actions, the skip link, and deliberate dark contrast sections on the landing (evidence strip, second benefit panel, scope boundary).
+- **Strong Edge** (stroke-strong): Focus outline, secondary-button border, field hover border, selected workflow tab.
+- **Sub Edge** (stroke-sub): Field borders, ledger top rules, section-heading rules, status badge border, history note rule.
+- **Soft Edge** (stroke-soft): Row separators, spine and header dividers, landing section dividers.
+- **White Edge** (stroke-white): The preview window border on dark panels.
+
+### Feedback
+
+Each family is ordered text / border / background: error, warning, success, information. These palettes are recommended application feedback, not values observed on the source website. Error is in active use (field errors, destructive text actions, invalid-field borders, and the `feedback-error` block); warning, success, and information are defined and available but not yet used by a screen.
 
 ### Named Rules
 
-**The Hard-Ink Rule.** Slate rules define hierarchy. Do not replace borders and ruled divisions with low-contrast card shadows or decorative gradients.
+**The Neutral Action Rule.** Actions are dark or outlined neutrals. A brand or feedback color never becomes a button fill.
 
-**The Trace-Accent Rule.** Marigold appears as a narrow edge, focus ring, or compact label, never as a broad page wash.
+**The Plum Signature Rule.** Deep Plum appears only on the wordmark and on small progress highlights. If plum covers an area larger than a 4px edge or a 2px rule, it is misused.
 
-**The State-Is-Redundant Rule.** Error, archived, active, and verified meaning must remain available in text or semantics, never color alone.
+**The State-Is-Redundant Rule.** Error, archived, active, verified, and lifecycle meaning must remain available in text or semantics, never color alone.
 
 ## Typography
 
-**Display Font:** Barlow Condensed (with sans-serif)
-**Body Font:** Hind (with sans-serif)
-**Label/Mono Font:** IBM Plex Mono (with monospace)
+**Display Font:** GT America (with Inter, system-ui, -apple-system, Arial, sans-serif)
+**Body Font:** GT America (same stack)
+**Label/Mono Font:** none; identifiers use tabular and disambiguation features instead of a monospace family.
 
-**Character:** The pairing combines stamped industrial authority with readable operational prose. Mono type labels records and controls; it does not replace body copy.
+**Character:** One grotesque family at regular weight across every role, so the page feels composed rather than loud. GT America is the specified licensed family and is not loaded in this build; Inter 400 and 500 from `@fontsource/inter` are the documented fallback that actually renders. Only weights 400 and 500 exist in the system.
 
 ### Hierarchy
 
-- **Display** (700, fluid 3.5rem to 6rem, line-height 0.9): Section statements and Asset identity in authenticated surfaces.
-- **Headline** (700, fluid 4.5rem to 6rem on desktop, line-height 0.84): Authenticated shell statements; the public landing uses its scoped readable landing headline instead.
-- **Title** (600, 2.4rem, line-height 1): Record and section titles inside operational surfaces.
-- **Body** (400, 17px base, line-height up to 1.6): Explanations, instructions, and proof descriptions; long measures stop at 70ch.
-- **Label** (500, 0.72rem, line-height 1.3, tracking 0.08em): Uppercase metadata, Asset labels, stage numbers, architecture boundaries, and compact navigation.
-- **Landing headline** (600, fluid `clamp(3.8rem, 6.2vw, 5.75rem)`, line-height 0.91): The public first-viewport value statement in readable Hind rather than condensed display type.
-- **Landing body** (400, fluid `clamp(1rem, 1.3vw, 1.15rem)`, line-height 1.55): Public product explanation and benefit copy.
-- **Landing label** (500, 0.68rem, line-height 1.2, tracking 0.08em): Public masthead, preview metadata, evidence labels, and workflow controls.
+Desktop sizes are in the frontmatter. At 767px and below the same role keeps its name and swaps to the mobile value from `duna.css`.
+
+- **Hero** (hero-4; 400, 72px, mobile 44px): The landing H1 only.
+- **Headline** (headings-7; 400, 44px, mobile 36px): Authenticated page titles and landing section H2s.
+- **Title** (headings-11; 400, 32px, mobile 22px): The Asset name on its identity plate, landing benefit titles, and the preview Ticket title.
+- **Section title** (body-15; 400, 22px, mobile 18px): Section, panel, history, and dialog titles, and the Ticket status heading.
+- **Landing lead** (body-5; 400, 24px, mobile 18px): The landing hero's supporting sentence.
+- **Lead** (body-10; 400, 20px): Page lede and landing section intros; the 500 weight of the same style is the wordmark in the app shell. The landing masthead wordmark uses the 18px 500 style, which also titles evidence subsections.
+- **Body** (body-1; 400, 16px, line-height 1.5): All reading text and form values. The 500 weight marks field labels, search labels, short row emphasis, and the active navigation item. Long measures stop near 70ch.
+- **Button** (body-2; 400, 16px, line-height 1): Every button and action label. body-6 (20px) is the defined large variant; no screen uses it yet.
+- **Label** (other-12; 400, 14px, line-height 1.7): Eyebrows, column headers, record counts, definition terms, timestamps, status badges, pagination, field errors, and responsive row labels.
+- **Caption** (other-16; 400, 12px): Landing preview history timestamps only.
+- **Metric** (body-8; 500, 80px, mobile 32px): Dashboard counts.
 
 ### Named Rules
 
-**The Three-Voice Rule.** Condensed type states, Hind explains, and mono labels. Do not interchange those jobs for novelty.
+**The Whole-Style Rule.** Family, size, weight, line height, and tracking move together as one named style. Layout rules never set fonts; the type-role registry at the top of `global.css` is the single place a selector gains a style.
 
-**The Direct-Heading Rule.** Major headings begin the section directly; generic eyebrow text above a headline is not part of this system.
+**The Identifier Rule.** Asset Codes, QR tokens, and temporary passwords keep the body style and add `font-feature-settings: 'tnum', 'ss02'` for tabular figures and I/l/1, O/0 disambiguation. Do not reintroduce a monospace family.
+
+**The Direct-Heading Rule.** Headings choose a style by purpose; HTML heading levels follow page structure. Generic eyebrow text above a headline is not a substitute for a real heading.
 
 ## Layout
 
-The authenticated shell uses a fixed 248px slate utility spine and a flexible work surface. Operational pages are centered to 1080px with 48px horizontal padding and 64px vertical padding. Asset and Ticket ledgers use strong top rules, lighter row separators, explicit columns, and content-aligned density rather than floating cards. Ticket detail pages keep the current status, linked record definition, role-valid actions, and immutable history in that reading order.
+Content is capped at 1280px (`--duna-layout-content-max`). Panels use a 24px inset (16px on mobile), related items a 16px gap, and stories a 96px section gap (48px on mobile). Mobile gutters are 16px. Spacing comes from the 4 to 120px scale in the frontmatter.
 
-The public landing boundary uses a fluid `landing-gutter` and `landing-section` rhythm. Its sticky masthead becomes solid over the first 120px of scrolling using a CSS scroll timeline, with a solid paper fallback for unsupported browsers, divided mono navigation, and safe `8rem` anchor offsets. The desktop hero uses an asymmetric copy/preview split; the layered synthetic Ticket workspace is the visual anchor, not a generic illustration.
+The authenticated shell is a 248px soft-gray navigation spine beside a white work surface with a ruled header strip. Pages pad 64px by 48px and stay within the content maximum; titles cap at 780px and ledes at 620px. Ticket detail pages keep the current status, the linked record definition, role-valid actions, completion evidence, and immutable history in that reading order.
 
-At 1099px and below, the landing hero becomes one column. At 760px and below, the landing masthead navigation becomes a full second row and the hero/benefit/workflow compositions stack; the workflow trace switches from horizontal to vertical alongside its tabs. At 600px the gutter is 18px, preview definitions and history rows expose labels, and offsets stay within the viewport. The authenticated shell still replaces its spine with the mobile bar at 700px.
+At 700px and below the spine becomes a white mobile bar with a disclosure menu, pages pad 48px by the 16px gutter, multi-column ledgers become labeled stacked records, toolbars, Ticket actions, and dialog actions stack to full width, and the identity plate stacks. The Duna mobile type swap happens independently at 767px.
 
-The minimum supported viewport is 360px. At 360px, no content may force horizontal scrolling, both hero actions remain visible before the preview, preview rows remain legible, and all navigation and control targets remain at least 44px.
+The public landing uses a gutter that grows from `clamp(1.5rem, 4vw, 4.75rem)` to center content at the 1280px maximum, a 96px section rhythm, a sticky masthead that turns solid over the first 120px of scroll (CSS scroll timeline, solid white fallback), and 8rem anchor offsets. The desktop hero is an asymmetric copy and preview split. At 1099px the hero becomes one column; between 761px and 840px the scope boundary becomes one column; at 760px the masthead navigation becomes a full second row, compositions stack, and the workflow trace turns vertical; at 600px the gutter drops to 16px and the preview spans the viewport width minus both gutters.
+
+The minimum supported width is 320px (`html { min-width: 320px }`). No content may force horizontal scrolling, and every navigation and control target keeps at least 44px.
 
 **The Ledger-First Rule.** Repeated records use ruled rows and explicit columns on wide screens, then labeled stacked records on narrow screens. Do not convert the same information into unrelated card tiles.
 
-**The Boundary Rule.** The public Lifecycle Control Room is a landing-only explanation of the shipped Ticket lifecycle. Its synthetic preview, section pacing, and workflow tour are not templates for authenticated screens.
+**The Boundary Rule.** The landing's synthetic preview, section pacing, dark contrast panels, and workflow tour explain the shipped Ticket lifecycle. They are not templates for authenticated screens.
 
 ## Elevation & Depth
 
-The authenticated system is flat by default. Plaster, chalk, and slate tonal contrast plus hard rules establish depth. Offset solid shadows are structural marks reserved for temporary overlays or plates; there are no ambient blur shadows. The public landing uses restrained solid graphite offsets on its Ticket preview to create layered control-room depth, never ambient glow.
+The system is flat. Tone (white canvas, soft-gray panels, field-gray controls, dark contrast sections) and 1px rules carry depth. Buttons, inputs, cards, tiles, windows, navigation, and sections all resolve to `shadow.flat` (none). Only surfaces that float above the page take the floating shadow.
 
 ### Shadow Vocabulary
 
-- **Confirmation Offset** (`8px 8px 0 var(--color-slate)`): Fixed confirmation panels.
-- **Dialog Offset** (`10px 10px 0 var(--color-slate)`): Credential dialogs above the slate backdrop.
-- **Landing Preview Offset** (`9px 9px 0 #171a18`): Public Ticket preview depth, kept inside the mobile viewport.
+- **Floating** (`rgba(45, 32, 50, 0.08) 0px 1px 2px -1px, rgba(45, 32, 50, 0.09) 0px 2px 7px -1px, rgba(45, 32, 50, 0.12) 0px 10px 30px -2px`): Credential and confirmation dialogs, and the mobile navigation popover.
+- **Pressed edge** (`inset 0 0 0 1px currentColor`): The pressed state of dark pill actions; a state mark, not elevation.
+
+Modal backdrops are neutral-900 (#292421) at 60% opacity, a value derived from `bg-strong` rather than a source token.
 
 ### Named Rules
 
-**The Flat-By-Default Rule.** Resting surfaces use borders and tonal fields. Do not add blur shadows, glass effects, or floating-card depth.
+**The Flat-By-Default Rule.** Resting surfaces separate by tone and rules. A shadow means the surface floats over the page and can be dismissed.
 
 ## Shapes
 
-All documented surfaces and controls use square corners. One- and two-pixel slate rules, heavier top rules, and asymmetric accent edges provide shape. Identity plates use a 2px perimeter plus a marigold left edge in the authenticated product. The public Ticket preview uses square borders and restrained graphite offsets; QR substrates remain square and high contrast.
+Radius is assigned by component role, not by taste:
 
-**The No-Radius Rule.** Buttons, fields, ledgers, plates, dialogs, labels, and navigation stay at zero radius.
+- **Navigation:** square (0). The landing masthead and its divided links are unboxed. Authenticated spine and mobile-menu links are the exception: they use the pill so the active item reads as a selected control.
+- **Buttons and badges:** pill (9999px), including the skip link and the Ticket status badge.
+- **Inputs and windows:** 8px. Fields, the QR substrate, evidence thumbnails and placeholders, the photo viewer image, the landing preview window, and feedback blocks.
+- **Cards and tiles:** 16px. Dashboard tiles, ruled panels, the mobile navigation popover, and landing workflow tabs.
+- **Modals and large panels:** 24px. Dialogs, the confirmation panel, the Asset identity plate, and landing benefit panels.
 
-**The Identity-Plate Rule.** An identity plate must visibly bind an Asset Code, Asset name, location or state metadata, and a square QR region inside one bordered record. It is not a generic content card.
+Rules are 1px, with 2px reserved for the landing progress trace, reached-history marks, and the history note rule. QR images stay square inside their rounded substrate.
+
+**The Identity-Plate Rule.** An identity plate must visibly bind an Asset Code, Asset name, location or state metadata, and a square QR region inside one panel. It is not a generic content card.
 
 ## Components
 
 ### Buttons
 
-- **Shape:** Square, hard-bordered controls with a minimum 44px target; authenticated primary controls use 46px.
-- **Primary:** Pump fill, chalk text, bold label or body weight, and a 2px matching border.
-- **Hover / Focus:** Primary hover shifts to slate. Every keyboard-focusable control receives the global 2px marigold outline with a 3px offset.
-- **Secondary:** Transparent with slate text and strong block-axis rules; landing hover uses graphite fill without removing the text label.
-- **Disabled:** Preserve the control silhouette at 0.55 opacity and use a not-allowed cursor.
+- **Shape:** Pill (9999px), 44px minimum height, `body-2` label.
+- **Primary:** Deep Umber fill, inverse text, 8px by 24px padding, transparent 1px border. Hover shifts to Hover Umber; pressed returns to Deep Umber with a 1px inset edge. Transitions run 160ms on background color.
+- **Secondary:** White fill, Warm Ink text, 1px Strong Edge border, 8px by 16px padding. Hover moves to Soft Panel; pressed to Field Gray. Evidence actions, the photo viewer close, and the mobile menu trigger use it. A section keeps one dark primary; the photo-requirement save stays dark as that section's main action.
+- **Text actions:** Inherit the surrounding text, underlined with a Soft Edge underline at 4px offset that darkens to the text color on hover. Destructive text actions use `error-text` and name the consequence in words.
+- **Focus:** Every focusable element gets a 2px Strong Edge outline at 3px offset, kept while hovering.
+- **Disabled:** Native disabled at 0.4 opacity with a not-allowed cursor; the reason is explained outside the control.
 
 ### Navigation
 
-- **Authenticated:** Slate spine with chalk text; hover and active states add a 2px marigold left rule and a restrained translucent white field. At 700px it becomes a slate mobile bar with a native disclosure menu.
-- **Landing:** Sticky masthead with a scroll-driven transparent-to-paper background (solid fallback), divided mono uppercase links, and a full-width second row below 760px. Hash targets clear the masthead, and all controls retain 44px targets.
-- **Focus:** The same global marigold focus outline applies; skip links move into view only on keyboard focus.
+- **Authenticated spine:** Soft Panel column with a Soft Edge right divider. The wordmark sits at the top in Deep Plum. Links are 44px pills in Muted Ink; hover moves to white with Warm Ink; the active link sits on Field Gray at weight 500.
+- **Mobile (700px and below):** A white bar with the wordmark and an outlined pill menu trigger. The menu is a 16px-radius white popover with the floating shadow, anchored to the trigger's top-right edge.
+- **Landing masthead:** Sticky, square, transparent over the hero until it turns solid white with a Soft Edge rule. Links use the label style, divided by Soft Edge rules, and become a full-width second row at 760px. All targets stay at least 44px.
+- **Skip links:** A dark pill that moves into view only on keyboard focus.
 
 ### Inputs / Fields
 
-- **Style:** Chalk fill, slate text, one-pixel slate border, square corners, inherited Hind body type, and a 46px default minimum height.
-- **Labels:** Mono uppercase labels sit above controls with a compact 6px to 8px gap.
-- **Focus:** Global marigold focus outline supplements rather than replaces the visible field border.
-- **Error / Disabled:** Error copy uses the record-error token and programmatic field relationships. Disabled behavior must remain visibly and semantically disabled.
+- **Style:** Field Gray fill, 1px Sub Edge border, 8px radius, 8px by 12px padding, 44px minimum height, body type. Placeholder text uses Muted Ink.
+- **Labels:** Persistent labels sit above the control in body 500 with an 8px gap.
+- **Hover / Focus:** Hover strengthens the border to Strong Edge over 160ms; keyboard focus adds the shared outline.
+- **Error:** `aria-invalid="true"` switches the border to `error-border`. The error message uses `error-text` in the label style, is connected with `aria-describedby`, and should name the field and the correction.
+- **Disabled:** 0.4 opacity; read-only stays focusable and copyable.
 
 ### Ledgers / Record Rows
 
-- **Structure:** A 2px slate top rule and one-pixel separators; column widths follow the record's information hierarchy.
-- **Labels:** Asset Codes, headers, counts, metadata, and responsive generated labels use mono type.
-- **State:** Hover may add a restrained chalk tint, but row boundaries and text remain readable without hover.
-- **Responsive:** At 700px and below, multi-column Asset and Ticket rows become stacked records and expose `data-label` text; headers may hide only when each value retains a visible label.
+- **Structure:** A 1px Sub Edge top rule, then rows separated by 1px Soft Edge rules with 16px vertical padding. Column widths follow the record's information hierarchy.
+- **Labels:** Column headers, counts, and pagination use the label style in Muted Ink; counts and times use tabular figures. Asset Codes use the identifier treatment.
+- **State:** Row hover tints to Soft Panel; boundaries and text remain readable without hover.
+- **Responsive:** At 700px and below, Asset and Ticket rows become single-column records, headers hide, and each value gains a visible `data-label` prefix.
 
 ### Ticket Lifecycle Record
 
-- **Ledger:** Ticket rows expose title, Unit, optional Asset, lifecycle status, assignee, and update time inside one ruled record. Status remains written in full and never becomes a decorative pill.
-- **Detail hierarchy:** Current status follows the Ticket title and description; linked Unit, Asset, Reporter, Assignee, and timestamps form a compact definition record before actions.
-- **Actions:** Controls appear only when valid for the current role and status. Primary lifecycle actions use Pump Blue; return, cancel, and archive remain explicit text actions with destructive meaning in words as well as color.
-- **History:** Every lifecycle event is a ruled row naming the actor, action, status transition, optional assignee or note, and timestamp. Notes use a narrow marigold left rule to mark evidence without turning the history into cards.
+- **Ledger:** Ticket rows expose title, Unit, optional Asset, lifecycle status, assignee, and update time in one ruled record.
+- **Status:** A neutral pill badge (white, Sub Edge border, label style) with the status written in full. The badge never takes a feedback or brand color; the word carries the meaning.
+- **Detail hierarchy:** The title in the headline style, then the status heading, then a three-column definition list (one column on mobile) of Unit, Asset, Reporter, Assignee, and timestamps.
+- **Actions:** A ruled strip of role-valid controls. The main lifecycle action is the dark pill; return, cancel, and archive are text actions with destructive meaning in words as well as color.
+- **History:** Each lifecycle event is a ruled row naming actor, action, status transition, optional assignee or note, and a tabular timestamp. Notes sit behind a 2px Sub Edge left rule.
 
 ### Ticket Completion Evidence
 
-- **Placement:** Completion evidence follows Ticket actions and precedes immutable lifecycle history so readiness and proof are read before the audit trail.
-- **Active state:** The assigned Technician sees a square file control, explicit active-photo count, requirement readiness text, contextual Remove names, and retryable per-file feedback only while work is upload-legal.
-- **Immutable state:** Submitted photos render as ordered attempt records with textual Awaiting verification, Returned, or Verified outcomes. View controls name the photo and attempt; signed URLs are requested on activation and are never shown as provider IDs.
-- **Responsive behavior:** Evidence rows wrap and photo grids stack at the documented 360px minimum without horizontal scrolling. Controls retain at least 44px targets and visible marigold focus.
+- **Placement:** Completion evidence follows Ticket actions and precedes immutable history, so readiness and proof are read before the audit trail.
+- **Active state:** The assigned Technician sees a dark pill file picker (the native input is visually hidden; focus shows on the pill), an explicit active-photo count, readiness text in Muted Ink, 56px rounded thumbnails, contextual Remove actions as secondary pills, and retryable per-file feedback while work is upload-legal.
+- **Immutable state:** Submitted photos render as ordered attempt records with textual Awaiting verification, Returned, or Verified outcomes, in a grid of 8px-radius placeholders (two columns on mobile). View controls name the photo and attempt; on activation the image is streamed from the same-origin evidence endpoint and shown in a 24px-radius dialog. Provider IDs and URLs never appear in the interface.
+- **Responsive:** Evidence rows wrap and controls go full width at 700px; nothing scrolls horizontally at 320px.
 
 ### Asset Identity Plate
 
-- **Structure:** Chalk stock, 2px slate perimeter, 12px marigold left edge, 28px padding, and a two-column copy/220px QR layout.
-- **Identity:** The Asset Code and name dominate in condensed type; mono labels identify category and metadata.
-- **QR:** A white square substrate, up to 220px, with pixelated image rendering. Alt text names the Asset Code; loading and download behavior retain readable labels.
-- **Responsive:** Below 700px, the plate stacks with 20px padding and the QR region remains bounded.
+- **Structure:** A Soft Panel with 24px radius and 24px padding (16px on mobile), in a two-column copy and 220px QR layout that stacks at 700px.
+- **Identity:** The Asset Code uses the identifier treatment; the Asset name uses the title style; category, location, and state sit in a definition list with label-style terms.
+- **QR:** A white 8px-radius substrate up to 220px (240px wide on mobile) with pixelated image rendering. Alt text names the Asset Code; loading and download keep readable labels.
 
 ### Landing Ticket Preview
 
-- **Pattern:** A static synthetic Ticket record exposes Ticket identity, Unit, Asset, Reporter, Owner, latest note, and chronological Reported/Assigned/Submitted/Verified history.
-- **States:** `data-step` changes the written lifecycle state and marks reached history rows with redundant text; it never relies on color alone.
-- **Depth:** The preview uses square borders and restrained solid graphite offsets, with a compact stacked form at mobile widths.
+- **Pattern:** A static synthetic Ticket record in a white 8px-radius window with a Soft Edge border and no shadow: a label-style kicker, the Ticket title in the title style with an outlined pill status, ruled facts (Unit, Asset, Reporter, Owner, latest note), and a four-step Reported, Assigned, Submitted, Verified history.
+- **States:** `data-step` changes the written lifecycle state. Reached history rows gain a 2px Deep Plum top rule and darker text; pending rows keep a Soft Edge rule. Meaning is always in the text.
+- **Compact form:** Inside benefit panels the title drops to the section-title style and history becomes two columns. On the dark benefit panel the window border turns white.
 
 ### Workflow Tour
 
-- **Pattern:** Four visible Report, Assign, Complete, and Verify tabs synchronize one preview inside a labeled tablist and tabpanel.
-- **Interaction:** Pointer selection and ArrowLeft/ArrowRight/ArrowUp/ArrowDown/Home/End movement select and focus the same step; only one tab is in the tab order.
-- **Playback:** The preview advances once from Report to Verify when the steps enter the viewport, with a 1400ms dwell per step read from `--workflow-step-duration`. Playback watches the steps alongside the trace, including on stacked mobile layouts; it pauses offscreen or in a hidden document and stops permanently on pointer or focus interaction. It never moves keyboard focus; browsers without IntersectionObserver retain manual controls.
-- **Motion:** An amber trace advances with the selected workflow state. Page reveals use opacity and vertical translation on entry, with 70ms reading-order offsets. Hero copy precedes the preview frame; its title, facts, and history enter in sequence. Static preview layers start on entry rather than animating while offscreen.
+- **Pattern:** Four Report, Assign, Complete, and Verify tabs synchronize one preview inside a labeled tablist and tabpanel. Tabs are 16px-radius Soft Panel tiles in Muted Ink; hover, focus, and selection move to white with a Strong Edge border, and the selected tab adds a 4px Deep Plum left edge.
+- **Interaction:** Pointer selection and ArrowLeft/ArrowRight/ArrowUp/ArrowDown/Home/End select and focus the same step; only one tab is in the tab order.
+- **Playback:** The preview advances once from Report to Verify when the steps enter the viewport, with a 1400ms dwell per step from `--workflow-step-duration`. It pauses offscreen or in a hidden document, stops permanently on pointer or focus interaction, and never moves focus. Without IntersectionObserver the controls stay manual.
+- **Motion:** A 2px Deep Plum trace scales across a Soft Edge track with the selected step (vertical at 760px and below). Page reveals use opacity and a 24px rise over 700ms on `cubic-bezier(0.16, 1, 0.3, 1)` with 70ms reading-order offsets; hero copy precedes the preview frame, whose title, facts, and history enter in sequence. Hover nudges are 180ms.
 
 ### State and Feedback
 
-- **Positive:** Verified green is reserved for explicit positive state.
-- **Error / Destructive:** Record error marks error copy and destructive actions, always accompanied by text.
-- **Archived / Active:** State is written as canonical text on the identity plate and in records.
-- **Overlays:** Confirmation and credential surfaces use chalk, a 2px slate border, a solid slate offset, and a 72% slate backdrop.
-- **Operate motion:** Shared dialogs scale from 96% while fading in; the mobile navigation scales from its top-right trigger edge. Both use the 250ms smooth-out motion token and preserve native focus and disclosure behavior.
+- **Error / Destructive:** `error-text` marks error copy and destructive actions, always with words. The Ticket list load failure and per-file upload failures use the `feedback-error` block (error text, border, and background, 8px radius, 16px padding).
+- **Positive / Archived / Active:** Written as canonical text on the identity plate, the status badge, and in records; success, warning, and information palettes are available for future feedback blocks.
+- **Overlays:** Credential dialogs are centered, white, 24px radius, 32px padding (24px by 16px on mobile), with the floating shadow over the 60% neutral-900 backdrop. The confirmation panel uses the same surface fixed at the bottom-right corner (full width minus 16px insets on mobile).
+- **Operate motion:** The transitions.dev scale in `tokens.css` is unchanged. Dialogs scale from 96% while fading in over 250ms and close over 150ms; the mobile menu scales from 97% at its top-right trigger edge; scan results fade and rise 8px over 250ms, all on `cubic-bezier(0.22, 1, 0.36, 1)`. Control state transitions use the 160ms interaction token.
+- **Reduced motion:** The app deliberately has no reduced-motion overrides; the one rule in the vendored `duna.css` targets `.button` and `.input` classes the app does not use. The reference guide recommends honoring reduced motion, so this is an open difference, recorded rather than resolved.
+- **Known gaps:** `/assets/:id` and `/admin/assets` have no page-level H1.
 
 ## Do's and Don'ts
 
 ### Do:
 
-- **Do** build hierarchy with plaster/chalk fields, slate rules, square geometry, and the three established type voices.
+- **Do** build hierarchy from size, tone, and 1px rules on white and Soft Panel surfaces, using only the named type styles at weights 400 and 500.
+- **Do** use the dark pill for a section's one main action, the outlined pill for supporting actions, and underlined text for low-emphasis and destructive actions.
+- **Do** assign radius by role: 0 navigation, pill buttons and badges, 8px inputs and windows, 16px cards and tiles, 24px dialogs and large panels.
+- **Do** give identifiers `font-feature-settings: 'tnum', 'ss02'` instead of a monospace family.
 - **Do** preserve canonical terms including Society, Member, Administrator, Resident, Technician, Unit, Asset, Asset Code, QR Token, and Archive.
-- **Do** keep controls keyboard operable, expose a visible `:focus-visible` treatment, and maintain 44px minimum targets on narrow screens.
-- **Do** stack grids and ledgers deliberately at the documented breakpoints and verify the complete 360px width without horizontal overflow.
-- **Do** play the defined animation timings consistently across device settings.
+- **Do** keep controls keyboard operable with the 2px Strong Edge outline at 3px offset and 44px minimum targets.
+- **Do** stack grids and ledgers deliberately at the documented breakpoints and verify the full 320px width without horizontal overflow.
 - **Do** keep QR marks square, high contrast, textually identified, and attached to the relevant Asset record.
-- **Do** present Ticket status, assignment, actions, and immutable history as one accountable record with a stable reading order.
+- **Do** present Ticket status, assignment, actions, evidence, and immutable history as one accountable record with a stable reading order.
 
 ### Don't:
 
-- **Don't** use gradients, background images, glassmorphism, blurred ambient shadows, rounded cards, pills, or soft floating containers.
+- **Don't** reintroduce the removed system: condensed display type, monospace labels, hard offset shadows, square buttons, or a marigold accent.
+- **Don't** use Deep Plum or any feedback color as a button fill, a broad surface, or decoration.
+- **Don't** add shadows to resting surfaces, or use gradients, glassmorphism, or background imagery in the product UI.
+- **Don't** add bold (600+) weights; use the 500 weight for short emphasis only.
 - **Don't** use a generic centered SaaS hero, feature-card grid, ornamental eyebrow, or decorative illustration in place of an implemented record form.
-- **Don't** promote the landing page's synthetic Ticket preview, workflow tour, or section sequence into a system-wide layout requirement.
-- **Don't** use marigold as a broad fill or verified green as decoration.
-- **Don't** communicate error, archive, active, or verified state through color alone.
+- **Don't** promote the landing page's synthetic Ticket preview, workflow tour, dark contrast panels, or section sequence into a system-wide layout requirement.
+- **Don't** communicate error, archive, active, verified, or lifecycle state through color alone, or color the status badge by state.
 - **Don't** visualize vendors, costs, PDFs, comments, richer uploads/media beyond Ticket completion photos, SLAs, notifications, analytics, integrations, or multi-Society administration as shipped behavior.
-- **Don't** turn Ticket statuses into decorative pills, hide lifecycle meaning behind color, or detach history from its Ticket record.
+- **Don't** copy source branding, imagery, or copy from the design reference; ApartCheck keeps its own name and content.
 - **Don't** remove semantic landmarks, labels, skip links, programmatic errors, expected dialog focus/Escape behavior, or the single-main-landmark contract for visual cleanliness.

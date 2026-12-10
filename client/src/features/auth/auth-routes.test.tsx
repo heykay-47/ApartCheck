@@ -16,18 +16,23 @@ import { LoginPage } from './LoginPage'
 import { SetupPage } from './SetupPage'
 import { AppShell } from '../../components/AppShell'
 
-const tokenCss = readFileSync('src/styles/tokens.css', 'utf8')
-const colorTokens = new Map(
-  [...tokenCss.matchAll(/(--color-[\w-]+):\s*(#[\da-f]+);/gi)].map(
-    ([, name, value]) => [name, value],
-  ),
+const dunaVars = new Map(
+  [
+    ...readFileSync('src/styles/duna.css', 'utf8').matchAll(
+      /(--duna-[\w-]+):\s*([^;]+);/g,
+    ),
+  ].map(([, name = '', value = '']) => [name, value.trim()]),
 )
-const appShellCss = readFileSync('src/styles/global.css', 'utf8')
-  .replace(/^@import .+;$/gm, '')
-  .replace(
-    /var\((--color-[\w-]+)\)/g,
-    (value, token: string) => colorTokens.get(token) ?? value,
+function resolveDunaVars(css: string): string {
+  const resolved = css.replace(
+    /var\((--duna-[\w-]+)\)/g,
+    (value, token: string) => dunaVars.get(token) ?? value,
   )
+  return resolved === css ? css : resolveDunaVars(resolved)
+}
+const appShellCss = resolveDunaVars(
+  readFileSync('src/styles/global.css', 'utf8').replace(/^@import .+;$/gm, ''),
+)
 
 function installMobileAppShellStyles() {
   const base = document.createElement('style')
@@ -474,7 +479,7 @@ describe('auth routes', () => {
     },
   )
 
-  it('keeps the complete mobile wordmark legible on the slate bar', async () => {
+  it('keeps the complete mobile wordmark legible on the mobile bar', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -509,8 +514,11 @@ describe('auth routes', () => {
     expect(getComputedStyle(wordmark.closest('.mobile-bar')!).display).toBe(
       'flex',
     )
-    expect(getComputedStyle(wordmark).color).toBe('rgb(251, 252, 248)')
-    expect(getComputedStyle(accent).color).toBe('rgb(242, 177, 52)')
+    expect(
+      getComputedStyle(wordmark.closest('.mobile-bar')!).backgroundColor,
+    ).toBe('rgb(255, 255, 255)')
+    expect(getComputedStyle(wordmark).color).toBe('rgb(27, 6, 36)')
+    expect(getComputedStyle(accent).color).toBe('rgb(27, 6, 36)')
   })
 
   it('opens the mobile navigation from its trigger origin', async () => {

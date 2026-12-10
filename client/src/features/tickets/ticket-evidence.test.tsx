@@ -602,7 +602,7 @@ describe('Ticket evidence client workflow', () => {
       /\.ticket-evidence-section \.dialog-actions > \*[\s\S]*min-height:\s*44px/,
     )
     expect(globalCss).toMatch(
-      /\.evidence-file-picker:focus-within\s*\{[^}]*outline:\s*3px\s+solid\s+var\(--color-marigold\)/,
+      /\.evidence-file-picker:focus-within\s*\{[^}]*outline:\s*var\(--duna-interaction-focus-width\)\s+solid\s+var\(--duna-interaction-focus-color\)/,
     )
   })
 

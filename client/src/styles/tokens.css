@@ -1,15 +1,6 @@
+/* Color, type, spacing, radius, shadow and interaction values come from
+   duna.css (--duna-*). This file only holds the app's motion scale. */
 :root {
-  --color-plaster: #eef0ec;
-  --color-chalk: #fbfcf8;
-  --color-slate: #20343b;
-  --color-pump: #315c66;
-  --color-marigold: #f2b134;
-  --color-verified: #237a63;
-  --color-error: #a32626;
-  --font-display: 'Barlow Condensed', sans-serif;
-  --font-body: 'Hind', sans-serif;
-  --font-utility: 'IBM Plex Mono', monospace;
-
   /* transitions.dev motion scale */
   --duration-quick: 150ms;
   --duration-fast: 250ms;
@@ -31,43 +22,4 @@
   --modal-scale: 0.96;
   --modal-scale-close: 0.96;
   --modal-ease: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@font-face {
-  font-family: 'Barlow Condensed';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2')
-    format('woff2');
-}
-@font-face {
-  font-family: 'Barlow Condensed';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2')
-    format('woff2');
-}
-@font-face {
-  font-family: Hind;
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('@fontsource/hind/files/hind-latin-400-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: Hind;
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('@fontsource/hind/files/hind-latin-600-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'IBM Plex Mono';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2')
-    format('woff2');
 }
