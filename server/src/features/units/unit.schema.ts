@@ -1,9 +1,9 @@
 import { z } from 'zod'
 
 const unitFields = {
-  building: z.string().trim().min(1),
-  floor: z.string().trim().min(1),
-  unitNumber: z.string().trim().min(1),
+  building: z.string().trim().min(1, 'Enter the building.'),
+  floor: z.string().trim().min(1, 'Enter the floor.'),
+  unitNumber: z.string().trim().min(1, 'Enter the unit number.'),
 }
 
 export const unitCreateSchema = z.object(unitFields).strict()

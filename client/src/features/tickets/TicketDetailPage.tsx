@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent, type RefObject } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ApiError } from '../../app/api'
-import { Feedback } from '../../components/Feedback'
+import { Feedback, LoadError } from '../../components/Feedback'
 import { FormField } from '../../components/FormField'
 import { Modal } from '../../components/Modal'
 import { useCurrentUser } from '../auth/auth-api'
@@ -72,9 +72,12 @@ export function TicketDetailPage() {
     return (
       <section className="message-page">
         <p className="eyebrow">TICKET / UNAVAILABLE</p>
-        <p>
-          This ticket is unavailable. Check the record or ask the society admin.
-        </p>
+        <h1>Ticket unavailable.</h1>
+        <LoadError
+          message="This ticket is unavailable. Check the record or ask the society admin."
+          retrying={ticket.isFetching}
+          onRetry={() => void ticket.refetch()}
+        />
       </section>
     )
   const item = ticket.data

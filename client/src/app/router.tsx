@@ -12,7 +12,7 @@ import { UsersPage } from '../features/users/UsersPage'
 import { AssetsPage } from '../features/assets/AssetsPage'
 import { AssetDetailPage } from '../features/assets/AssetDetailPage'
 import { ScanAssetPage } from '../features/assets/ScanAssetPage'
-import { AssetForm } from '../features/assets/AssetForm'
+import { AssetCreatePage } from '../features/assets/AssetCreatePage'
 import { LandingPage } from '../features/landing/LandingPage'
 import { TicketsPage } from '../features/tickets/TicketsPage'
 import { TicketDetailPage } from '../features/tickets/TicketDetailPage'
@@ -62,7 +62,7 @@ export const routes = [
               { path: 'users', element: <UsersPage /> },
               { path: 'units', element: <UnitsPage /> },
               { path: 'society', element: <SocietySettingsPage /> },
-              { path: 'assets', element: <AssetForm /> },
+              { path: 'assets', element: <AssetCreatePage /> },
             ],
           },
         ],

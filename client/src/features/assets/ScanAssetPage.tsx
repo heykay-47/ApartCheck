@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Feedback } from '../../components/Feedback'
+import { LoadError } from '../../components/Feedback'
 import { useCurrentUser } from '../auth/auth-api'
 import { useAssetTickets } from '../tickets/ticket-api'
 import { AssetIdentityPlate } from './AssetIdentityPlate'
@@ -35,9 +35,12 @@ export function ScanAssetPage() {
     return (
       <section className="message-page unavailable-state">
         <p className="eyebrow">SCAN / UNAVAILABLE</p>
-        <p>
-          This asset is unavailable. Check the label or ask the society admin.
-        </p>
+        <h1>Asset unavailable.</h1>
+        <LoadError
+          message="This asset is unavailable. Check the label or ask the society admin."
+          retrying={scan.isFetching}
+          onRetry={() => void scan.refetch()}
+        />
       </section>
     )
   const reportable = user?.role === 'admin' || user?.role === 'resident'
@@ -49,7 +52,7 @@ export function ScanAssetPage() {
         data-revealed={revealed}
         className="scan-result"
       >
-        <AssetIdentityPlate asset={scan.data} />
+        <AssetIdentityPlate asset={scan.data} titleLevel="h1" />
       </div>
       {reportable ? (
         <Link
@@ -64,7 +67,11 @@ export function ScanAssetPage() {
         {activeTickets.isLoading ? (
           <p>Loading active tickets...</p>
         ) : activeTickets.isError ? (
-          <Feedback message="Active tickets are unavailable. Try again." />
+          <LoadError
+            message="Active tickets are unavailable."
+            retrying={activeTickets.isFetching}
+            onRetry={() => void activeTickets.refetch()}
+          />
         ) : activeTickets.data?.tickets.length ? (
           <div className="ticket-events">
             {activeTickets.data.tickets.map((ticket) => (

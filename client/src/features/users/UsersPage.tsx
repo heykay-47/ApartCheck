@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useState } from 'react'
 import { ApiError } from '../../app/api'
-import { Feedback } from '../../components/Feedback'
+import { Feedback, LoadError } from '../../components/Feedback'
 import { Modal } from '../../components/Modal'
 import { TemporaryPasswordDialog } from './TemporaryPasswordDialog'
 import { UserForm } from './UserForm'
@@ -124,6 +124,12 @@ export function UsersPage() {
       <Feedback message={actionError?.message} />
       {users.isLoading ? (
         <p>Loading users...</p>
+      ) : users.isError ? (
+        <LoadError
+          message="Users are unavailable."
+          retrying={users.isFetching}
+          onRetry={() => void users.refetch()}
+        />
       ) : users.data?.users.length ? (
         <div className="user-ledger">
           {users.data.users.map((user) => (
@@ -156,6 +162,7 @@ export function UsersPage() {
                   onClick={() => issuePassword(user)}
                   aria-label={`Issue new temporary password for ${user.name}`}
                   disabled={reset.isPending}
+                  aria-busy={reset.isPending}
                 >
                   Issue new temporary password
                 </button>
@@ -163,6 +170,7 @@ export function UsersPage() {
                   className="text-button"
                   onClick={() => setUserStatus(user)}
                   disabled={status.isPending || Boolean(statusErrors[user.id])}
+                  aria-busy={status.isPending}
                 >
                   {user.active ? 'Disable account' : 'Re-enable account'}
                 </button>

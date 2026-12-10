@@ -1,15 +1,26 @@
 import { z } from 'zod'
 import { ticketStatuses } from './ticket.model.js'
 
-const id = z.string().trim().min(1)
-const reason = z.string().trim().min(3).max(1000)
+const reason = z
+  .string()
+  .trim()
+  .min(3, 'Enter a reason of at least 3 characters.')
+  .max(1000, 'Keep the reason to 1,000 characters or fewer.')
 
 export const ticketCreateSchema = z
   .object({
-    unitId: id,
-    assetId: id.nullable().optional(),
-    title: z.string().trim().min(3).max(120),
-    description: z.string().trim().min(10).max(2000),
+    unitId: z.string().trim().min(1, 'Choose a unit.'),
+    assetId: z.string().trim().min(1, 'Choose an asset.').nullable().optional(),
+    title: z
+      .string()
+      .trim()
+      .min(3, 'Enter a title of at least 3 characters.')
+      .max(120, 'Keep the title to 120 characters or fewer.'),
+    description: z
+      .string()
+      .trim()
+      .min(10, 'Enter a description of at least 10 characters.')
+      .max(2000, 'Keep the description to 2,000 characters or fewer.'),
   })
   .strict()
 
@@ -22,16 +33,29 @@ export const ticketListSchema = z
   })
   .strict()
 
-const requiredPhotoCount = z.number().int().min(0).max(5)
+const requiredPhotoCount = z
+  .number({ error: 'Choose how many photos are required, from 0 to 5.' })
+  .int('Choose how many photos are required, from 0 to 5.')
+  .min(0, 'Choose how many photos are required, from 0 to 5.')
+  .max(5, 'Choose how many photos are required, from 0 to 5.')
 export const ticketAssignmentSchema = z
-  .object({ technicianId: id, requiredPhotoCount })
+  .object({
+    technicianId: z.string().trim().min(1, 'Choose a technician.'),
+    requiredPhotoCount,
+  })
   .strict()
 export const ticketPhotoRequirementSchema = z
   .object({ requiredPhotoCount })
   .strict()
 export const ticketStartWorkSchema = z.object({}).strict()
 export const ticketSubmitSchema = z
-  .object({ completionSummary: z.string().trim().min(10).max(2000) })
+  .object({
+    completionSummary: z
+      .string()
+      .trim()
+      .min(10, 'Enter a completion summary of at least 10 characters.')
+      .max(2000, 'Keep the completion summary to 2,000 characters or fewer.'),
+  })
   .strict()
 export const ticketReturnSchema = z.object({ reason }).strict()
 export const ticketReopenSchema = z.object({ reason }).strict()

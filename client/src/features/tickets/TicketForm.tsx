@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../../app/api'
-import { Feedback } from '../../components/Feedback'
+import { Feedback, LoadError } from '../../components/Feedback'
 import { FormField } from '../../components/FormField'
 import { useCurrentUser } from '../auth/auth-api'
 import { useAssets, useAsset } from '../assets/asset-api'
@@ -121,7 +121,11 @@ export function TicketForm() {
                 Reading active Units…
               </p>
             ) : units.isError ? (
-              <Feedback message="Units are unavailable. Try again." />
+              <LoadError
+                message="Units are unavailable."
+                retrying={units.isFetching}
+                onRetry={() => void units.refetch()}
+              />
             ) : units.data?.units.length === 0 ? (
               <p className="lookup-state">No active Units match this search.</p>
             ) : null}
@@ -173,7 +177,11 @@ export function TicketForm() {
             Reading active Assets…
           </p>
         ) : assets.isError ? (
-          <Feedback message="Assets are unavailable. Try again." />
+          <LoadError
+            message="Assets are unavailable."
+            retrying={assets.isFetching}
+            onRetry={() => void assets.refetch()}
+          />
         ) : assets.data?.assets.length === 0 ? (
           <p className="lookup-state">No active Assets match this search.</p>
         ) : null}
@@ -254,8 +262,9 @@ export function TicketForm() {
             className="primary-button"
             type="submit"
             disabled={create.isPending || !values.unitId}
+            aria-busy={create.isPending}
           >
-            Report ticket
+            {create.isPending ? 'Reporting ticket…' : 'Report ticket'}
           </button>
           <button
             className="text-button"

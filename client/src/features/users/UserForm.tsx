@@ -137,8 +137,15 @@ export function UserForm({
           className="primary-button"
           type="submit"
           disabled={mutation.isPending}
+          aria-busy={mutation.isPending}
         >
-          {user ? 'Save account' : 'Create account'}
+          {mutation.isPending
+            ? user
+              ? 'Saving account…'
+              : 'Creating account…'
+            : user
+              ? 'Save account'
+              : 'Create account'}
         </button>
         {onCancel ? (
           <button className="text-button" type="button" onClick={onCancel}>

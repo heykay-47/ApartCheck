@@ -98,8 +98,18 @@ export function AssetForm({
         )}
       </FormField>
       <Feedback message={error?.message} />
-      <button className="primary-button" disabled={mutation.isPending}>
-        {asset ? 'Save changes' : 'Create asset'}
+      <button
+        className="primary-button"
+        disabled={mutation.isPending}
+        aria-busy={mutation.isPending}
+      >
+        {mutation.isPending
+          ? asset
+            ? 'Saving changes…'
+            : 'Creating asset…'
+          : asset
+            ? 'Save changes'
+            : 'Create asset'}
       </button>
     </form>
   )

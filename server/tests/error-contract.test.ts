@@ -43,7 +43,7 @@ describe('API error contract', () => {
         code: 'VALIDATION_ERROR',
         message: 'Request validation failed.',
         requestId: expect.any(String),
-        fieldErrors: { email: expect.arrayContaining([expect.any(String)]) },
+        fieldErrors: { email: ['Enter a valid email address.'] },
       },
     })
   })

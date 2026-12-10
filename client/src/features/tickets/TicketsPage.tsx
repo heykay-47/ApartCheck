@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useCurrentUser } from '../auth/auth-api'
 import { useTickets, ticketStatuses, type TicketStatus } from './ticket-api'
 import { formatTicketDate, statusLabel } from './ticket-format'
+import { LoadError } from '../../components/Feedback'
 
 export function TicketsPage() {
   const { data: user } = useCurrentUser()
@@ -123,7 +124,11 @@ export function TicketsPage() {
         {tickets.isLoading ? (
           <p className="ticket-loading">Loading tickets…</p>
         ) : tickets.isError ? (
-          <p className="feedback-error">Tickets are unavailable. Try again.</p>
+          <LoadError
+            message="Tickets are unavailable."
+            retrying={tickets.isFetching}
+            onRetry={() => void tickets.refetch()}
+          />
         ) : tickets.data?.tickets.length ? (
           tickets.data.tickets.map((ticket) => (
             <Link

@@ -1,20 +1,29 @@
 import { z } from 'zod'
 import { userRoles } from './user.model.js'
 
-const email = z.string().trim().toLowerCase().email()
+const email = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .email('Enter a valid email address.')
 const phone = z
   .string()
   .trim()
-  .regex(/^\+[1-9]\d{7,14}$/, 'Phone must be an E.164 number.')
-const role = z.enum(userRoles)
+  .regex(
+    /^\+[1-9]\d{7,14}$/,
+    'Enter the phone number in international format, such as +14155550100.',
+  )
+const role = z.enum(userRoles, {
+  error: 'Choose a role: admin, resident, or technician.',
+})
 
 export const userCreateSchema = z
   .object({
-    name: z.string().trim().min(1),
+    name: z.string().trim().min(1, 'Enter the name.'),
     email,
     phone,
     role,
-    unitId: z.string().trim().min(1).nullable().optional(),
+    unitId: z.string().trim().min(1, 'Choose a unit.').nullable().optional(),
   })
   .strict()
   .superRefine((value, context) => {
@@ -36,11 +45,11 @@ export const userCreateSchema = z
 
 export const userUpdateSchema = z
   .object({
-    name: z.string().trim().min(1).optional(),
+    name: z.string().trim().min(1, 'Enter the name.').optional(),
     email: email.optional(),
     phone: phone.optional(),
     role: role.optional(),
-    unitId: z.string().trim().min(1).nullable().optional(),
+    unitId: z.string().trim().min(1, 'Choose a unit.').nullable().optional(),
   })
   .strict()
 
@@ -48,7 +57,7 @@ export const userStatusSchema = z.object({ active: z.boolean() }).strict()
 // Identity fields are deliberately stripped; actor identity comes from session.
 export const userSelfUpdateSchema = z
   .object({
-    name: z.string().trim().min(1),
+    name: z.string().trim().min(1, 'Enter the name.'),
     phone,
   })
   .strict()

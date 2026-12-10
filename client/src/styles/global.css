@@ -60,7 +60,7 @@ body,
   letter-spacing: var(--duna-type-headings-7-tracking);
 }
 /* headings-11: the Asset name on its identity plate */
-.identity-plate h2 {
+.identity-plate :is(h1, h2) {
   font: var(--duna-type-headings-11-weight) var(--duna-type-headings-11-size) /
     var(--duna-type-headings-11-line) var(--duna-font-gt-america);
   letter-spacing: var(--duna-type-headings-11-tracking);
@@ -296,6 +296,17 @@ body,
 }
 .field-error {
   color: var(--duna-color-error-text);
+}
+.load-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 16px 0;
+}
+.load-error .text-button {
+  min-height: var(--duna-interaction-control-height);
 }
 
 /* ---------------------------------------------------------------------------
@@ -596,7 +607,7 @@ body,
   border-radius: var(--duna-radius-large-panels);
   background: var(--duna-color-bg-soft);
 }
-.identity-plate h2 {
+.identity-plate :is(h1, h2) {
   margin: 4px 0 24px;
 }
 .identity-plate dl {

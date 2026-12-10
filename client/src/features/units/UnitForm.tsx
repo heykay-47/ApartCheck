@@ -74,8 +74,9 @@ export function UnitForm() {
           className="primary-button"
           type="submit"
           disabled={create.isPending}
+          aria-busy={create.isPending}
         >
-          Create unit
+          {create.isPending ? 'Creating unit…' : 'Create unit'}
         </button>
       )}
     </form>

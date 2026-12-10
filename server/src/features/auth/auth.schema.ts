@@ -7,20 +7,23 @@ export const passwordSchema = z.string().refine((value) => {
 
 export const bootstrapSchema = z.strictObject({
   society: z.strictObject({
-    name: z.string().trim().min(1),
-    address: z.string().trim().min(1),
+    name: z.string().trim().min(1, 'Enter the society name.'),
+    address: z.string().trim().min(1, 'Enter the address.'),
   }),
   admin: z.strictObject({
-    name: z.string().trim().min(1),
+    name: z.string().trim().min(1, 'Enter the administrator name.'),
     email: z
       .string()
       .trim()
-      .email()
+      .email('Enter a valid email address.')
       .transform((value) => value.toLowerCase()),
     phone: z
       .string()
       .trim()
-      .regex(/^\+[1-9]\d{7,14}$/),
+      .regex(
+        /^\+[1-9]\d{7,14}$/,
+        'Enter the phone number in international format, such as +14155550100.',
+      ),
     password: passwordSchema,
   }),
 })
@@ -29,7 +32,7 @@ export const loginSchema = z.strictObject({
   email: z
     .string()
     .trim()
-    .email()
+    .email('Enter a valid email address.')
     .transform((value) => value.toLowerCase()),
   password: z.string(),
 })

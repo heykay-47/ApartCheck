@@ -1,6 +1,7 @@
 import { useQueries } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { api } from '../../app/api'
+import { LoadError } from '../../components/Feedback'
 
 type CountResponse = {
   pagination: { page: number; pageSize: number; total: number; pages: number }
@@ -13,10 +14,11 @@ export function AdminDashboard() {
     })),
   })
   const labels = [
-    ['units', 'Add first unit', '/admin/units'],
-    ['users', 'Invite first user', '/admin/users'],
-    ['assets', 'Register first asset', '/assets'],
+    ['units', 'Units', 'Add first unit', '/admin/units'],
+    ['users', 'Users', 'Invite first user', '/admin/users'],
+    ['assets', 'Assets', 'Register first asset', '/assets'],
   ] as const
+  const failed = results.filter((result) => result.isError)
   return (
     <section className="page">
       <p className="eyebrow">01 / ADMIN DESK</p>
@@ -24,23 +26,30 @@ export function AdminDashboard() {
       <p className="lede">
         Three records turn an empty society into a working maintenance desk.
       </p>
+      {failed.length ? (
+        <LoadError
+          message="Setup counts are unavailable."
+          retrying={failed.some((result) => result.isFetching)}
+          onRetry={() => failed.forEach((result) => void result.refetch())}
+        />
+      ) : null}
       <div className="setup-checklist">
-        {labels.map(([resource, action, href], index) => (
-          <Link className="setup-row" to={href} key={resource}>
-            <span>{String(index + 1).padStart(2, '0')}</span>
-            <strong>
-              {results[index]?.data?.pagination.total
-                ? `${results[index].data?.pagination.total} ${resource}`
-                : action}
-            </strong>
-            <span>
-              {results[index]?.data?.pagination.total
-                ? 'Recorded'
-                : 'Start here'}{' '}
-              →
-            </span>
-          </Link>
-        ))}
+        {labels.map(([resource, title, action, href], index) => {
+          const result = results[index]
+          const total = result?.data?.pagination.total
+          const [summary, next] = !result?.data
+            ? [title, result?.isError ? 'Open' : 'Checking…']
+            : total
+              ? [`${total} ${resource}`, 'Recorded']
+              : [action, 'Start here']
+          return (
+            <Link className="setup-row" to={href} key={resource}>
+              <span>{String(index + 1).padStart(2, '0')}</span>
+              <strong>{summary}</strong>
+              <span>{next} →</span>
+            </Link>
+          )
+        })}
       </div>
     </section>
   )

@@ -8,8 +8,8 @@ import { Feedback } from '../../components/Feedback'
 import { ApiError } from '../../app/api'
 import { safeReturnTo } from '../../app/return-to'
 const schema = z.object({
-  email: z.string().email(),
-  password: z.string().min(1),
+  email: z.string().email('Enter a valid email address.'),
+  password: z.string().min(1, 'Enter your password.'),
 })
 type Form = z.infer<typeof schema>
 export function LoginPage() {
@@ -73,8 +73,12 @@ export function LoginPage() {
             login.error instanceof Error ? login.error.message : undefined
           }
         />
-        <button className="primary-button" disabled={login.isPending}>
-          {login.isPending ? 'Signing in...' : 'Sign in'}
+        <button
+          className="primary-button"
+          disabled={login.isPending}
+          aria-busy={login.isPending}
+        >
+          {login.isPending ? 'Signing in…' : 'Sign in'}
         </button>
       </form>
       <p className="utility-note">

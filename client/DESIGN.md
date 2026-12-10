@@ -380,7 +380,7 @@ Rules are 1px, with 2px reserved for the landing progress trace, reached-history
 - **Style:** Field Gray fill, 1px Sub Edge border, 8px radius, 8px by 12px padding, 44px minimum height, body type. Placeholder text uses Muted Ink.
 - **Labels:** Persistent labels sit above the control in body 500 with an 8px gap.
 - **Hover / Focus:** Hover strengthens the border to Strong Edge over 160ms; keyboard focus adds the shared outline.
-- **Error:** `aria-invalid="true"` switches the border to `error-border`. The error message uses `error-text` in the label style, is connected with `aria-describedby`, and should name the field and the correction.
+- **Error:** `aria-invalid="true"` switches the border to `error-border`. The error message uses `error-text` in the label style, is connected with `aria-describedby`, and names the field and the correction ("Enter the unit number.", "Enter a valid email address."). Server schemas carry these messages on each user-facing field, and the browser-validated auth forms use the same wording.
 - **Disabled:** 0.4 opacity; read-only stays focusable and copyable.
 
 ### Ledgers / Record Rows
@@ -426,12 +426,14 @@ Rules are 1px, with 2px reserved for the landing progress trace, reached-history
 
 ### State and Feedback
 
-- **Error / Destructive:** `error-text` marks error copy and destructive actions, always with words. The Ticket list load failure and per-file upload failures use the `feedback-error` block (error text, border, and background, 8px radius, 16px padding).
-- **Positive / Archived / Active:** Written as canonical text on the identity plate, the status badge, and in records; success, warning, and information palettes are available for future feedback blocks.
+- **Error / Destructive:** `error-text` marks error copy and destructive actions, always with words. Per-file upload failures use the `feedback-error` block (error text, border, and background, 8px radius, 16px padding).
+- **Load failure:** A failed read never renders as an empty state. Ledgers, lookups, the admin setup counts, Society settings, and unavailable records show `LoadError`: the `feedback-error` block with what is missing and a Retry text action that reads "Retrying…" with `aria-busy` while it refetches.
+- **Pending:** Every submit and destructive action is disabled while its request runs, sets `aria-busy`, and swaps its label for a present-progressive one ("Creating unit…").
+- **Positive / Archived / Active:** Written as canonical text on the identity plate, the status badge, and in records. Confirmed creates use one `feedback-success` status ("North lift created as LFT-K4JJWD.") with the next actions beside it; ordinary navigation gets no confirmation. Warning and information palettes are available for future feedback blocks.
 - **Overlays:** Credential dialogs are centered, white, 24px radius, 32px padding (24px by 16px on mobile), with the floating shadow over the 60% neutral-900 backdrop. The confirmation panel uses the same surface fixed at the bottom-right corner (full width minus 16px insets on mobile).
 - **Operate motion:** The transitions.dev scale in `tokens.css` is unchanged. Dialogs scale from 96% while fading in over 250ms and close over 150ms; the mobile menu scales from 97% at its top-right trigger edge; scan results fade and rise 8px over 250ms, all on `cubic-bezier(0.22, 1, 0.36, 1)`. Control state transitions use the 160ms interaction token.
 - **Reduced motion:** The app deliberately has no reduced-motion overrides; the one rule in the vendored `duna.css` targets `.button` and `.input` classes the app does not use. The reference guide recommends honoring reduced motion, so this is an open difference, recorded rather than resolved.
-- **Known gaps:** `/assets/:id` and `/admin/assets` have no page-level H1.
+- **Headings:** Every route has one page-level H1. The Asset identity plate titles the Asset with an H1 on its detail and scan pages and an H2 when it sits under another page title.
 
 ## Do's and Don'ts
 

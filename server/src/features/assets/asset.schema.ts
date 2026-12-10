@@ -2,10 +2,16 @@ import { z } from 'zod'
 import { assetCategories } from './asset.model.js'
 
 const assetFields = {
-  name: z.string().trim().min(1),
-  category: z.enum(assetCategories),
-  locationDescription: z.string().trim().min(1),
-  installDate: z.string().datetime().nullable().optional(),
+  name: z.string().trim().min(1, 'Enter the asset name.'),
+  category: z.enum(assetCategories, {
+    error: 'Choose a category: lift, plumbing, or electrical.',
+  }),
+  locationDescription: z.string().trim().min(1, 'Enter the location.'),
+  installDate: z
+    .string()
+    .datetime('Enter a valid install date.')
+    .nullable()
+    .optional(),
 }
 
 export const assetCreateSchema = z.object(assetFields).strict()

@@ -6,8 +6,10 @@ import { useChangePassword } from './auth-api'
 import { FormField } from '../../components/FormField'
 import { Feedback } from '../../components/Feedback'
 const schema = z.object({
-  currentPassword: z.string().min(1),
-  newPassword: z.string().min(12, 'Use at least 12 characters.'),
+  currentPassword: z.string().min(1, 'Enter your current password.'),
+  newPassword: z
+    .string()
+    .min(12, 'Use at least 12 characters for the new password.'),
 })
 export function ChangePasswordPage() {
   const navigate = useNavigate()
@@ -54,7 +56,13 @@ export function ChangePasswordPage() {
             mutation.error instanceof Error ? mutation.error.message : undefined
           }
         />
-        <button className="primary-button">Save password</button>
+        <button
+          className="primary-button"
+          disabled={mutation.isPending}
+          aria-busy={mutation.isPending}
+        >
+          {mutation.isPending ? 'Saving password…' : 'Save password'}
+        </button>
       </form>
     </section>
   )

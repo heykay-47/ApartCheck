@@ -2,6 +2,7 @@ import { useDeferredValue, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCurrentUser } from '../auth/auth-api'
 import { assetCategories, useAssets, type AssetCategory } from './asset-api'
+import { LoadError } from '../../components/Feedback'
 
 export function AssetsPage() {
   const { data: user } = useCurrentUser()
@@ -60,6 +61,12 @@ export function AssetsPage() {
         </div>
         {assets.isLoading ? (
           <p>Loading assets...</p>
+        ) : assets.isError ? (
+          <LoadError
+            message="Assets are unavailable."
+            retrying={assets.isFetching}
+            onRetry={() => void assets.refetch()}
+          />
         ) : assets.data?.assets.length ? (
           assets.data.assets.map((asset) => (
             <Link

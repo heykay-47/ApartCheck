@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { queryClient } from '../../app/query-client'
 import { AppShell } from '../../components/AppShell'
 import { LoginPage } from '../auth/LoginPage'
+import { AssetCreatePage } from './AssetCreatePage'
 import { AssetDetailPage } from './AssetDetailPage'
 import { AssetIdentityPlate } from './AssetIdentityPlate'
 import { AssetForm } from './AssetForm'
@@ -86,6 +87,77 @@ describe('asset identity experience', () => {
         expect.anything(),
       ),
     )
+  })
+
+  it('reports a failed ledger load with a retry instead of an empty ledger', async () => {
+    const user = userEvent.setup()
+    let assetRequests = 0
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/api/auth/me'))
+        return new Response(
+          JSON.stringify({
+            user: {
+              id: 'u1',
+              name: 'Admin',
+              email: 'a@x.test',
+              role: 'admin',
+              mustChangePassword: false,
+            },
+          }),
+        )
+      if (assetRequests++ === 0)
+        return new Response(
+          JSON.stringify({
+            error: { code: 'UNAVAILABLE', message: 'Unavailable.' },
+          }),
+          { status: 503 },
+        )
+      return new Response(
+        JSON.stringify({
+          assets: [asset],
+          pagination: { page: 1, pageSize: 25, total: 1, pages: 1 },
+        }),
+      )
+    })
+    renderWithClient(<AssetsPage />)
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Assets are unavailable.',
+    )
+    expect(
+      screen.queryByText('No assets match current ledger filters.'),
+    ).toBeNull()
+
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(await screen.findByText('Passenger lift')).toBeVisible()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('confirms a created asset once and links to its record', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ asset }), { status: 201 }),
+    )
+    renderWithClient(<AssetCreatePage />)
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Register an asset.' }),
+    ).toBeVisible()
+    await user.type(screen.getByLabelText('Asset name'), 'Passenger lift')
+    await user.type(screen.getByLabelText('Location'), 'Tower A lobby')
+    await user.click(screen.getByRole('button', { name: 'Create asset' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Passenger lift created as LFT-4F2A91.',
+    )
+    expect(
+      screen.getByRole('link', { name: 'Open asset record' }),
+    ).toHaveAttribute('href', '/assets/a1')
+    expect(screen.queryByRole('button', { name: 'Create asset' })).toBeNull()
+
+    await user.click(
+      screen.getByRole('button', { name: 'Create another asset' }),
+    )
+    expect(screen.getByLabelText('Asset name')).toHaveValue('')
   })
 
   it('shows mutation controls only to admins', async () => {

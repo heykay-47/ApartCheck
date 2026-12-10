@@ -1,6 +1,6 @@
 import { useDeferredValue, useRef, useState } from 'react'
 import { ApiError } from '../../app/api'
-import { Feedback } from '../../components/Feedback'
+import { Feedback, LoadError } from '../../components/Feedback'
 import { Modal } from '../../components/Modal'
 import { UnitForm } from './UnitForm'
 import { useArchiveUnit, useUnits, type Unit } from './unit-api'
@@ -61,6 +61,12 @@ export function UnitsPage() {
           </label>
           {units.isLoading ? (
             <p>Loading units...</p>
+          ) : units.isError ? (
+            <LoadError
+              message="Units are unavailable."
+              retrying={units.isFetching}
+              onRetry={() => void units.refetch()}
+            />
           ) : units.data?.units.length ? (
             <div className="unit-ledger">
               {units.data.units.map((unit) => (
@@ -143,8 +149,9 @@ export function UnitsPage() {
             className="primary-button"
             onClick={confirmArchive}
             disabled={archiveMutation.isPending}
+            aria-busy={archiveMutation.isPending}
           >
-            Archive unit
+            {archiveMutation.isPending ? 'Archiving unit…' : 'Archive unit'}
           </button>
           <button className="text-button" onClick={() => setArchive(null)}>
             Cancel

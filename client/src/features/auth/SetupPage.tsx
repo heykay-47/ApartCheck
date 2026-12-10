@@ -9,14 +9,17 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import type { User } from './auth-api'
 const schema = z.object({
-  societyName: z.string().min(1),
-  address: z.string().min(1),
-  name: z.string().min(1),
-  email: z.string().email(),
+  societyName: z.string().trim().min(1, 'Enter the society name.'),
+  address: z.string().trim().min(1, 'Enter the address.'),
+  name: z.string().trim().min(1, 'Enter the administrator name.'),
+  email: z.string().email('Enter a valid email address.'),
   phone: z
     .string()
-    .regex(/^\+[1-9]\d{7,14}$/, 'Use international format, e.g. +14155550100'),
-  password: z.string().min(12),
+    .regex(
+      /^\+[1-9]\d{7,14}$/,
+      'Enter the phone number in international format, such as +14155550100.',
+    ),
+  password: z.string().min(12, 'Use at least 12 characters for the password.'),
 })
 export function SetupPage() {
   const navigate = useNavigate()
@@ -113,9 +116,12 @@ export function SetupPage() {
         <Feedback message={form.formState.errors.root?.message} />
         <button
           className="primary-button"
-          disabled={status.data?.initialized !== false}
+          disabled={
+            status.data?.initialized !== false || form.formState.isSubmitting
+          }
+          aria-busy={form.formState.isSubmitting}
         >
-          Create society
+          {form.formState.isSubmitting ? 'Creating society…' : 'Create society'}
         </button>
       </form>
     </main>

@@ -307,10 +307,18 @@ describe('Ticket client workflow', () => {
   })
 
   it('announces that the Ticket ledger is unavailable when its query fails', async () => {
+    let ticketRequests = 0
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url = String(input)
       if (url.endsWith('/api/auth/me'))
         return new Response(JSON.stringify({ user }))
+      if (url.startsWith('/api/tickets?') && ticketRequests++ > 0)
+        return new Response(
+          JSON.stringify({
+            tickets: [],
+            pagination: { page: 1, pageSize: 25, total: 0, pages: 0 },
+          }),
+        )
       if (url.startsWith('/api/tickets?'))
         return new Response(
           JSON.stringify({
@@ -326,11 +334,13 @@ describe('Ticket client workflow', () => {
 
     renderWithClient(<TicketsPage />)
 
-    expect(
-      await screen.findByText('Tickets are unavailable. Try again.'),
-    ).toBeVisible()
+    expect(await screen.findByText('Tickets are unavailable.')).toBeVisible()
     const resultStatus = screen.getByText('Ticket ledger unavailable.')
     expect(resultStatus).toHaveAttribute('aria-live', 'polite')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(await screen.findByText('0 tickets on record')).toBeVisible()
+    expect(screen.queryByText('Tickets are unavailable.')).toBeNull()
   })
 
   it('keeps narrow-screen pagination targets at least 44px square', () => {
@@ -835,12 +845,8 @@ describe('Ticket client workflow', () => {
 
     renderWithClient(<TicketForm />, ['/tickets/new'])
 
-    expect(
-      await screen.findByText('Units are unavailable. Try again.'),
-    ).toBeVisible()
-    expect(
-      await screen.findByText('Assets are unavailable. Try again.'),
-    ).toBeVisible()
+    expect(await screen.findByText('Units are unavailable.')).toBeVisible()
+    expect(await screen.findByText('Assets are unavailable.')).toBeVisible()
   })
 
   it('explains an unavailable Resident Unit and keeps reporting disabled', async () => {

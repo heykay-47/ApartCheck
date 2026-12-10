@@ -7,11 +7,14 @@ export function AssetIdentityPlate({
   qrUrl: suppliedQrUrl,
   allowQr = false,
   onQrReady,
+  titleLevel: Title = 'h2',
 }: {
   asset: Asset
   qrUrl?: string
   allowQr?: boolean
   onQrReady?: (url: string) => void
+  /** h1 when the plate is the page's subject; h2 under another page title. */
+  titleLevel?: 'h1' | 'h2'
 }) {
   const [qrUrl, setQrUrl] = useState(suppliedQrUrl)
   useEffect(() => {
@@ -51,7 +54,7 @@ export function AssetIdentityPlate({
       <div className="plate-copy">
         <p className="eyebrow">ASSET IDENTITY / {category}</p>
         <p className="asset-code">{asset.assetCode}</p>
-        <h2>{asset.name}</h2>
+        <Title>{asset.name}</Title>
         <dl>
           <div>
             <dt>Location</dt>

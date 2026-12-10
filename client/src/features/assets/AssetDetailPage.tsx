@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { Feedback } from '../../components/Feedback'
+import { LoadError } from '../../components/Feedback'
 import { useCurrentUser } from '../auth/auth-api'
 import { useAssetTickets } from '../tickets/ticket-api'
 import { AssetForm } from './AssetForm'
@@ -29,16 +29,23 @@ export function AssetDetailPage() {
     return (
       <section className="message-page">
         <p className="eyebrow">RECORD / UNAVAILABLE</p>
-        <p>
-          This asset is unavailable. Check the label or ask the society admin.
-        </p>
+        <h1>Asset unavailable.</h1>
+        <LoadError
+          message="This asset is unavailable. Check the label or ask the society admin."
+          retrying={asset.isFetching}
+          onRetry={() => void asset.refetch()}
+        />
       </section>
     )
   const reportable = user?.role === 'admin' || user?.role === 'resident'
   return (
     <section className="page asset-detail">
       <p className="eyebrow">ASSET DETAIL / {asset.data.assetCode}</p>
-      <AssetIdentityPlate asset={asset.data} allowQr={user?.role === 'admin'} />
+      <AssetIdentityPlate
+        asset={asset.data}
+        allowQr={user?.role === 'admin'}
+        titleLevel="h1"
+      />
       <div className="asset-actions">
         <Link className="text-button" to="/assets">
           Back to ledger
@@ -62,8 +69,10 @@ export function AssetDetailPage() {
             <button
               className="text-button destructive"
               onClick={() => archive.mutate(asset.data!.id)}
+              disabled={archive.isPending}
+              aria-busy={archive.isPending}
             >
-              Archive asset
+              {archive.isPending ? 'Archiving asset…' : 'Archive asset'}
             </button>
             <button className="text-button" onClick={() => window.print()}>
               Print asset label
@@ -79,7 +88,11 @@ export function AssetDetailPage() {
         {activeTickets.isLoading ? (
           <p>Loading active tickets...</p>
         ) : activeTickets.isError ? (
-          <Feedback message="Active tickets are unavailable. Try again." />
+          <LoadError
+            message="Active tickets are unavailable."
+            retrying={activeTickets.isFetching}
+            onRetry={() => void activeTickets.refetch()}
+          />
         ) : activeTickets.data?.tickets.length ? (
           <div className="ticket-events">
             {activeTickets.data.tickets.map((ticket) => (
