@@ -19,6 +19,10 @@ export default defineConfig({
       url: `${e2eServerUrl}/api/health/ready`,
       reuseExistingServer: false,
       timeout: 120_000,
+      // Playwright SIGKILLs web servers by default, which skips the e2e
+      // server's SIGTERM handler and leaks a ~200 MB /tmp/mongo-mem-* data
+      // directory per run until mongod refuses to start for lack of space.
+      gracefulShutdown: { signal: 'SIGTERM', timeout: 10_000 },
     },
     {
       command: `VITE_API_TARGET=${e2eServerUrl} npm run dev -w client -- --host 127.0.0.1`,
