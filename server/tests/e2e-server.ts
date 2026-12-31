@@ -13,7 +13,11 @@ process.env.PORT = String(port)
 process.env.JWT_SECRET = 'apartcheck-e2e-secret-at-least-32-bytes'
 process.env.APP_BASE_URL = 'http://127.0.0.1:5173'
 
-const replicaSet = await MongoMemoryReplSet.create({ replSet: { count: 1 } })
+// Playwright and Ctrl-C signal the whole process group. A detached mongod
+// outlives that signal, so stop() can shut it down and remove its data.
+const replicaSet = await MongoMemoryReplSet.create({
+  replSet: { count: 1, spawn: { detached: true } },
+})
 process.env.MONGODB_URI = replicaSet.getUri()
 
 const [{ createApp }, { connectDatabase, disconnectDatabase }] =
@@ -52,5 +56,7 @@ async function stop() {
   await replicaSet.stop()
 }
 
-process.once('SIGTERM', () => void stop())
-process.once('SIGINT', () => void stop())
+// npm and the process group can each deliver the same signal. A second one
+// without a handler would kill stop() halfway.
+process.on('SIGTERM', () => void stop())
+process.on('SIGINT', () => void stop())

@@ -1,85 +1,8 @@
-import { expect, test, type Page } from '@playwright/test'
-
-const VALID_PNG = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
-  'base64',
-)
-
-const admin = {
-  email: 'phase-one-admin@example.com',
-  password: 'Phase-one-admin-password',
-}
-const resident = {
-  email: 'photo-evidence-resident@example.com',
-  password: 'Photo-evidence-resident-password',
-}
-const technician = {
-  email: 'photo-evidence-technician@example.com',
-  password: 'Photo-evidence-technician-password',
-}
-
-async function signOut(page: Page) {
-  const logout = page.waitForResponse(
-    (response) =>
-      response.url().endsWith('/api/auth/logout') &&
-      response.request().method() === 'POST',
-  )
-  await page.getByRole('button', { name: 'Sign out' }).click()
-  await logout
-  await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(0)
-}
-
-async function login(
-  page: Page,
-  account: { email: string; password: string },
-  newPassword?: string,
-) {
-  await page.goto('/login')
-  await page.getByLabel('Email').fill(account.email)
-  await page.getByLabel('Password').fill(account.password)
-  await page.getByRole('button', { name: 'Sign in' }).click()
-  if (newPassword) {
-    await expect(page).toHaveURL(/change-password/)
-    await page.getByLabel('Current password').fill(account.password)
-    await page.getByLabel('New password').fill(newPassword)
-    await page.getByRole('button', { name: 'Save password' }).click()
-  }
-  await expect(page).toHaveURL(/dashboard/)
-}
-
-async function createAccount(
-  page: Page,
-  input: {
-    name: string
-    email: string
-    role: 'resident' | 'technician'
-    unitLabel?: string
-  },
-) {
-  await page.getByRole('button', { name: 'Create account' }).first().click()
-  const dialog = page.getByRole('dialog')
-  await expect(dialog).toBeVisible()
-  await dialog.getByLabel('Name').fill(input.name)
-  await dialog.getByLabel('Email').fill(input.email)
-  await dialog.getByLabel('Phone').fill('+14155550301')
-  await dialog.getByLabel('Role', { exact: true }).selectOption(input.role)
-  if (input.unitLabel) {
-    await dialog.getByLabel('Unit', { exact: true }).selectOption({
-      label: input.unitLabel,
-    })
-  }
-  await dialog.getByRole('button', { name: 'Create account' }).click()
-  const temporaryPassword = await page
-    .locator('input[aria-label="Temporary password"]')
-    .inputValue()
-  expect(temporaryPassword).toMatch(/^[A-Za-z0-9]{16}$/)
-  await page.getByRole('button', { name: 'I have shared it' }).click()
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-  return temporaryPassword
-}
+import { admin, expect, test, validPng } from './support/fixtures.ts'
 
 test('resident report to verified immutable Ticket photo attempts', async ({
   page,
+  session,
 }) => {
   const cloudinaryRequests: string[] = []
   page.on('request', (request) => {
@@ -87,26 +10,7 @@ test('resident report to verified immutable Ticket photo attempts', async ({
     if (hostname === 'cloudinary.com' || hostname.endsWith('.cloudinary.com'))
       cloudinaryRequests.push(request.url())
   })
-  await page.goto('/setup')
-  const setupHeading = page.getByRole('heading', {
-    name: /set up your society/i,
-  })
-  const loginHeading = page.getByRole('heading', {
-    name: 'Sign in to the work record.',
-  })
-  await expect(setupHeading.or(loginHeading)).toBeVisible()
-  if (await setupHeading.isVisible()) {
-    await page.getByLabel('Society name').fill('Ticket Photo Evidence Society')
-    await page.getByLabel('Address').fill('Ticket Photo Evidence Address')
-    await page.getByLabel('Administrator name').fill('Photo Evidence Admin')
-    await page.getByLabel('Email').fill(admin.email)
-    await page.getByLabel('Phone').fill('+14155550300')
-    await page.getByLabel('Password').fill(admin.password)
-    await page.getByRole('button', { name: 'Create society' }).click()
-    await expect(page).toHaveURL(/dashboard/)
-  } else {
-    await login(page, admin)
-  }
+  await session.signIn(admin)
 
   await page.getByRole('link', { name: 'Units', exact: true }).click()
   await page.getByLabel('Building').fill('Tower Photo')
@@ -115,26 +19,17 @@ test('resident report to verified immutable Ticket photo attempts', async ({
   await page.getByRole('button', { name: 'Create unit' }).click()
   await expect(page.getByText('Unit created')).toBeVisible()
 
-  const unitLabel = 'Tower Photo / 2 / P-201'
-  await page.getByRole('link', { name: 'Users' }).click()
-  const residentTemporaryPassword = await createAccount(page, {
-    name: 'Photo Evidence Resident',
-    email: resident.email,
+  const resident = await session.createAccount({
     role: 'resident',
-    unitLabel,
+    name: 'Photo Evidence Resident',
+    unitLabel: 'Tower Photo / 2 / P-201',
   })
-  const technicianTemporaryPassword = await createAccount(page, {
-    name: 'Photo Evidence Technician',
-    email: technician.email,
+  const technician = await session.createAccount({
     role: 'technician',
+    name: 'Photo Evidence Technician',
   })
 
-  await signOut(page)
-  await login(
-    page,
-    { ...resident, password: residentTemporaryPassword },
-    resident.password,
-  )
+  await session.signIn(resident)
   await page.goto('/tickets/new')
   await page.getByLabel('Title').fill('Lift guide needs completion proof')
   await page
@@ -147,13 +42,12 @@ test('resident report to verified immutable Ticket photo attempts', async ({
     page.getByRole('heading', { name: 'Lift guide needs completion proof' }),
   ).toBeVisible()
 
-  await signOut(page)
-  await login(page, admin)
+  await session.signIn(admin)
   await page.goto(ticketUrl)
   await page.getByRole('button', { name: 'Assign technician' }).click()
   const assignment = page.getByRole('dialog')
   await assignment.getByLabel('Technician', { exact: true }).selectOption({
-    label: `Photo Evidence Technician — ${technician.email}`,
+    label: `${technician.name} — ${technician.email}`,
   })
   await assignment
     .getByLabel('Required photos', { exact: true })
@@ -167,12 +61,7 @@ test('resident report to verified immutable Ticket photo attempts', async ({
     '2',
   )
 
-  await signOut(page)
-  await login(
-    page,
-    { ...technician, password: technicianTemporaryPassword },
-    technician.password,
-  )
+  await session.signIn(technician)
   await page.goto(ticketUrl)
   await page.getByRole('button', { name: 'Start work' }).click()
   await page.getByRole('button', { name: 'Confirm' }).click()
@@ -181,7 +70,7 @@ test('resident report to verified immutable Ticket photo attempts', async ({
   await page.getByLabel('Completion photos').setInputFiles({
     name: 'repair-proof.png',
     mimeType: 'image/png',
-    buffer: VALID_PNG,
+    buffer: validPng,
   })
   await expect(page.getByText('repair-proof.png uploaded.')).toBeVisible()
   await expect(page.getByText('1 active photo')).toBeVisible()
@@ -201,7 +90,7 @@ test('resident report to verified immutable Ticket photo attempts', async ({
   await page.getByLabel('Completion photos').setInputFiles({
     name: 'repair-proof-second.png',
     mimeType: 'image/png',
-    buffer: VALID_PNG,
+    buffer: validPng,
   })
   await expect(
     page.getByText('repair-proof-second.png uploaded.'),
@@ -224,8 +113,7 @@ test('resident report to verified immutable Ticket photo attempts', async ({
     }),
   ).toBeVisible()
 
-  await signOut(page)
-  await login(page, admin)
+  await session.signIn(admin)
   await page.goto(ticketUrl)
   await page.getByRole('button', { name: 'Return for rework' }).click()
   await page
@@ -237,19 +125,18 @@ test('resident report to verified immutable Ticket photo attempts', async ({
     page.getByRole('heading', { name: 'Submission attempt 1 — Returned' }),
   ).toBeVisible()
 
-  await signOut(page)
-  await login(page, technician)
+  await session.signIn(technician)
   await page.goto(ticketUrl)
   await page.getByLabel('Completion photos').setInputFiles([
     {
       name: 'repair-proof-returned.png',
       mimeType: 'image/png',
-      buffer: VALID_PNG,
+      buffer: validPng,
     },
     {
       name: 'repair-proof-returned-second.png',
       mimeType: 'image/png',
-      buffer: VALID_PNG,
+      buffer: validPng,
     },
   ])
   await expect(page.getByText('2 active photos')).toBeVisible()
@@ -265,8 +152,7 @@ test('resident report to verified immutable Ticket photo attempts', async ({
     page.getByText('awaiting verification', { exact: true }),
   ).toBeVisible()
 
-  await signOut(page)
-  await login(page, admin)
+  await session.signIn(admin)
   await page.goto(ticketUrl)
   await expect(
     page.getByRole('heading', { name: 'Submission attempt 1 — Returned' }),
