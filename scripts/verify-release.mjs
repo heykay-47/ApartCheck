@@ -1,6 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { cp, mkdtemp, readFile, rm } from 'node:fs/promises'
+import { cp, mkdtemp, readFile, realpath, rm } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { createServer } from 'node:net'
 import os from 'node:os'
@@ -75,6 +75,20 @@ function releaseEnvironment(variables, syntheticSecrets) {
     }
   }
   return environment
+}
+
+/** npm and Node also search every parent folder, which would hide a bad install. */
+function assertNoParentModules(workspace) {
+  let folder = workspace
+  while (folder !== path.dirname(folder)) {
+    folder = path.dirname(folder)
+    const modules = path.join(folder, 'node_modules')
+    if (existsSync(modules)) {
+      throw new Error(
+        `${modules} would leak into the release. Set TMPDIR to a folder with no node_modules above it, such as /var/tmp`,
+      )
+    }
+  }
 }
 
 async function copyCheckout(root, checkout) {
@@ -219,6 +233,7 @@ async function verifyRelease(root) {
       'remove the hidden checkout',
       () => rm(workspace, { recursive: true, maxRetries: 3 }),
     ])
+    assertNoParentModules(await realpath(workspace))
     const hiddenCheckout = path.join(workspace, '.checkout')
     await copyCheckout(root, hiddenCheckout)
     return hiddenCheckout
@@ -265,6 +280,9 @@ await verifyRelease(root).catch(() => {})
 const cleanupStartedAt = performance.now()
 for (const [name, cleanup] of cleanups.reverse()) {
   await cleanup().catch((error) => reportFailure(name, error))
+}
+if (interrupted.signal.aborted && !failed) {
+  reportFailure('clean up', interrupted.signal.reason)
 }
 const cleanupSeconds = ((performance.now() - cleanupStartedAt) / 1000).toFixed(
   1,
