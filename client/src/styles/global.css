@@ -90,11 +90,13 @@ body,
     var(--duna-type-body-10-weight-500-line) var(--duna-font-gt-america);
   letter-spacing: var(--duna-type-body-10-weight-500-tracking);
 }
-.brand-mark span {
+.brand-mark span,
+.landing-wordmark span {
   font-weight: var(--duna-type-body-10-weight);
 }
-/* body-9-weight-500: evidence subsection titles */
-.ticket-evidence-section h3 {
+/* body-9-weight-500: evidence subsection titles, the landing wordmark */
+.ticket-evidence-section h3,
+.landing-wordmark {
   font: var(--duna-type-body-9-weight-500-weight)
     var(--duna-type-body-9-weight-500-size) /
     var(--duna-type-body-9-weight-500-line) var(--duna-font-gt-america);

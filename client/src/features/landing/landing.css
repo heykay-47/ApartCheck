@@ -83,25 +83,17 @@
   }
 }
 
-.landing-page .brand-mark {
+.landing-page .landing-wordmark {
   width: max-content;
   min-height: 44px;
   padding: 0.5rem 0;
   display: inline-flex;
   align-items: center;
   color: var(--duna-color-brand-color);
-  font: var(--duna-type-body-9-weight-500-weight)
-    var(--duna-type-body-9-weight-500-size) /
-    var(--duna-type-body-9-weight-500-line) var(--duna-font-gt-america);
-  letter-spacing: var(--duna-type-body-9-weight-500-tracking);
   text-decoration: none;
 }
 
-.landing-page .brand-mark span {
-  color: var(--duna-color-brand-color);
-}
-
-.landing-page .landing-masthead > .brand-mark {
+.landing-page .landing-masthead > .landing-wordmark {
   align-self: center;
 }
 
@@ -635,7 +627,7 @@
   grid-row: 1;
 }
 
-.landing-page .benefit-section h3 {
+.landing-page .benefit-title {
   max-width: 16ch;
   color: var(--duna-color-text-strong);
   font: var(--duna-type-headings-11-weight) var(--duna-type-headings-11-size) /
@@ -643,7 +635,7 @@
   letter-spacing: var(--duna-type-headings-11-tracking);
 }
 
-.landing-page .benefit-section > div:first-child > p {
+.landing-page .benefit-copy {
   max-width: 38ch;
   margin-top: var(--duna-space-16);
   color: var(--duna-color-text-sub);
@@ -657,11 +649,11 @@
   color: var(--duna-color-text-inverse);
 }
 
-.landing-page .benefit-section:nth-child(2) h3 {
+.landing-page .benefit-section:nth-child(2) .benefit-title {
   color: var(--duna-color-text-inverse);
 }
 
-.landing-page .benefit-section:nth-child(2) > div:first-child > p {
+.landing-page .benefit-section:nth-child(2) .benefit-copy {
   color: rgb(255 255 255 / 0.8);
 }
 
@@ -898,7 +890,7 @@
   --reveal-order: 3;
 }
 
-.landing-page .benefit-section > div:first-child > p,
+.landing-page .benefit-copy,
 .landing-page .workflow-tabs,
 .landing-page .scope-boundary > div:first-of-type,
 .landing-page .product-tour > .section-intro {
