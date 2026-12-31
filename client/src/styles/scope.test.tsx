@@ -46,9 +46,16 @@ function strayRules(css: string, feature: string): string[] {
   return parse(css).nodes.flatMap(stray)
 }
 
+const resets = [
+  'margin-block: 0',
+  'padding: 0',
+  'list-style: none',
+  'color: inherit',
+]
+
 /**
  * Selectors that style a Ticket preview without naming one of its classes. The
- * page may still reset a bare element, because a reset leaves its look alone.
+ * page may still apply `resets` to a bare element.
  */
 function selectorsReachingPreview(css: string, page: ParentNode): string[] {
   const bareElement = /^\.landing-page (?:[a-z\d]+|:is\([a-z\d, ]+\))$/
@@ -61,7 +68,8 @@ function selectorsReachingPreview(css: string, page: ParentNode): string[] {
     const isReset = rule.nodes.every(
       (node) =>
         node.type === 'comment' ||
-        (node.type === 'decl' && /^(?:0|none|inherit)$/.test(node.value)),
+        (node.type === 'decl' &&
+          resets.includes(`${node.prop}: ${node.value}`)),
     )
     for (const selector of rule.selectors) {
       const named = selector.replace(
@@ -146,7 +154,7 @@ describe('feature style scope', () => {
     expect(selectorsReachingPreview(landingCss, container)).toEqual([])
     expect(
       selectorsReachingPreview(
-        `${reaching.join(',')} { color: red }`,
+        `${reaching.join(',')} { display: none }`,
         container,
       ),
     ).toEqual(reaching)
