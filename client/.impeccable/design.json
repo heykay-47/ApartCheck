@@ -705,6 +705,11 @@
         "section": "layout"
       },
       {
+        "name": "The Owned-Region Rule",
+        "body": "A feature stylesheet stays loaded after its route closes, so <feature>.css selects only inside .<feature>-page and prefixes its keyframes with <feature>-. A component nested in a panel owns its own text: the panel styles its copy through a named class such as benefit-copy, never through a bare p or h3. The app shell and the landing have separate wordmark classes, brand-mark and landing-wordmark. client/src/styles/scope.test.tsx checks the scope and the preview boundary. Print rules are exempt because they hide the shell on paper.",
+        "section": "layout"
+      },
+      {
         "name": "The Flat-By-Default Rule",
         "body": "Resting surfaces separate by tone and rules. A shadow means the surface floats over the page and can be dismissed.",
         "section": "elevation"

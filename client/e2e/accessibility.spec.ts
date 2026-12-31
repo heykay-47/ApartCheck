@@ -286,6 +286,74 @@ test('landing motion stages entrances, scroll chrome, and the workflow trace', a
   }
 })
 
+test('the shell wordmark and nested Ticket previews own their text styles', async ({
+  page,
+  session,
+}) => {
+  const viewports = [
+    { size: { width: 320, height: 800 }, shell: '.mobile-bar' },
+    { size: { width: 1440, height: 900 }, shell: '.utility-spine' },
+  ]
+
+  for (const { size } of viewports) {
+    await page.setViewportSize(size)
+    await page.goto('/')
+    const [light, dark] = await page
+      .locator('.benefit-section .product-preview')
+      .evaluateAll((previews) =>
+        previews.map((preview) => ({
+          background: getComputedStyle(preview).backgroundColor,
+          text: [
+            ...preview.querySelectorAll(
+              '.preview-kicker, .preview-title-block > *, dt, dd, li :not(span)',
+            ),
+          ].map((element) => {
+            const { color, font, letterSpacing } = getComputedStyle(element)
+            return { color, font, letterSpacing }
+          }),
+        })),
+      )
+    expect(light!.text.length).toBeGreaterThan(0)
+    expect(dark).toEqual(light)
+  }
+
+  await session.signIn(admin)
+  for (const { size, shell } of viewports) {
+    await page.setViewportSize(size)
+    const wordmark = page.locator(`${shell} .brand-mark`)
+    await expect(wordmark).toBeVisible()
+    await expect(wordmark).toHaveCSS('color', 'rgb(27, 6, 36)')
+    await expect(wordmark.locator('span')).toHaveCSS('color', 'rgb(27, 6, 36)')
+    await expect(page.locator(shell)).toHaveCSS(
+      'background-color',
+      shell === '.mobile-bar' ? 'rgb(255, 255, 255)' : 'rgb(248, 246, 246)',
+    )
+
+    const { withLanding, withoutLanding } = await wordmark.evaluate(
+      (element) => {
+        const read = () =>
+          [element, ...element.children].map((node) =>
+            Object.fromEntries(
+              [...getComputedStyle(node)].map((name) => [
+                name,
+                getComputedStyle(node).getPropertyValue(name),
+              ]),
+            ),
+          )
+        const landing = document.querySelector<HTMLStyleElement>(
+          'style[data-vite-dev-id$="/landing.css"]',
+        )!
+        const withLanding = read()
+        landing.disabled = true
+        const withoutLanding = read()
+        landing.disabled = false
+        return { withLanding, withoutLanding }
+      },
+    )
+    expect(withLanding).toEqual(withoutLanding)
+  }
+})
+
 test('admin screens pass axe and keyboard quality gates at both viewports', async ({
   page,
   session,
@@ -294,19 +362,6 @@ test('admin screens pass axe and keyboard quality gates at both viewports', asyn
   await expect(page.getByLabel('Email')).toBeVisible()
   await expectAccessible(page)
   await session.signIn(admin)
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/dashboard')
-  const utilityWordmarkColors = await page
-    .locator('.utility-spine .brand-mark')
-    .evaluate((element) => {
-      const wordmark = getComputedStyle(element)
-      const spine = getComputedStyle(element.closest('.utility-spine')!)
-      return { background: spine.backgroundColor, text: wordmark.color }
-    })
-  expect(utilityWordmarkColors).toEqual({
-    background: 'rgb(248, 246, 246)',
-    text: 'rgb(27, 6, 36)',
-  })
 
   await exerciseKeyboardInteractions(page, { width: 360, height: 800 }, '201')
   await exerciseKeyboardInteractions(page, { width: 1440, height: 900 }, '202')
