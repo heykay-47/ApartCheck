@@ -11,17 +11,22 @@ import { LandingPage } from '../features/landing/LandingPage'
  * only select inside `.landing-page`. `@media print` is exempt because a print
  * sheet has to hide the shell around its page.
  */
-function strayRules(css: string, feature: string): string[] {
-  const inRoot = new RegExp(
-    String.raw`^\.${feature}-page(?=$|[\s>.:[#])(?!\S*\s*[+~])`,
-  )
+function isInRoot(selector: string, feature: string): boolean {
+  let compound = selector.replace(/\[[^\]]*\]/g, '')
+  while (/\([^()]*\)/.test(compound))
+    compound = compound.replace(/\([^()]*\)/g, '')
+  return new RegExp(
+    String.raw`^\.${feature}-page(?=$|[\s>.:#])(?!\S*\s*[+~])`,
+  ).test(compound)
+}
 
+function strayRules(css: string, feature: string): string[] {
   function stray(node: ChildNode): string[] {
     if (node.type === 'comment') return []
     if (node.type === 'rule') {
       const nested = node.nodes.filter((child) => child.type !== 'decl')
       return [
-        ...node.selectors.filter((selector) => !inRoot.test(selector)),
+        ...node.selectors.filter((selector) => !isInRoot(selector, feature)),
         ...nested.flatMap(stray),
       ]
     }
@@ -51,7 +56,8 @@ function selectorsReachingPreview(css: string, page: ParentNode): string[] {
   })
   sheet.walkRules((rule) => {
     for (const selector of rule.selectors) {
-      if (/\.(?:product-)?preview\b/.test(selector)) continue
+      const named = selector.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, '')
+      if (/\.(?:product-)?preview\b/.test(named)) continue
       if (routeBase.test(selector)) continue
       const target = selector.replace(
         /::[\w-]+|:(?:hover|active|focus-visible)/g,
@@ -91,6 +97,10 @@ describe('feature style scope', () => {
     [':is(.landing-page, .app-frame) a {}', ':is(.landing-page, .app-frame) a'],
     ['.landing-pages a {}', '.landing-pages a'],
     ['.landing-page + .app-frame {}', '.landing-page + .app-frame'],
+    [
+      '.landing-page:is(div, section) + .app-frame {}',
+      '.landing-page:is(div, section) + .app-frame',
+    ],
     ['.landing-page { & + .app-frame {} }', '& + .app-frame'],
     ['@layer base { .brand-mark {} }', '@layer base'],
     ['@keyframes fade {}', '@keyframes fade'],
@@ -102,6 +112,7 @@ describe('feature style scope', () => {
     '.landing-page {}',
     '.landing-page.is-ready > main, .landing-page :is(ol, ul) {}',
     '@supports (color: red) { .landing-page a + a {} }',
+    '.landing-page[data-x~="a"]:has(+ .next) p {}',
     '@keyframes landing-fade { from { opacity: 0 } }',
     '@media print { .utility-spine { display: none } }',
   ])('accepts %s', (css) => {
@@ -114,11 +125,14 @@ describe('feature style scope', () => {
         <LandingPage />
       </MemoryRouter>,
     )
-    const formerPanelCopy = '.landing-page .benefit-section:nth-child(2) p'
+    const reaching = [
+      '.landing-page .benefit-section:nth-child(2) p',
+      '.landing-page .benefit-section :not(.product-preview) p',
+    ]
 
     expect(selectorsReachingPreview(landingCss, container)).toEqual([])
     expect(
-      selectorsReachingPreview(`${formerPanelCopy} {}`, container),
-    ).toEqual([formerPanelCopy])
+      selectorsReachingPreview(`${reaching.join(',')} {}`, container),
+    ).toEqual(reaching)
   })
 })
