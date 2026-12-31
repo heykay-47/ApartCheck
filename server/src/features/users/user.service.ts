@@ -1,3 +1,4 @@
+import type { TemporaryCredentialResponse } from '@apartcheck/contracts'
 import mongoose from 'mongoose'
 import { AppError } from '../../http/app-error.js'
 import { generateTemporaryPassword, hashPassword } from '../auth/password.js'
@@ -9,10 +10,7 @@ import type {
   UserListInput,
   UserUpdateInput,
 } from './user.schema.js'
-import {
-  serializeSafeUser,
-  type TemporaryCredentialResponse,
-} from './user.dto.js'
+import { serializeSafeUser } from './user.dto.js'
 
 function escapeRegex(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

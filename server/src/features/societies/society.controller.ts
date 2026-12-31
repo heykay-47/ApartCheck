@@ -1,22 +1,26 @@
-import type { RequestHandler } from 'express'
+import type { SocietyResponse } from '@apartcheck/contracts'
+import type { JsonHandler } from '../../http/json-handler.js'
+import { toSocietyDto } from './society.dto.js'
 import { societyUpdateSchema } from './society.schema.js'
 import { SocietyService } from './society.service.js'
 
-export const getCurrentSociety: RequestHandler = async (
+export const getCurrentSociety: JsonHandler<SocietyResponse> = async (
   request,
   response,
   next,
 ) => {
   try {
     response.json({
-      society: await SocietyService.getCurrent(request.actor.societyId),
+      society: toSocietyDto(
+        await SocietyService.getCurrent(request.actor.societyId),
+      ),
     })
   } catch (error) {
     next(error)
   }
 }
 
-export const updateCurrentSociety: RequestHandler = async (
+export const updateCurrentSociety: JsonHandler<SocietyResponse> = async (
   request,
   response,
   next,
@@ -24,9 +28,8 @@ export const updateCurrentSociety: RequestHandler = async (
   try {
     const input = societyUpdateSchema.parse(request.body)
     response.json({
-      society: await SocietyService.updateCurrent(
-        request.actor.societyId,
-        input,
+      society: toSocietyDto(
+        await SocietyService.updateCurrent(request.actor.societyId, input),
       ),
     })
   } catch (error) {
