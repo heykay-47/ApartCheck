@@ -244,6 +244,9 @@ describe('Ticket evidence APIs', () => {
       'EVIDENCE_METADATA_UNAVAILABLE',
     )
     expect(storage.deletions).toEqual(['test/1'])
+    expect(
+      await TicketEvidenceModel.countDocuments({ ticketId: ticket._id }),
+    ).toBe(0)
   })
 
   it('removes evidence with retryable provider cleanup and returns binary views', async () => {
@@ -529,14 +532,14 @@ describe('Ticket evidence APIs', () => {
     }
   })
 
-  it('does not compensate committed provider assets when reread fails', async () => {
+  it('returns and keeps committed photos when evidence reads fail', async () => {
     const { society, ticket, technician } = await fixture('assigned')
     const storage = new FakeImageStorage()
     const app = createApp({ imageStorage: storage })
     const session = await login(app, technician.email)
     const findSpy = vi
       .spyOn(TicketEvidenceModel, 'find')
-      .mockRejectedValueOnce(new Error('post-commit reread unavailable'))
+      .mockRejectedValue(new Error('evidence reads unavailable'))
 
     try {
       const response = await request(app)
@@ -547,9 +550,9 @@ describe('Ticket evidence APIs', () => {
           contentType: 'image/png',
         })
 
-      expect(response.status).toBe(503)
-      expect(response.body.error.code).toBe('EVIDENCE_METADATA_UNAVAILABLE')
       expect(storage.deletions).toEqual([])
+      expect(response.status).toBe(201)
+      expect(response.body.evidence).toHaveLength(1)
       expect(
         await TicketEvidenceModel.countDocuments({
           societyId: society._id,
@@ -561,4 +564,70 @@ describe('Ticket evidence APIs', () => {
       findSpy.mockRestore()
     }
   })
+
+  it.each([
+    {
+      reported: 'an unknown result',
+      label: 'UnknownTransactionCommitResult',
+      status: 503,
+      code: 'EVIDENCE_METADATA_UNAVAILABLE',
+    },
+    {
+      reported: 'a transient failure and its retry is rejected',
+      label: 'TransientTransactionError',
+      status: 409,
+      code: 'EVIDENCE_LIMIT_REACHED',
+    },
+  ])(
+    'keeps photos that did commit when the commit reports $reported',
+    async ({ label, status, code }) => {
+      const { ticket, technician } = await fixture('assigned')
+      const storage = new FakeImageStorage()
+      const app = createApp({ imageStorage: storage })
+      const session = await login(app, technician.email)
+      const image = await createTestImage('png')
+      const upload = request(app)
+        .post(`/api/tickets/${ticket.id}/evidence`)
+        .set('Cookie', session)
+      for (let index = 0; index < 5; index += 1) {
+        upload.attach('photos', image, {
+          filename: `proof-${index}.png`,
+          contentType: 'image/png',
+        })
+      }
+
+      const clientSession = mongoose.mongo.ClientSession.prototype
+      const commit = clientSession.commitTransaction
+      const commitSpy = vi
+        .spyOn(clientSession, 'commitTransaction')
+        .mockImplementationOnce(async function (
+          this: mongoose.mongo.ClientSession,
+        ) {
+          await commit.call(this)
+          throw new mongoose.mongo.MongoServerError({
+            message: 'commit response lost',
+            code: 50,
+            errorLabels: [label],
+          })
+        })
+
+      try {
+        const response = await upload
+        expect(storage.deletions).toEqual([])
+        expect(response.status).toBe(status)
+        expect(response.body.error.code).toBe(code)
+      } finally {
+        commitSpy.mockRestore()
+      }
+
+      const saved = await TicketEvidenceModel.find({ ticketId: ticket._id })
+      expect(saved).toHaveLength(5)
+      for (const evidence of saved) {
+        const view = await request(app)
+          .get(`/api/tickets/${ticket.id}/evidence/${evidence.id}/view`)
+          .set('Cookie', session)
+        expect(view.status).toBe(200)
+      }
+    },
+  )
 })
