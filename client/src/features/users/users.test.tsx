@@ -410,6 +410,65 @@ describe('user management interfaces', () => {
     expect(other).toBeEnabled()
   })
 
+  it('announces a failed reset while the filtered list still loads', async () => {
+    const user = userEvent.setup()
+    let failReset!: (reason: Error) => void
+    let answerFiltered!: (response: Response) => void
+    const list = (users: object[]) =>
+      new Response(
+        JSON.stringify({
+          users,
+          pagination: { page: 1, pageSize: 25, total: users.length, pages: 1 },
+        }),
+      )
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      if (init?.method)
+        return new Promise<Response>((_, reject) => {
+          failReset = reject
+        })
+      if (String(input).includes('role=admin'))
+        return new Promise<Response>((resolve) => {
+          answerFiltered = resolve
+        })
+      return list([
+        {
+          id: 'u1',
+          name: 'Mira',
+          email: 'mira@example.com',
+          phone: '+919876543210',
+          role: 'technician',
+          active: true,
+        },
+      ])
+    })
+
+    renderWithClient(<UsersPage />)
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Issue new temporary password for Mira',
+      }),
+    )
+    await user.selectOptions(screen.getByLabelText('Role'), 'admin')
+    expect(screen.getByText('Loading users...')).toBeVisible()
+
+    failReset(new TypeError('Failed to fetch'))
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(
+      'The request for a new temporary password for Mira failed. No answer from the server.',
+    )
+    expect(screen.getByText('Loading users...')).toBeVisible()
+
+    answerFiltered(list([]))
+    expect(await screen.findByText(/No user accounts yet/)).toBeVisible()
+    expect(screen.getByRole('alert')).toBe(alert)
+
+    await user.selectOptions(screen.getByLabelText('Role'), '')
+    const row = (await screen.findByText('mira@example.com')).closest(
+      '.user-row',
+    )
+    expect(row).toContainElement(screen.getByRole('alert'))
+  })
+
   it.each([
     {
       action: 'Issue new temporary password for Mira',
