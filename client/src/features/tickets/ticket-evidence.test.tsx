@@ -1,4 +1,3 @@
-import { createRef } from 'react'
 import { readFileSync } from 'node:fs'
 import { QueryClientProvider } from '@tanstack/react-query'
 import {
@@ -484,6 +483,12 @@ describe('Ticket evidence client workflow', () => {
     const signal = fetchMock.mock.calls[0]?.[1]?.signal
     expect(signal).toBeInstanceOf(AbortSignal)
 
+    expect(opener).toHaveAccessibleName('Loading evidence…')
+    await actor.click(opener)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(opener).toBeEnabled()
+    expect(opener).toHaveFocus()
+
     view.unmount()
     expect(signal).toHaveProperty('aborted', true)
 
@@ -589,7 +594,7 @@ describe('Ticket evidence client workflow', () => {
         ticket={{ ...ticket, requiredPhotoCount: 2, activeEvidence: [] }}
         action={action}
         onClose={vi.fn()}
-        fallbackFocusRef={createRef<HTMLElement>()}
+        fallbackFocusRef={{ current: document.createElement('button') }}
       />,
     )
     expect(screen.getByRole('status')).toHaveTextContent(
@@ -605,7 +610,7 @@ describe('Ticket evidence client workflow', () => {
         ticket={{ ...ticket, requiredPhotoCount: 0, activeEvidence: [] }}
         action={action}
         onClose={vi.fn()}
-        fallbackFocusRef={createRef<HTMLElement>()}
+        fallbackFocusRef={{ current: document.createElement('button') }}
       />,
     )
     expect(screen.getByRole('status')).toHaveTextContent('No photo required.')
@@ -643,7 +648,7 @@ describe('Ticket evidence client workflow', () => {
         }}
         action={action}
         onClose={vi.fn()}
-        fallbackFocusRef={createRef<HTMLElement>()}
+        fallbackFocusRef={{ current: document.createElement('button') }}
       />,
     )
     expect(screen.getByRole('alert')).toHaveTextContent('Add 1 more photo(s)')

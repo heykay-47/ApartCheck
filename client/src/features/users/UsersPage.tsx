@@ -1,4 +1,4 @@
-import { useDeferredValue, useState } from 'react'
+import { useDeferredValue, useRef, useState } from 'react'
 import { ApiError } from '../../app/api'
 import { ActionButton, ActionFailure } from '../../components/ActionButton'
 import { LoadError } from '../../components/Feedback'
@@ -29,6 +29,8 @@ export function UsersPage() {
     id: string
     readAt: number
   } | null>(null)
+  const registerHeadingRef = useRef<HTMLHeadingElement>(null)
+  const resetOpenerRef = useRef<HTMLElement>(null)
   const deferredSearch = useDeferredValue(search)
   const users = useUsers({
     page,
@@ -51,6 +53,7 @@ export function UsersPage() {
   }
 
   function issuePassword(user: User) {
+    resetOpenerRef.current = document.activeElement as HTMLElement
     reset.run(user, { onSuccess: showCredential })
   }
 
@@ -76,7 +79,9 @@ export function UsersPage() {
         gets each person inside.
       </p>
       <div className="section-heading users-heading">
-        <h2>User register</h2>
+        <h2 ref={registerHeadingRef} tabIndex={-1}>
+          User register
+        </h2>
         <button className="primary-button" onClick={() => setShowForm(true)}>
           Create account
         </button>
@@ -233,6 +238,7 @@ export function UsersPage() {
             setShowForm(false)
             setEditing(null)
           }}
+          fallbackFocusRef={registerHeadingRef}
         >
           <p className="eyebrow">
             {editing ? 'ACCOUNT RECORD' : 'NEW ACCOUNT'}
@@ -258,6 +264,8 @@ export function UsersPage() {
         <TemporaryPasswordDialog
           credential={credential}
           onClose={() => setCredential(null)}
+          openerRef={resetOpenerRef}
+          fallbackFocusRef={registerHeadingRef}
         />
       ) : null}
     </section>

@@ -192,6 +192,50 @@ describe('society and unit interfaces', () => {
     )
   })
 
+  it('focuses the ledger heading when a dismissed archive removes the row', async () => {
+    const user = userEvent.setup()
+    let archived!: (response: Response) => void
+    let units = [
+      { id: 'u1', building: 'Tower A', floor: 'G', unitNumber: 'A1' },
+    ]
+    vi.spyOn(globalThis, 'fetch').mockImplementation((_input, init) =>
+      init?.method === 'DELETE'
+        ? new Promise<Response>((resolve) => {
+            archived = resolve
+          })
+        : Promise.resolve(
+            new Response(
+              JSON.stringify({
+                units,
+                pagination: {
+                  page: 1,
+                  pageSize: 25,
+                  total: units.length,
+                  pages: 1,
+                },
+              }),
+            ),
+          ),
+    )
+
+    renderWithClient(<UnitsPage />)
+    const opener = await screen.findByRole('button', {
+      name: 'Archive unit A1',
+    })
+    await user.click(opener)
+    await user.click(screen.getByRole('button', { name: 'Archive unit' }))
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(opener).toHaveFocus()
+
+    units = []
+    archived(new Response(null, { status: 204 }))
+    await waitFor(() =>
+      expect(
+        screen.getByRole('heading', { name: 'Unit ledger' }),
+      ).toHaveFocus(),
+    )
+  })
+
   it('shows recovery guidance when residents block archive', async () => {
     const user = userEvent.setup()
     vi.spyOn(globalThis, 'fetch')

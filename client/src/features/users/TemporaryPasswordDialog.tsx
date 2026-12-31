@@ -1,12 +1,17 @@
+import type { RefObject } from 'react'
 import type { TemporaryCredentialResponse } from './user-api'
 import { Modal } from '../../components/Modal'
 
 export function TemporaryPasswordDialog({
   credential,
   onClose,
+  openerRef,
+  fallbackFocusRef,
 }: {
   credential: TemporaryCredentialResponse
   onClose: () => void
+  openerRef: RefObject<HTMLElement | null>
+  fallbackFocusRef: RefObject<HTMLElement | null>
 }) {
   async function copyPassword() {
     await navigator.clipboard.writeText(credential.temporaryPassword)
@@ -17,6 +22,8 @@ export function TemporaryPasswordDialog({
       className="credential-dialog"
       labelledBy="temporary-password-heading"
       onClose={onClose}
+      openerRef={openerRef}
+      fallbackFocusRef={fallbackFocusRef}
     >
       <p className="eyebrow">ONE-TIME HANDOFF</p>
       <h2 id="temporary-password-heading">Share temporary password</h2>

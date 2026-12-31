@@ -5,6 +5,7 @@ import {
   openedDialog,
   test,
   validPng,
+  type Account,
   type Page,
 } from './support/fixtures.ts'
 
@@ -12,6 +13,7 @@ async function exerciseKeyboardInteractions(
   page: Page,
   viewport: { width: number; height: number },
   suffix: string,
+  member: Account,
 ) {
   await page.setViewportSize(viewport)
   await page.goto('/dashboard')
@@ -51,6 +53,16 @@ async function exerciseKeyboardInteractions(
   await expect(page.getByText('Unit created')).toBeVisible()
 
   await page.goto('/admin/users')
+  const issuePassword = page.getByRole('button', {
+    name: `Issue new temporary password for ${member.name}`,
+  })
+  await issuePassword.press('Enter')
+  await openedDialog(page)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.locator('.temporary-password')).toHaveCount(0)
+  await assertVisibleFocus(page, `[aria-label$="for ${member.name}"]`)
+
   await page.getByRole('button', { name: 'Create account' }).focus()
   await assertVisibleFocus(page, 'button:has-text("Create account")')
   await page.getByRole('button', { name: 'Create account' }).press('Enter')
@@ -61,6 +73,26 @@ async function exerciseKeyboardInteractions(
   await assertVisibleFocus(page, 'dialog button:has-text("Cancel")')
   await accountDialog.getByRole('button', { name: 'Cancel' }).press('Enter')
   await expect(page.getByRole('dialog')).toHaveCount(0)
+}
+
+async function archiveUnitByKeyboard(page: Page, unitNumber: string) {
+  await page.goto('/admin/units')
+  const archive = page.getByRole('button', {
+    name: `Archive unit ${unitNumber}`,
+  })
+  await archive.press('Enter')
+  await openedDialog(page)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await assertVisibleFocus(page, `[aria-label="Archive unit ${unitNumber}"]`)
+
+  await archive.press('Enter')
+  const confirmation = await openedDialog(page)
+  await confirmation
+    .getByRole('button', { name: 'Archive unit' })
+    .press('Enter')
+  await expect(archive).toHaveCount(0)
+  await assertVisibleFocus(page, 'h2:has-text("Unit ledger")')
 }
 
 async function assertVisibleFocus(page: Page, selector: string) {
@@ -363,8 +395,23 @@ test('admin screens pass axe and keyboard quality gates at both viewports', asyn
   await expectAccessible(page)
   await session.signIn(admin)
 
-  await exerciseKeyboardInteractions(page, { width: 360, height: 800 }, '201')
-  await exerciseKeyboardInteractions(page, { width: 1440, height: 900 }, '202')
+  const member = await session.createAccount({
+    role: 'technician',
+    name: 'A11y Reset Technician',
+  })
+  await exerciseKeyboardInteractions(
+    page,
+    { width: 360, height: 800 },
+    '201',
+    member,
+  )
+  await exerciseKeyboardInteractions(
+    page,
+    { width: 1440, height: 900 },
+    '202',
+    member,
+  )
+  await archiveUnitByKeyboard(page, 'A-202')
 
   await page.setViewportSize({ width: 360, height: 800 })
   await page.goto('/admin/assets')
@@ -563,15 +610,23 @@ test('admin screens pass axe and keyboard quality gates at both viewports', asyn
     ).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog')).toHaveCount(0)
-    await expect(view).toBeFocused()
+    await assertVisibleFocus(page, 'button:has-text("View evidence photo 1")')
   }
 
-  await page.getByRole('button', { name: 'Verify work' }).press('Enter')
+  const verify = page.getByRole('button', { name: 'Verify work' })
+  await verify.press('Enter')
+  await openedDialog(page)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await assertVisibleFocus(page, 'button:has-text("Verify work")')
+
+  await verify.press('Enter')
   await page
     .getByRole('dialog')
     .getByRole('button', { name: 'Confirm' })
     .press('Enter')
   await expect(page.getByText('completed', { exact: true })).toBeVisible()
+  await assertVisibleFocus(page, '.ticket-status-heading')
 
   await page.goto(`/assets/${createdAsset.asset.id}`)
   await expect(page.getByTestId('identity-plate')).toBeVisible()

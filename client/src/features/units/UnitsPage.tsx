@@ -22,10 +22,8 @@ export function UnitsPage() {
 
   function confirmArchive(unit: Unit) {
     archiveUnit.run(unit.id, {
-      onSuccess: () => {
-        setArchive((current) => (current?.id === unit.id ? null : current))
-        requestAnimationFrame(() => ledgerHeadingRef.current?.focus())
-      },
+      onSuccess: () =>
+        setArchive((current) => (current?.id === unit.id ? null : current)),
     })
   }
 

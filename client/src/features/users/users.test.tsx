@@ -216,6 +216,8 @@ describe('user management interfaces', () => {
           temporaryPassword: 'one-time-secret',
         }}
         onClose={vi.fn()}
+        openerRef={{ current: null }}
+        fallbackFocusRef={{ current: document.createElement('button') }}
       />,
     )
     await user.click(screen.getByRole('button', { name: 'Copy password' }))
