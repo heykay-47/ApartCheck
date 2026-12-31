@@ -39,6 +39,7 @@ async function verify({
   startCommand = 'node server.mjs',
   environment = '',
   binDirectory = '',
+  leakedPackage = '',
   interruptAt = '',
 }) {
   const workspace = await mkdtemp(path.join(os.tmpdir(), 'verify-release-'))
@@ -63,6 +64,17 @@ async function verify({
         sync: false
 ${environment}`,
   )
+  await writeFile(
+    path.join(repository, 'package-lock.json'),
+    JSON.stringify({
+      packages: { server: { devDependencies: { 'build-tool': '1.0.0' } } },
+    }),
+  )
+  if (leakedPackage) {
+    await mkdir(path.join(workspace, 'node_modules', leakedPackage), {
+      recursive: true,
+    })
+  }
   if (binDirectory) {
     const tool = path.join(workspace, binDirectory, 'omitted-tool')
     await mkdir(path.dirname(tool), { recursive: true })
@@ -109,6 +121,20 @@ describe('verify-release', { timeout: 60_000 }, () => {
     expect(result).toMatchObject({ exitCode: 1, leftovers: [] })
   })
 
+  it('refuses a temp folder below a dependency of the release', async () => {
+    const result = await verify({ leakedPackage: 'build-tool' })
+
+    expect(result.output).toContain('build-tool in ')
+    expect(result.output).toContain('would leak into the release')
+    expect(result).toMatchObject({ exitCode: 1, leftovers: [] })
+  })
+
+  it('accepts a temp folder below an unrelated package', async () => {
+    const result = await verify({ leakedPackage: 'unrelated' })
+
+    expect(result).toMatchObject({ exitCode: 0, leftovers: [] })
+  })
+
   it('fails the start when the entrypoint does not exist', async () => {
     const result = await verify({ startCommand: 'node missing.mjs' })
 
@@ -141,6 +167,15 @@ describe('verify-release', { timeout: 60_000 }, () => {
     })
 
     expect(result.output).toContain('stopped by SIGTERM')
+    expect(result).toMatchObject({ exitCode: 1, leftovers: [] })
+  })
+
+  it('fails when interrupted after the last request', async () => {
+    const result = await verify({
+      interruptAt: 'ok "GET /api/verify-release-unknown"',
+    })
+
+    expect(result.output).toContain('FAILED at "clean up": stopped by SIGTERM')
     expect(result).toMatchObject({ exitCode: 1, leftovers: [] })
   })
 })
