@@ -4,6 +4,7 @@ import { useCurrentUser } from '../auth/auth-api'
 import { useTickets, ticketStatuses, type TicketStatus } from './ticket-api'
 import { formatTicketDate, statusLabel } from './ticket-format'
 import { LoadError } from '../../components/Feedback'
+import { Pagination } from '../../components/Pagination'
 
 export function TicketsPage() {
   const { data: user } = useCurrentUser()
@@ -30,7 +31,6 @@ export function TicketsPage() {
     status,
   }
   const tickets = useTickets(filters)
-  const pagination = tickets.data?.pagination
   const reportable = user?.role === 'admin' || user?.role === 'resident'
 
   useEffect(() => {
@@ -106,11 +106,11 @@ export function TicketsPage() {
         ) : null}
       </div>
       <p className="ticket-result-count" aria-live="polite">
-        {tickets.isError
-          ? 'Ticket ledger unavailable.'
-          : tickets.data
-            ? `${tickets.data.pagination.total} ${tickets.data.pagination.total === 1 ? 'ticket' : 'tickets'} on record`
-            : 'Reading Ticket ledger…'}
+        {tickets.status === 'loading'
+          ? 'Reading Ticket ledger…'
+          : tickets.status === 'failed'
+            ? 'Ticket ledger unavailable.'
+            : `${tickets.data.pagination.total} ${tickets.data.pagination.total === 1 ? 'ticket' : 'tickets'} on record`}
       </p>
       <div className="ticket-ledger">
         <div className="ticket-row ticket-header">
@@ -121,15 +121,11 @@ export function TicketsPage() {
           <span>Assignee</span>
           <span>Updated</span>
         </div>
-        {tickets.isLoading ? (
+        {tickets.status === 'loading' ? (
           <p className="ticket-loading">Loading tickets…</p>
-        ) : tickets.isError ? (
-          <LoadError
-            message="Tickets are unavailable."
-            retrying={tickets.isFetching}
-            onRetry={() => void tickets.refetch()}
-          />
-        ) : tickets.data?.tickets.length ? (
+        ) : tickets.status === 'failed' ? (
+          <LoadError message="Tickets are unavailable." read={tickets} />
+        ) : tickets.data.tickets.length ? (
           tickets.data.tickets.map((ticket) => (
             <Link
               className="ticket-row"
@@ -165,27 +161,11 @@ export function TicketsPage() {
           </p>
         )}
       </div>
-      {pagination && pagination.pages > 1 ? (
-        <div className="pagination">
-          <button
-            className="text-button"
-            disabled={page <= 1}
-            onClick={() => setFilters({ page: page - 1 })}
-          >
-            Previous
-          </button>
-          <span>
-            Page {pagination.page} of {pagination.pages}
-          </span>
-          <button
-            className="text-button"
-            disabled={page >= pagination.pages}
-            onClick={() => setFilters({ page: page + 1 })}
-          >
-            Next
-          </button>
-        </div>
-      ) : null}
+      <Pagination
+        read={tickets}
+        page={page}
+        onPage={(next) => setFilters({ page: next })}
+      />
     </section>
   )
 }

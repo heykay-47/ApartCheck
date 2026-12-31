@@ -2,6 +2,7 @@ import { useDeferredValue, useRef, useState } from 'react'
 import { ApiError } from '../../app/api'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { LoadError } from '../../components/Feedback'
+import { Pagination } from '../../components/Pagination'
 import { useAction } from '../../components/use-action'
 import { UnitForm } from './UnitForm'
 import { useArchiveUnit, useUnits, type Unit } from './unit-api'
@@ -43,9 +44,11 @@ export function UnitsPage() {
             <h2 ref={ledgerHeadingRef} tabIndex={-1}>
               Unit ledger
             </h2>
-            <span className="record-count">
-              {units.data?.pagination.total ?? 0} records
-            </span>
+            {units.status === 'loading' || units.status === 'failed' ? null : (
+              <span className="record-count">
+                {units.data.pagination.total} records
+              </span>
+            )}
           </div>
           <label className="search-field">
             Search units
@@ -55,15 +58,11 @@ export function UnitsPage() {
               placeholder="Building, floor, or unit number"
             />
           </label>
-          {units.isLoading ? (
+          {units.status === 'loading' ? (
             <p>Loading units...</p>
-          ) : units.isError ? (
-            <LoadError
-              message="Units are unavailable."
-              retrying={units.isFetching}
-              onRetry={() => void units.refetch()}
-            />
-          ) : units.data?.units.length ? (
+          ) : units.status === 'failed' ? (
+            <LoadError message="Units are unavailable." read={units} />
+          ) : units.data.units.length ? (
             <div className="unit-ledger">
               {units.data.units.map((unit) => (
                 <div className="unit-row" key={unit.id}>
@@ -95,27 +94,7 @@ export function UnitsPage() {
               accounts.
             </p>
           )}
-          {units.data && units.data.pagination.pages > 1 ? (
-            <div className="pagination">
-              <button
-                className="text-button"
-                disabled={page === 1}
-                onClick={() => setPage(page - 1)}
-              >
-                Previous
-              </button>
-              <span>
-                Page {page} of {units.data.pagination.pages}
-              </span>
-              <button
-                className="text-button"
-                disabled={page === units.data.pagination.pages}
-                onClick={() => setPage(page + 1)}
-              >
-                Next
-              </button>
-            </div>
-          ) : null}
+          <Pagination read={units} page={page} onPage={setPage} />
         </div>
         <aside className="ruled-panel">
           <p className="eyebrow">NEW ADDRESS</p>

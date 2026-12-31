@@ -1,10 +1,11 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../app/api'
+import { useRead } from '../../components/use-read'
 
 export type Society = { id: string; name: string; address: string }
 
 export function useSociety() {
-  return useQuery({
+  return useRead({
     queryKey: ['society'],
     queryFn: () => api<{ society: Society }>('/api/society'),
     select: (response) => response.society,

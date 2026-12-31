@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ApiError, advanceSession, api, sessionRequest } from '../../app/api'
+import { useRead } from '../../components/use-read'
 
 export type AssetCategory = 'lift' | 'plumbing' | 'electrical'
 export type Asset = {
@@ -50,13 +51,13 @@ function paramsFor(filters: AssetFilters) {
 }
 
 export function useAssets(filters: AssetFilters) {
-  return useQuery({
+  return useRead({
     queryKey: ['assets', filters],
     queryFn: () => api<AssetList>(`/api/assets?${paramsFor(filters)}`),
   })
 }
 export function useAsset(id: string) {
-  return useQuery({
+  return useRead({
     queryKey: ['asset', id],
     queryFn: () => api<{ asset: Asset }>(`/api/assets/${id}`),
     enabled: Boolean(id),
@@ -64,7 +65,7 @@ export function useAsset(id: string) {
   })
 }
 export function useScanAsset(token: string) {
-  return useQuery({
+  return useRead({
     queryKey: ['asset-scan', token],
     queryFn: () => api<{ asset: Asset }>(`/api/scan/${token}`),
     enabled: Boolean(token),

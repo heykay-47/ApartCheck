@@ -4,10 +4,10 @@ import { z } from 'zod'
 import { api } from '../../app/api'
 import { ActionButton } from '../../components/ActionButton'
 import { FormField } from '../../components/FormField'
-import { Feedback } from '../../components/Feedback'
+import { LoadError } from '../../components/Feedback'
 import { useAction } from '../../components/use-action'
 import { useNavigate } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useRead } from '../../components/use-read'
 import { useEffect } from 'react'
 import { useBootstrapSociety } from './auth-api'
 const schema = z.object({
@@ -26,13 +26,17 @@ const schema = z.object({
 export function SetupPage() {
   const navigate = useNavigate()
   const bootstrap = useAction(useBootstrapSociety())
-  const status = useQuery({
+  const status = useRead({
     queryKey: ['bootstrap-status'],
     queryFn: () => api<{ initialized: boolean }>('/api/bootstrap/status'),
   })
+  const initialized =
+    status.status !== 'loading' &&
+    status.status !== 'failed' &&
+    status.data.initialized
   useEffect(() => {
-    if (status.data?.initialized) navigate('/login', { replace: true })
-  }, [navigate, status.data?.initialized])
+    if (initialized) navigate('/login', { replace: true })
+  }, [navigate, initialized])
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
   })
@@ -49,19 +53,19 @@ export function SetupPage() {
       },
       { onSuccess: () => navigate('/dashboard', { replace: true }) },
     )
-  if (status.isLoading)
+  if (status.status === 'loading')
     return (
       <main className="auth-page">
         <p role="status">Checking setup status...</p>
       </main>
     )
-  if (status.isError)
+  if (status.status === 'failed')
     return (
       <main className="auth-page">
-        <Feedback message="Unable to check setup status." />
+        <LoadError message="Unable to check setup status." read={status} />
       </main>
     )
-  if (status.data?.initialized) return null
+  if (initialized) return null
   return (
     <main className="auth-page setup-page">
       <p className="eyebrow">INITIALIZATION / 01</p>
@@ -112,7 +116,6 @@ export function SetupPage() {
           action={bootstrap}
           label="Create society"
           pendingLabel="Creating society…"
-          disabled={status.data?.initialized !== false}
         />
       </form>
     </main>

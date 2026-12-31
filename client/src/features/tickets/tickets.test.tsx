@@ -849,6 +849,114 @@ describe('Ticket client workflow', () => {
     expect(await screen.findByText('Assets are unavailable.')).toBeVisible()
   })
 
+  it('recovers a chosen Asset that failed to load without losing it', async () => {
+    let failing = true
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/api/auth/me'))
+        return new Response(JSON.stringify({ user: administrator }))
+      if (url === '/api/assets/a1')
+        return failing
+          ? new Response('{}', { status: 503 })
+          : new Response(JSON.stringify({ asset }))
+      return new Response(
+        JSON.stringify({
+          units: [unit],
+          assets: [],
+          pagination: { page: 1, pageSize: 25, total: 0, pages: 0 },
+        }),
+      )
+    })
+    renderWithClient(<TicketForm />, ['/tickets/new?assetId=a1'])
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The chosen Asset is unavailable.',
+    )
+
+    failing = false
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(
+      await screen.findByRole('option', { name: 'LFT-0007 — Passenger lift' }),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText('Asset (optional)')).toHaveValue('a1')
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('keeps the chosen Unit when a later lookup fails and is retried', async () => {
+    let failing = false
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input)
+      if (url.endsWith('/api/auth/me'))
+        return new Response(JSON.stringify({ user: administrator }))
+      if (url === '/api/units/u1') return new Response(JSON.stringify({ unit }))
+      if (url.startsWith('/api/units?') && failing)
+        return new Response('{}', { status: 503 })
+      return new Response(
+        JSON.stringify({
+          units: url.includes('search=') ? [] : [unit],
+          assets: [],
+          pagination: { page: 1, pageSize: 25, total: 0, pages: 0 },
+        }),
+      )
+    })
+    const actor = userEvent.setup()
+    renderWithClient(<TicketForm />, ['/tickets/new'])
+    await screen.findByRole('option', { name: 'Tower A / 4 / 401' })
+    const select = screen.getByLabelText('Unit')
+    await actor.selectOptions(select, 'u1')
+
+    failing = true
+    await actor.type(screen.getByLabelText('Find a unit'), 'B')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Units are unavailable.',
+    )
+    expect(select).toHaveValue('u1')
+    expect(screen.queryByText('No active Units match this search.')).toBeNull()
+
+    failing = false
+    await actor.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(
+      await screen.findByText('No active Units match this search.'),
+    ).toBeVisible()
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByLabelText('Find a unit')).toHaveValue('B')
+    expect(select).toHaveValue('u1')
+  })
+
+  it('offers a retry when the technician lookup fails', async () => {
+    let failing = true
+    mockTicketDetail(administrator, detailTicket, (url) => {
+      if (url.startsWith('/api/tickets/eligible-technicians?'))
+        return Promise.resolve(
+          failing
+            ? new Response('{}', { status: 503 })
+            : new Response(
+                JSON.stringify({
+                  technicians: [
+                    { id: 't2', name: 'R. Shah', email: 'shah@example.com' },
+                  ],
+                  pagination: { page: 1, pageSize: 25, total: 1, pages: 1 },
+                }),
+              ),
+        )
+    })
+    const actor = userEvent.setup()
+    renderTicketDetail(detailTicket)
+    await actor.click(
+      await screen.findByRole('button', { name: 'Reassign technician' }),
+    )
+    const dialog = screen.getByRole('dialog', { name: 'Choose technician' })
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent(
+      'Technicians are unavailable.',
+    )
+
+    failing = false
+    await actor.click(within(dialog).getByRole('button', { name: 'Retry' }))
+    expect(
+      await within(dialog).findByRole('option', { name: /R. Shah/ }),
+    ).toBeInTheDocument()
+    expect(within(dialog).queryByRole('alert')).toBeNull()
+  })
+
   it('explains an unavailable Resident Unit and keeps reporting disabled', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url = String(input)
