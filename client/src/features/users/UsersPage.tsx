@@ -1,7 +1,9 @@
-import { useDeferredValue, useEffect, useState } from 'react'
+import { useDeferredValue, useState } from 'react'
 import { ApiError } from '../../app/api'
-import { Feedback, LoadError } from '../../components/Feedback'
+import { ActionButton, ActionFailure } from '../../components/ActionButton'
+import { LoadError } from '../../components/Feedback'
 import { Modal } from '../../components/Modal'
+import { useAction } from '../../components/use-action'
 import { TemporaryPasswordDialog } from './TemporaryPasswordDialog'
 import { UserForm } from './UserForm'
 import {
@@ -21,7 +23,10 @@ export function UsersPage() {
   const [editing, setEditing] = useState<User | null>(null)
   const [credential, setCredential] =
     useState<TemporaryCredentialResponse | null>(null)
-  const [statusErrors, setStatusErrors] = useState<Record<string, string>>({})
+  const [lastAdmin, setLastAdmin] = useState<{
+    id: string
+    readAt: number
+  } | null>(null)
   const deferredSearch = useDeferredValue(search)
   const users = useUsers({
     page,
@@ -30,35 +35,27 @@ export function UsersPage() {
     role,
     active,
   })
-  const reset = useResetUserPassword()
-  const status = useSetUserStatus()
-  useEffect(() => {
-    setStatusErrors({})
-  }, [users.dataUpdatedAt])
-  const actionError =
-    (reset.error ?? status.error) instanceof ApiError
-      ? ((reset.error ?? status.error) as ApiError)
-      : undefined
+  const reset = useAction(useResetUserPassword())
+  const status = useAction(useSetUserStatus())
+  const isUnlisted = (user: User) =>
+    users.isError || !users.data?.users.some(({ id }) => id === user.id)
 
   function showCredential(response: TemporaryCredentialResponse) {
     setCredential(response)
-    reset.reset()
+    reset.clear()
   }
 
   function issuePassword(user: User) {
-    reset.mutate(user.id, { onSuccess: showCredential })
+    reset.run(user, { onSuccess: showCredential })
   }
 
   function setUserStatus(user: User) {
-    status.mutate(
-      { id: user.id, active: !user.active },
+    status.run(
+      { user, active: !user.active },
       {
         onError: (error) => {
           if (error instanceof ApiError && error.code === 'LAST_ACTIVE_ADMIN') {
-            setStatusErrors((current) => ({
-              ...current,
-              [user.id]: error.message,
-            }))
+            setLastAdmin({ id: user.id, readAt: users.dataUpdatedAt })
           }
         },
       },
@@ -121,7 +118,18 @@ export function UsersPage() {
           </select>
         </label>
       </div>
-      <Feedback message={actionError?.message} />
+      {reset.input && isUnlisted(reset.input) ? (
+        <ActionFailure
+          action={reset}
+          what={`The request for a new temporary password for ${reset.input.name} failed.`}
+        />
+      ) : null}
+      {status.input && isUnlisted(status.input.user) ? (
+        <ActionFailure
+          action={status}
+          what={`The request to ${status.input.active ? 're-enable' : 'disable'} ${status.input.user.name}'s account failed.`}
+        />
+      ) : null}
       {users.isLoading ? (
         <p>Loading users...</p>
       ) : users.isError ? (
@@ -157,26 +165,31 @@ export function UsersPage() {
                 >
                   Edit account
                 </button>
-                <button
+                <ActionButton
                   className="text-button"
-                  onClick={() => issuePassword(user)}
-                  aria-label={`Issue new temporary password for ${user.name}`}
-                  disabled={reset.isPending}
-                  aria-busy={reset.isPending}
-                >
-                  Issue new temporary password
-                </button>
-                <button
+                  action={reset}
+                  ownsOutcome={reset.input?.id === user.id}
+                  label="Issue new temporary password"
+                  accessibleLabel={`Issue new temporary password for ${user.name}`}
+                  pendingLabel="Issuing temporary password…"
+                  onActivate={() => issuePassword(user)}
+                />
+                <ActionButton
                   className="text-button"
-                  onClick={() => setUserStatus(user)}
-                  disabled={status.isPending || Boolean(statusErrors[user.id])}
-                  aria-busy={status.isPending}
-                >
-                  {user.active ? 'Disable account' : 'Re-enable account'}
-                </button>
-                {statusErrors[user.id] ? (
-                  <small role="status">{statusErrors[user.id]}</small>
-                ) : null}
+                  action={status}
+                  ownsOutcome={status.input?.user.id === user.id}
+                  label={user.active ? 'Disable account' : 'Re-enable account'}
+                  pendingLabel={
+                    status.input?.active
+                      ? 'Re-enabling account…'
+                      : 'Disabling account…'
+                  }
+                  disabled={
+                    lastAdmin?.id === user.id &&
+                    lastAdmin.readAt === users.dataUpdatedAt
+                  }
+                  onActivate={() => setUserStatus(user)}
+                />
               </div>
             </div>
           ))}

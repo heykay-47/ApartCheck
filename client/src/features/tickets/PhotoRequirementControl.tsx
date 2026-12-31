@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { ApiError } from '../../app/api'
+import { ActionButton } from '../../components/ActionButton'
 import { Feedback } from '../../components/Feedback'
 import { FormField } from '../../components/FormField'
+import { useAction } from '../../components/use-action'
 import { useUpdatePhotoRequirement } from './ticket-api'
 
 const photoCounts = [0, 1, 2, 3, 4, 5]
@@ -15,14 +16,13 @@ export function PhotoRequirementControl({
 }) {
   const [count, setCount] = useState(requiredPhotoCount)
   const [success, setSuccess] = useState('')
-  const update = useUpdatePhotoRequirement(ticketId)
-  const error = update.error instanceof ApiError ? update.error : undefined
+  const update = useAction(useUpdatePhotoRequirement(ticketId))
 
   useEffect(() => setCount(requiredPhotoCount), [requiredPhotoCount])
 
   function submit() {
     setSuccess('')
-    update.mutate(
+    update.run(
       { requiredPhotoCount: count },
       {
         onSuccess: () => setSuccess('Photo requirement saved.'),
@@ -35,7 +35,7 @@ export function PhotoRequirementControl({
       <h3>Photo requirement</h3>
       <FormField
         label="Required photos"
-        error={error?.fieldErrors.requiredPhotoCount?.[0]}
+        error={update.fieldError('requiredPhotoCount')}
       >
         {(id) => (
           <select
@@ -53,19 +53,13 @@ export function PhotoRequirementControl({
           </select>
         )}
       </FormField>
-      <Feedback message={error?.message} />
       <Feedback message={success} tone="success" />
-      <button
-        className="primary-button"
-        type="button"
-        disabled={update.isPending}
-        aria-busy={update.isPending}
-        onClick={submit}
-      >
-        {update.isPending
-          ? 'Saving photo requirement…'
-          : 'Save photo requirement'}
-      </button>
+      <ActionButton
+        action={update}
+        label="Save photo requirement"
+        pendingLabel="Saving photo requirement…"
+        onActivate={submit}
+      />
     </div>
   )
 }

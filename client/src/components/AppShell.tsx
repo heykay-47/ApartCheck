@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useCurrentUser, useLogout } from '../features/auth/auth-api'
+import { ActionButton } from './ActionButton'
+import { useAction } from './use-action'
 
 export function AppShell() {
   const { data: user } = useCurrentUser()
-  const logout = useLogout()
+  const logout = useAction(useLogout())
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const links: [string, string][] =
     user?.role === 'admin'
@@ -40,9 +42,13 @@ export function AppShell() {
           ))}
           <NavLink to="/profile">Profile</NavLink>
         </nav>
-        <button className="text-button" onClick={() => logout.mutate()}>
-          Sign out
-        </button>
+        <ActionButton
+          className="text-button"
+          action={logout}
+          label="Sign out"
+          pendingLabel="Signing out…"
+          onActivate={() => logout.run()}
+        />
       </aside>
       <div className="mobile-bar">
         <span className="brand-mark">
@@ -63,9 +69,13 @@ export function AppShell() {
               </NavLink>
             ))}
             <NavLink to="/profile">Profile</NavLink>
-            <button className="text-button" onClick={() => logout.mutate()}>
-              Sign out
-            </button>
+            <ActionButton
+              className="text-button"
+              action={logout}
+              label="Sign out"
+              pendingLabel="Signing out…"
+              onActivate={() => logout.run()}
+            />
           </nav>
         </details>
       </div>

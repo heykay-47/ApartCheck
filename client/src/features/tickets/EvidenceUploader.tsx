@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ApiError } from '../../app/api'
+import { ActionButton } from '../../components/ActionButton'
 import { Feedback } from '../../components/Feedback'
+import { useAction } from '../../components/use-action'
 import {
   useRemoveTicketEvidence,
   useUploadTicketEvidence,
@@ -26,12 +28,6 @@ function errorMessage(error: unknown) {
     : 'Photo upload failed. Try again.'
 }
 
-function removeErrorMessage(error: unknown) {
-  return error instanceof ApiError
-    ? error.message
-    : 'Photo removal failed. Try again.'
-}
-
 export function EvidenceUploader({
   ticketId,
   requiredPhotoCount,
@@ -47,7 +43,7 @@ export function EvidenceUploader({
   const queuedRef = useRef(queued)
   const inputRef = useRef<HTMLInputElement>(null)
   const upload = useUploadTicketEvidence(ticketId)
-  const remove = useRemoveTicketEvidence(ticketId)
+  const remove = useAction(useRemoveTicketEvidence(ticketId))
 
   useEffect(() => {
     queuedRef.current = queued
@@ -75,6 +71,7 @@ export function EvidenceUploader({
       ),
     )
     try {
+      // eslint-disable-next-line no-restricted-syntax -- each queued file shows its own outcome
       await upload.mutateAsync(item.file)
       setQueued((current) => {
         const resolved = current.find((candidate) => candidate.id === item.id)
@@ -182,9 +179,6 @@ export function EvidenceUploader({
         />
       </label>
       <Feedback message={notice?.message} tone={notice?.tone} />
-      <Feedback
-        message={remove.error ? removeErrorMessage(remove.error) : undefined}
-      />
       {queued.length > 0 ? (
         <ul className="evidence-file-list" aria-label="Queued evidence photos">
           {queued.map((item) => (
@@ -231,14 +225,14 @@ export function EvidenceUploader({
                 Photo {photo.displayOrder ?? index + 1} ·{' '}
                 {photo.format.toUpperCase()}
               </span>
-              <button
-                type="button"
-                disabled={remove.isPending}
-                aria-busy={remove.isPending}
-                onClick={() => remove.mutate(photo.id)}
-              >
-                Remove evidence photo {photo.displayOrder ?? index + 1}
-              </button>
+              <ActionButton
+                className=""
+                action={remove}
+                ownsOutcome={remove.input === photo.id}
+                label={`Remove evidence photo ${photo.displayOrder ?? index + 1}`}
+                pendingLabel="Removing photo…"
+                onActivate={() => remove.run(photo.id)}
+              />
             </li>
           ))}
         </ul>

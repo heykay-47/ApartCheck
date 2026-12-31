@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useChangePassword } from './auth-api'
+import { ActionButton } from '../../components/ActionButton'
 import { FormField } from '../../components/FormField'
-import { Feedback } from '../../components/Feedback'
+import { useAction } from '../../components/use-action'
 const schema = z.object({
   currentPassword: z.string().min(1, 'Enter your current password.'),
   newPassword: z
@@ -13,7 +14,7 @@ const schema = z.object({
 })
 export function ChangePasswordPage() {
   const navigate = useNavigate()
-  const mutation = useChangePassword()
+  const change = useAction(useChangePassword())
   const form = useForm<z.infer<typeof schema>>({
     resolver: zodResolver(schema),
   })
@@ -26,7 +27,7 @@ export function ChangePasswordPage() {
       </p>
       <form
         onSubmit={form.handleSubmit((data) =>
-          mutation.mutate(data, {
+          change.run(data, {
             onSuccess: () => navigate('/dashboard', { replace: true }),
           }),
         )}
@@ -51,18 +52,11 @@ export function ChangePasswordPage() {
             <input id={id} type="password" {...form.register('newPassword')} />
           )}
         </FormField>
-        <Feedback
-          message={
-            mutation.error instanceof Error ? mutation.error.message : undefined
-          }
+        <ActionButton
+          action={change}
+          label="Save password"
+          pendingLabel="Saving password…"
         />
-        <button
-          className="primary-button"
-          disabled={mutation.isPending}
-          aria-busy={mutation.isPending}
-        >
-          {mutation.isPending ? 'Saving password…' : 'Save password'}
-        </button>
       </form>
     </section>
   )

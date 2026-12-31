@@ -1,7 +1,8 @@
 import { useDeferredValue, useRef, useState } from 'react'
 import { ApiError } from '../../app/api'
-import { Feedback, LoadError } from '../../components/Feedback'
-import { Modal } from '../../components/Modal'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { LoadError } from '../../components/Feedback'
+import { useAction } from '../../components/use-action'
 import { UnitForm } from './UnitForm'
 import { useArchiveUnit, useUnits, type Unit } from './unit-api'
 
@@ -12,22 +13,17 @@ export function UnitsPage() {
   const ledgerHeadingRef = useRef<HTMLHeadingElement>(null)
   const deferredSearch = useDeferredValue(search)
   const units = useUnits({ page, pageSize: 25, search: deferredSearch })
-  const archiveMutation = useArchiveUnit()
-  const archiveError =
-    archiveMutation.error instanceof ApiError
-      ? archiveMutation.error
-      : undefined
+  const archiveUnit = useAction(useArchiveUnit())
 
   function updateSearch(value: string) {
     setSearch(value)
     setPage(1)
   }
 
-  function confirmArchive() {
-    if (!archive) return
-    archiveMutation.mutate(archive.id, {
+  function confirmArchive(unit: Unit) {
+    archiveUnit.run(unit.id, {
       onSuccess: () => {
-        setArchive(null)
+        setArchive((current) => (current?.id === unit.id ? null : current))
         requestAnimationFrame(() => ledgerHeadingRef.current?.focus())
       },
     })
@@ -128,35 +124,24 @@ export function UnitsPage() {
         </aside>
       </div>
       {archive ? (
-        <Modal
+        <ConfirmDialog
           className="confirm-panel"
-          labelledBy="archive-heading"
+          title={`Archive unit ${archive.unitNumber}?`}
+          message="This removes it from active records. Resident accounts must be moved or deactivated first."
+          action={archiveUnit}
+          ownsOutcome={archiveUnit.input === archive.id}
+          confirmLabel="Archive unit"
+          pendingLabel="Archiving unit…"
+          describeError={(error) =>
+            error instanceof ApiError &&
+            error.code === 'UNIT_HAS_ACTIVE_RESIDENTS'
+              ? 'Move or deactivate active residents before archiving this unit.'
+              : undefined
+          }
+          onConfirm={() => confirmArchive(archive)}
           onClose={() => setArchive(null)}
-        >
-          <h2 id="archive-heading">Archive unit {archive.unitNumber}?</h2>
-          <p>
-            This removes it from active records. Resident accounts must be moved
-            or deactivated first.
-          </p>
-          <Feedback
-            message={
-              archiveError?.code === 'UNIT_HAS_ACTIVE_RESIDENTS'
-                ? 'Move or deactivate active residents before archiving this unit.'
-                : archiveError?.message
-            }
-          />
-          <button
-            className="primary-button"
-            onClick={confirmArchive}
-            disabled={archiveMutation.isPending}
-            aria-busy={archiveMutation.isPending}
-          >
-            {archiveMutation.isPending ? 'Archiving unit…' : 'Archive unit'}
-          </button>
-          <button className="text-button" onClick={() => setArchive(null)}>
-            Cancel
-          </button>
-        </Modal>
+          fallbackFocusRef={ledgerHeadingRef}
+        />
       ) : null}
     </section>
   )
