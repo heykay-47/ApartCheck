@@ -1,5 +1,6 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../app/api'
+import { useRead } from '../../components/use-read'
 import type { Role } from '../auth/auth-api'
 
 export type User = {
@@ -53,7 +54,7 @@ function userParams(filters: UserFilters) {
 }
 
 export function useUsers(filters: UserFilters) {
-  return useQuery({
+  return useRead({
     queryKey: ['users', filters],
     queryFn: () => api<UserList>(`/api/users?${userParams(filters)}`),
   })

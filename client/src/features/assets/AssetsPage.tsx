@@ -59,15 +59,11 @@ export function AssetsPage() {
           <span>Category</span>
           <span>State</span>
         </div>
-        {assets.isLoading ? (
+        {assets.status === 'loading' ? (
           <p>Loading assets...</p>
-        ) : assets.isError ? (
-          <LoadError
-            message="Assets are unavailable."
-            retrying={assets.isFetching}
-            onRetry={() => void assets.refetch()}
-          />
-        ) : assets.data?.assets.length ? (
+        ) : assets.status === 'failed' ? (
+          <LoadError message="Assets are unavailable." read={assets} />
+        ) : assets.data.assets.length ? (
           assets.data.assets.map((asset) => (
             <Link
               className="asset-row"

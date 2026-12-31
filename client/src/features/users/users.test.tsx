@@ -410,6 +410,100 @@ describe('user management interfaces', () => {
     expect(other).toBeEnabled()
   })
 
+  it('announces a failed reset while the filtered list still loads', async () => {
+    const user = userEvent.setup()
+    let failReset!: (reason: Error) => void
+    let answerFiltered!: (response: Response) => void
+    const list = (users: object[]) =>
+      new Response(
+        JSON.stringify({
+          users,
+          pagination: { page: 1, pageSize: 25, total: users.length, pages: 1 },
+        }),
+      )
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      if (init?.method)
+        return new Promise<Response>((_, reject) => {
+          failReset = reject
+        })
+      if (String(input).includes('role=admin'))
+        return new Promise<Response>((resolve) => {
+          answerFiltered = resolve
+        })
+      return list([
+        {
+          id: 'u1',
+          name: 'Mira',
+          email: 'mira@example.com',
+          phone: '+919876543210',
+          role: 'technician',
+          active: true,
+        },
+      ])
+    })
+
+    renderWithClient(<UsersPage />)
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Issue new temporary password for Mira',
+      }),
+    )
+    await user.selectOptions(screen.getByLabelText('Role'), 'admin')
+    expect(screen.getByText('Loading users...')).toBeVisible()
+
+    failReset(new TypeError('Failed to fetch'))
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(
+      'The request for a new temporary password for Mira failed. No answer from the server.',
+    )
+    expect(screen.getByText('Loading users...')).toBeVisible()
+
+    answerFiltered(list([]))
+    expect(await screen.findByText(/No user accounts yet/)).toBeVisible()
+    expect(screen.getByRole('alert')).toBe(alert)
+
+    await user.selectOptions(screen.getByLabelText('Role'), '')
+    const row = (await screen.findByText('mira@example.com')).closest(
+      '.user-row',
+    )
+    expect(row).toContainElement(screen.getByRole('alert'))
+  })
+
+  it('says why the Unit lookup is missing and keeps the form usable', async () => {
+    const user = userEvent.setup()
+    let failing = true
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+      failing
+        ? new Response('{}', { status: 503 })
+        : new Response(
+            JSON.stringify({
+              units: [
+                {
+                  id: 'u1',
+                  building: 'Tower A',
+                  floor: 'G',
+                  unitNumber: 'A1',
+                },
+              ],
+              pagination: { page: 1, pageSize: 100, total: 1, pages: 1 },
+            }),
+          ),
+    )
+    renderWithClient(<UserForm />)
+    await user.type(screen.getByLabelText('Name'), 'Mira')
+    await user.selectOptions(screen.getByLabelText('Role'), 'resident')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Units are unavailable.',
+    )
+    expect(screen.queryByText(/No active Units yet/)).toBeNull()
+
+    failing = false
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(await screen.findByRole('option', { name: /A1/ })).toBeEnabled()
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByLabelText('Name')).toHaveValue('Mira')
+  })
+
   it.each([
     {
       action: 'Issue new temporary password for Mira',
