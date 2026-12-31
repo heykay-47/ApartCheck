@@ -74,6 +74,12 @@ export default tseslint.config(
             "JSXOpeningElement[name.name='button'] MemberExpression[property.name=/^(run|isPending)$/]",
           message: 'Render an ActionButton for a button that sends an action.',
         },
+        {
+          selector:
+            "JSXOpeningElement:matches([name.name='dialog'], :has(> JSXAttribute[name.name='role'][value.value=/^(alert)?dialog$/]))",
+          message:
+            'Render Modal or ConfirmDialog, which return focus when the dialog closes.',
+        },
       ],
     },
   },

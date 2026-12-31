@@ -252,13 +252,13 @@ body,
   transition: background-color var(--duna-interaction-transition) ease;
 }
 .evidence-uploader button:hover:not(:disabled),
-.evidence-attempt button:hover:not(:disabled),
+.evidence-attempt button:hover:not([aria-disabled='true']),
 .evidence-view-dialog button:hover:not(:disabled),
 .mobile-nav summary:hover {
   background: var(--duna-color-bg-soft);
 }
 .evidence-uploader button:active:not(:disabled),
-.evidence-attempt button:active:not(:disabled),
+.evidence-attempt button:active:not([aria-disabled='true']),
 .evidence-view-dialog button:active:not(:disabled) {
   background: var(--duna-color-bg-sub);
 }

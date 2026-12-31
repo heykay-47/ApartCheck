@@ -36,7 +36,7 @@ export function EvidenceAttemptGallery({
   ticketId: string
   attempts: TicketEvidenceAttempt[]
 }) {
-  const fallbackFocusRef = useRef<HTMLElement | null>(null)
+  const viewButtonRef = useRef<HTMLButtonElement>(null)
   const [viewedId, setViewedId] = useState<string | null>(null)
   const { image, load, release, rejectImage } = useProtectedImage()
 
@@ -81,19 +81,25 @@ export function EvidenceAttemptGallery({
                     </div>
                   )}
                   <button
+                    ref={viewedId === photo.id ? viewButtonRef : undefined}
                     type="button"
-                    onClick={(event) => {
-                      fallbackFocusRef.current = event.currentTarget
-                      viewPhoto(photo)
+                    onClick={() => {
+                      if (!pending) viewPhoto(photo)
                     }}
-                    disabled={pending}
+                    aria-disabled={pending}
                   >
                     {pending ? 'Loading evidence…' : `View ${label}`}
                   </button>
                   {error ? (
                     <>
                       <Feedback message={error} />
-                      <button type="button" onClick={() => viewPhoto(photo)}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          viewButtonRef.current?.focus()
+                          viewPhoto(photo)
+                        }}
+                      >
                         Retry viewing {label}
                       </button>
                     </>
@@ -103,7 +109,7 @@ export function EvidenceAttemptGallery({
                       labelledBy={`evidence-view-${photo.id}`}
                       className="credential-dialog evidence-view-dialog"
                       onClose={release}
-                      fallbackFocusRef={fallbackFocusRef}
+                      fallbackFocusRef={viewButtonRef}
                     >
                       <h2 id={`evidence-view-${photo.id}`}>
                         Evidence photo {photoNumber}
