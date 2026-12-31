@@ -1,19 +1,9 @@
 import { useState, type FormEvent, type RefObject } from 'react'
-import { ApiError } from '../../app/api'
-import { Feedback } from '../../components/Feedback'
+import { ActionButton } from '../../components/ActionButton'
 import { FormField } from '../../components/FormField'
 import { Modal } from '../../components/Modal'
+import type { Action } from '../../components/use-action'
 import type { Ticket } from './ticket-api'
-
-type SubmitAction = {
-  mutate: (
-    input: { completionSummary: string },
-    options?: { onSuccess?: () => void },
-  ) => void
-  isPending: boolean
-  error: unknown
-  reset: () => void
-}
 
 export function CompletionSubmissionDialog({
   ticket,
@@ -22,7 +12,7 @@ export function CompletionSubmissionDialog({
   fallbackFocusRef,
 }: {
   ticket: Ticket
-  action: SubmitAction
+  action: Action<{ completionSummary: string }>
   onClose: () => void
   fallbackFocusRef: RefObject<HTMLElement | null>
 }) {
@@ -32,10 +22,9 @@ export function CompletionSubmissionDialog({
     0,
   )
   const ready = remaining === 0
-  const error = action.error instanceof ApiError ? action.error : undefined
 
   function dismiss() {
-    action.reset()
+    action.clear()
     setSummary('')
     onClose()
   }
@@ -43,11 +32,11 @@ export function CompletionSubmissionDialog({
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!ready) return
-    action.mutate(
+    action.run(
       { completionSummary: summary },
       {
         onSuccess: () => {
-          action.reset()
+          action.clear()
           onClose()
         },
       },
@@ -72,7 +61,7 @@ export function CompletionSubmissionDialog({
         </p>
         <FormField
           label="Completion summary"
-          error={error?.fieldErrors.completionSummary?.[0]}
+          error={action.fieldError('completionSummary')}
         >
           {(id) => (
             <textarea
@@ -83,20 +72,16 @@ export function CompletionSubmissionDialog({
             />
           )}
         </FormField>
-        <Feedback message={error?.message} />
-        <div className="dialog-actions">
-          <button
-            className="primary-button"
-            type="submit"
-            disabled={action.isPending || !ready}
-            aria-busy={action.isPending}
-          >
-            {action.isPending ? 'Submitting…' : 'Confirm submission'}
-          </button>
+        <ActionButton
+          action={action}
+          label="Confirm submission"
+          pendingLabel="Submitting…"
+          disabled={!ready}
+        >
           <button className="text-button" type="button" onClick={dismiss}>
             Cancel
           </button>
-        </div>
+        </ActionButton>
       </form>
     </Modal>
   )

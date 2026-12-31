@@ -3,8 +3,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useLogin } from './auth-api'
+import { ActionButton } from '../../components/ActionButton'
 import { FormField } from '../../components/FormField'
-import { Feedback } from '../../components/Feedback'
+import { useAction } from '../../components/use-action'
 import { ApiError } from '../../app/api'
 import { safeReturnTo } from '../../app/return-to'
 const schema = z.object({
@@ -15,10 +16,10 @@ type Form = z.infer<typeof schema>
 export function LoginPage() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const login = useLogin()
+  const login = useAction(useLogin())
   const form = useForm<Form>({ resolver: zodResolver(schema) })
   const submit = (data: Form) =>
-    login.mutate(data, {
+    login.run(data, {
       onSuccess: () => {
         navigate(safeReturnTo(params.get('returnTo')) ?? '/dashboard', {
           replace: true,
@@ -68,18 +69,11 @@ export function LoginPage() {
             />
           )}
         </FormField>
-        <Feedback
-          message={
-            login.error instanceof Error ? login.error.message : undefined
-          }
+        <ActionButton
+          action={login}
+          label="Sign in"
+          pendingLabel="Signing in…"
         />
-        <button
-          className="primary-button"
-          disabled={login.isPending}
-          aria-busy={login.isPending}
-        >
-          {login.isPending ? 'Signing in…' : 'Sign in'}
-        </button>
       </form>
       <p className="utility-note">
         Need to initialize this society? <a href="/setup">Start setup</a>.

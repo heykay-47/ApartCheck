@@ -1,51 +1,12 @@
-import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
-
-const admin = {
-  email: 'a11y-admin@example.com',
-  password: 'A11y-admin-password',
-}
-const technician = {
-  email: 'a11y-technician@example.com',
-  password: 'A11y-technician-password',
-}
-const VALID_PNG = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
-  'base64',
-)
-
-async function authenticateAdmin(page: Page) {
-  await page.goto('/setup')
-  const setupHeading = page.getByRole('heading', {
-    name: /set up your society/i,
-  })
-  const loginHeading = page.getByRole('heading', {
-    name: 'Sign in to the work record.',
-  })
-  await expect(setupHeading.or(loginHeading)).toBeVisible()
-  if (await setupHeading.isVisible()) {
-    await page.getByLabel('Society name').fill('A11y Society')
-    await page.getByLabel('Address').fill('A11y Address')
-    await page.getByLabel('Administrator name').fill('A11y Admin')
-    await page.getByLabel('Email').fill(admin.email)
-    await page.getByLabel('Phone').fill('+14155550201')
-    await page.getByLabel('Password').fill(admin.password)
-    await page.getByRole('button', { name: 'Create society' }).click()
-    await expect(page).toHaveURL(/dashboard/)
-  }
-  await page.context().clearCookies()
-  await page.goto('/login')
-  await assertA11y(page)
-  if (await page.getByLabel('Email').count()) {
-    await page.getByLabel('Email').fill(admin.email)
-    await page.getByLabel('Password').fill(admin.password)
-    await page.getByRole('button', { name: 'Sign in' }).click()
-  }
-  await expect(page).toHaveURL(/dashboard/)
-  await expect(
-    page.getByRole('link', { name: 'Units', exact: true }),
-  ).toBeVisible()
-}
+import {
+  admin,
+  expect,
+  expectAccessible,
+  openedDialog,
+  test,
+  validPng,
+  type Page,
+} from './support/fixtures.ts'
 
 async function exerciseKeyboardInteractions(
   page: Page,
@@ -93,36 +54,13 @@ async function exerciseKeyboardInteractions(
   await page.getByRole('button', { name: 'Create account' }).focus()
   await assertVisibleFocus(page, 'button:has-text("Create account")')
   await page.getByRole('button', { name: 'Create account' }).press('Enter')
-  const accountDialog = page.getByRole('dialog', { name: 'Create account' })
-  await expect(accountDialog).toBeVisible()
-  await assertA11y(page)
+  const accountDialog = await openedDialog(page)
+  await expect(accountDialog).toHaveAccessibleName('Create account')
+  await expectAccessible(page)
   await accountDialog.getByRole('button', { name: 'Cancel' }).focus()
   await assertVisibleFocus(page, 'dialog button:has-text("Cancel")')
   await accountDialog.getByRole('button', { name: 'Cancel' }).press('Enter')
   await expect(page.getByRole('dialog')).toHaveCount(0)
-}
-
-async function assertA11y(page: Page) {
-  // Entrance transitions blend colors mid-fade; audit the settled state.
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter(
-          (animation) =>
-            animation.timeline === document.timeline &&
-            animation.playState === 'running' &&
-            animation.effect?.getComputedTiming().endTime !== Infinity,
-        )
-        .map((animation) => animation.finished.catch(() => undefined)),
-    ),
-  )
-  const results = await new AxeBuilder({ page }).analyze()
-  expect(
-    results.violations.filter((violation) =>
-      ['serious', 'critical'].includes(violation.impact ?? ''),
-    ),
-  ).toEqual([])
 }
 
 async function assertVisibleFocus(page: Page, selector: string) {
@@ -175,54 +113,6 @@ async function assertNoHorizontalOverflow(page: Page) {
     .toBe(true)
 }
 
-async function createTechnician(page: Page) {
-  await page.goto('/admin/users')
-  await page.getByRole('button', { name: 'Create account' }).first().click()
-  const dialog = page.getByRole('dialog')
-  await dialog.getByLabel('Name').fill('A11y Technician')
-  await dialog.getByLabel('Email').fill(technician.email)
-  await dialog.getByLabel('Phone').fill('+14155550203')
-  await dialog.getByLabel('Role', { exact: true }).selectOption('technician')
-  await dialog.getByRole('button', { name: 'Create account' }).click()
-  const temporaryPassword = await page
-    .locator('input[aria-label="Temporary password"]')
-    .inputValue()
-  expect(temporaryPassword).toMatch(/^[A-Za-z0-9]{16}$/)
-  await page.getByRole('button', { name: 'I have shared it' }).click()
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-  return temporaryPassword
-}
-
-async function signOut(page: Page) {
-  const logout = page.waitForResponse(
-    (response) =>
-      response.url().endsWith('/api/auth/logout') &&
-      response.request().method() === 'POST',
-  )
-  await page.getByRole('button', { name: 'Sign out' }).click()
-  await logout
-  await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(0)
-}
-
-async function login(
-  page: Page,
-  email: string,
-  password: string,
-  newPassword?: string,
-) {
-  await page.goto('/login')
-  await page.getByLabel('Email').fill(email)
-  await page.getByLabel('Password').fill(password)
-  await page.getByRole('button', { name: 'Sign in' }).click()
-  if (newPassword) {
-    await expect(page).toHaveURL(/change-password/)
-    await page.getByLabel('Current password').fill(password)
-    await page.getByLabel('New password').fill(newPassword)
-    await page.getByRole('button', { name: 'Save password' }).click()
-  }
-  await expect(page).toHaveURL(/dashboard/)
-}
-
 test('public landing page passes responsive and keyboard quality gates', async ({
   page,
 }) => {
@@ -244,7 +134,7 @@ test('public landing page passes responsive and keyboard quality gates', async (
         ),
       )
       .toBe(true)
-    await assertA11y(page)
+    await expectAccessible(page)
 
     const skipLink = page.getByRole('link', {
       name: 'Skip to landing content',
@@ -398,9 +288,12 @@ test('landing motion stages entrances, scroll chrome, and the workflow trace', a
 
 test('admin screens pass axe and keyboard quality gates at both viewports', async ({
   page,
+  session,
 }) => {
-  test.setTimeout(120_000)
-  await authenticateAdmin(page)
+  await page.goto('/login')
+  await expect(page.getByLabel('Email')).toBeVisible()
+  await expectAccessible(page)
+  await session.signIn(admin)
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/dashboard')
   const utilityWordmarkColors = await page
@@ -431,20 +324,23 @@ test('admin screens pass axe and keyboard quality gates at both viewports', asyn
   const createdAsset = await (await assetResponse).json()
   expect(createdAsset.asset).toMatchObject({ name: 'A11y Lift' })
   expect(createdAsset.asset.id).toEqual(expect.any(String))
-  const technicianTemporaryPassword = await createTechnician(page)
+  const technician = await session.createAccount({
+    role: 'technician',
+    name: 'A11y Technician',
+  })
 
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto('/dashboard')
-  await assertA11y(page)
+  await expectAccessible(page)
   await page.goto('/admin/units')
-  await assertA11y(page)
+  await expectAccessible(page)
   await page.goto('/admin/users')
-  await assertA11y(page)
+  await expectAccessible(page)
   await page.goto('/assets')
-  await assertA11y(page)
+  await expectAccessible(page)
   await page.goto(`/assets/${createdAsset.asset.id}`)
   await expect(page.getByTestId('identity-plate')).toBeVisible()
-  await assertA11y(page)
+  await expectAccessible(page)
 
   await page.goto(`/tickets/new?assetId=${createdAsset.asset.id}`)
   await page
@@ -458,14 +354,14 @@ test('admin screens pass axe and keyboard quality gates at both viewports', asyn
   await expect(page).toHaveURL(/\/tickets\/[a-f0-9]{24}$/)
   const ticketUrl = page.url()
   await expect(page.getByRole('heading', { name: 'A11y ticket' })).toBeVisible()
-  await assertA11y(page)
+  await expectAccessible(page)
   await assertNoHorizontalOverflow(page)
   await page.keyboard.press('Tab')
   await page.getByRole('button', { name: 'Assign technician' }).focus()
   await assertVisibleFocus(page, 'button:has-text("Assign technician")')
   await page.getByRole('button', { name: 'Assign technician' }).press('Enter')
-  await expect(page.getByRole('dialog')).toBeVisible()
-  await assertA11y(page)
+  await openedDialog(page)
+  await expectAccessible(page)
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(
@@ -476,7 +372,7 @@ test('admin screens pass axe and keyboard quality gates at both viewports', asyn
   const assignment = page.getByRole('dialog')
   await assignment
     .getByLabel('Technician', { exact: true })
-    .selectOption({ label: `A11y Technician — ${technician.email}` })
+    .selectOption({ label: `${technician.name} — ${technician.email}` })
   await assignment
     .getByLabel('Required photos', { exact: true })
     .selectOption('2')
@@ -502,7 +398,7 @@ test('admin screens pass axe and keyboard quality gates at both viewports', asyn
   ]) {
     await page.setViewportSize(viewport)
     await page.goto(ticketUrl)
-    await assertA11y(page)
+    await expectAccessible(page)
     await assertNoHorizontalOverflow(page)
     const control = page.getByLabel('Required photos', { exact: true })
     await control.focus()
@@ -510,13 +406,7 @@ test('admin screens pass axe and keyboard quality gates at both viewports', asyn
   }
 
   await page.setViewportSize({ width: 1440, height: 900 })
-  await signOut(page)
-  await login(
-    page,
-    technician.email,
-    technicianTemporaryPassword,
-    technician.password,
-  )
+  await session.signIn(technician)
   await page.goto(ticketUrl)
   await page.getByRole('button', { name: 'Start work' }).focus()
   await assertVisibleFocus(page, 'button:has-text("Start work")')
@@ -533,7 +423,7 @@ test('admin screens pass axe and keyboard quality gates at both viewports', asyn
   ].entries()) {
     await page.setViewportSize(viewport)
     await page.goto(ticketUrl)
-    await assertA11y(page)
+    await expectAccessible(page)
     await assertNoHorizontalOverflow(page)
 
     const fileInput = page.getByLabel('Completion photos')
@@ -548,7 +438,7 @@ test('admin screens pass axe and keyboard quality gates at both viewports', asyn
       await fileInput.setInputFiles({
         name: 'a11y-repair-proof.png',
         mimeType: 'image/png',
-        buffer: VALID_PNG,
+        buffer: validPng,
       })
     } else {
       await expect(page.getByText('1 active photo')).toBeVisible()
@@ -569,8 +459,8 @@ test('admin screens pass axe and keyboard quality gates at both viewports', asyn
     await submit.focus()
     await assertVisibleFocus(page, 'button:has-text("Submit completion")')
     await submit.press('Enter')
-    const completion = page.getByRole('dialog')
-    await assertA11y(page)
+    const completion = await openedDialog(page)
+    await expectAccessible(page)
     await assertNoHorizontalOverflow(page)
     await expect(completion.getByLabel('Completion summary')).toBeFocused()
     await page.keyboard.press('Escape')
@@ -591,15 +481,14 @@ test('admin screens pass axe and keyboard quality gates at both viewports', asyn
   ).toBeVisible()
 
   await page.setViewportSize({ width: 1440, height: 900 })
-  await signOut(page)
-  await login(page, admin.email, admin.password)
+  await session.signIn(admin)
   for (const viewport of [
     { width: 1440, height: 900 },
     { width: 360, height: 800 },
   ]) {
     await page.setViewportSize(viewport)
     await page.goto(ticketUrl)
-    await assertA11y(page)
+    await expectAccessible(page)
     await assertNoHorizontalOverflow(page)
     const view = page.getByRole('button', {
       name: 'View evidence photo 1 from submission attempt 1',
@@ -609,8 +498,8 @@ test('admin screens pass axe and keyboard quality gates at both viewports', asyn
     await view.focus()
     await assertVisibleFocus(page, 'button:has-text("View evidence photo 1")')
     await view.press('Enter')
-    await expect(page.getByRole('dialog')).toBeVisible()
-    await assertA11y(page)
+    await openedDialog(page)
+    await expectAccessible(page)
     await assertNoHorizontalOverflow(page)
     await expect(
       page.getByRole('img', {

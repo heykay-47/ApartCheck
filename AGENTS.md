@@ -19,8 +19,8 @@
 - CI order: `npm ci`, `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run verify:release`, `npx playwright install --with-deps chromium`, `npm run test:e2e`, `npm run test:a11y`. Keep E2E and a11y sequential because both own frontend port `5173`; browser server setup injects fake image storage and needs no Cloudinary credentials.
 - Focus server test: `npm run test -w server -- tests/integration/auth.test.ts`.
 - Focus client test: `npm run test -w client -- src/features/assets/assets.test.tsx`.
-- Browser runs need about 2 GB of free temporary space (Chromium scratch files plus the in-memory MongoDB data directory). Where `/tmp` is a small tmpfs, pages render blank with `net::ERR_INSUFFICIENT_RESOURCES` and steps fail at random; point `TMPDIR` at a disk-backed directory for Playwright runs. The e2e web server is stopped with SIGTERM so its `/tmp/mongo-mem-*` directory is removed; a leftover one means a run was killed.
-- Playwright requires free frontend port `5173` and backend port `3000`. If `3000` is occupied, use `E2E_SERVER_PORT=3301 npm run test:e2e`; run E2E and a11y sequentially because both use `5173`.
+- Run browser suites through `npm run test:e2e` and `npm run test:a11y`, which accept Playwright arguments after `--`. `client/e2e/support/run.ts` checks ports `5173` and `3000`, picks a disk-backed temp directory (or checks yours in `TMPDIR`), and fails a run that leaves a listener or MongoDB data behind. Plain `npx playwright test` skips those checks. If `3000` is occupied, set `E2E_SERVER_PORT=3301`.
+- Browser specs import `test`, `expect`, and helpers from `client/e2e/support/fixtures.ts`; ESLint rejects direct Playwright and axe imports. `bootstrap.setup.ts` creates the Administrator on each fresh stack before any spec, so a spec starts with `session.signIn(admin)`.
 
 ## Invariants
 

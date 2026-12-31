@@ -20,6 +20,21 @@ export function useCurrentUser() {
     select: (response) => response.user,
   })
 }
+export function useBootstrapSociety() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (input: {
+      society: { name: string; address: string }
+      admin: { name: string; email: string; phone: string; password: string }
+    }) =>
+      api<UserResponse>('/api/bootstrap', {
+        method: 'POST',
+        body: JSON.stringify(input),
+      }),
+    gcTime: 0,
+    onSuccess: (data) => client.setQueryData(['current-user'], data),
+  })
+}
 export function useLogin() {
   const client = useQueryClient()
   return useMutation({

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { ApiError } from '../../app/api'
-import { Feedback } from '../../components/Feedback'
+import { ActionButton } from '../../components/ActionButton'
 import { FormField } from '../../components/FormField'
+import { useAction } from '../../components/use-action'
 import { useUnits, type Unit } from '../units/unit-api'
 import {
   useCreateUser,
@@ -28,11 +28,10 @@ export function UserForm({
     role: user?.role ?? 'admin',
     ...(user?.unitId ? { unitId: user.unitId } : {}),
   })
-  const create = useCreateUser()
-  const updateUser = useUpdateUser()
+  const create = useAction(useCreateUser())
+  const updateUser = useAction(useUpdateUser())
   const units = useUnits({ page: 1, pageSize: 100, search: '' })
-  const mutation = user ? updateUser : create
-  const error = mutation.error instanceof ApiError ? mutation.error : undefined
+  const action = user ? updateUser : create
   const resident = values.role === 'resident'
 
   function update<K extends keyof UserInput>(key: K, value: UserInput[K]) {
@@ -44,15 +43,12 @@ export function UserForm({
     const input = { ...values }
     if (input.role !== 'resident') delete input.unitId
     if (user) {
-      updateUser.mutate(
-        { id: user.id, input },
-        { onSuccess: () => onSuccess?.() },
-      )
+      updateUser.run({ id: user.id, input }, { onSuccess: () => onSuccess?.() })
     } else {
-      create.mutate(input, {
+      create.run(input, {
         onSuccess: (response) => {
           onSuccess?.(response)
-          create.reset()
+          create.clear()
         },
       })
     }
@@ -60,7 +56,7 @@ export function UserForm({
 
   return (
     <form className="user-form" onSubmit={submit} noValidate>
-      <FormField label="Name" error={error?.fieldErrors.name?.[0]}>
+      <FormField label="Name" error={action.fieldError('name')}>
         {(id) => (
           <input
             id={id}
@@ -69,7 +65,7 @@ export function UserForm({
           />
         )}
       </FormField>
-      <FormField label="Email" error={error?.fieldErrors.email?.[0]}>
+      <FormField label="Email" error={action.fieldError('email')}>
         {(id) => (
           <input
             id={id}
@@ -79,7 +75,7 @@ export function UserForm({
           />
         )}
       </FormField>
-      <FormField label="Phone" error={error?.fieldErrors.phone?.[0]}>
+      <FormField label="Phone" error={action.fieldError('phone')}>
         {(id) => (
           <input
             id={id}
@@ -88,7 +84,7 @@ export function UserForm({
           />
         )}
       </FormField>
-      <FormField label="Role" error={error?.fieldErrors.role?.[0]}>
+      <FormField label="Role" error={action.fieldError('role')}>
         {(id) => (
           <select
             id={id}
@@ -104,7 +100,7 @@ export function UserForm({
         )}
       </FormField>
       {resident ? (
-        <FormField label="Unit" error={error?.fieldErrors.unitId?.[0]}>
+        <FormField label="Unit" error={action.fieldError('unitId')}>
           {(id) => (
             <select
               id={id}
@@ -131,28 +127,17 @@ export function UserForm({
           )}
         </FormField>
       ) : null}
-      <Feedback message={error?.message} />
-      <div className="dialog-actions">
-        <button
-          className="primary-button"
-          type="submit"
-          disabled={mutation.isPending}
-          aria-busy={mutation.isPending}
-        >
-          {mutation.isPending
-            ? user
-              ? 'Saving account…'
-              : 'Creating account…'
-            : user
-              ? 'Save account'
-              : 'Create account'}
-        </button>
+      <ActionButton
+        action={action}
+        label={user ? 'Save account' : 'Create account'}
+        pendingLabel={user ? 'Saving account…' : 'Creating account…'}
+      >
         {onCancel ? (
           <button className="text-button" type="button" onClick={onCancel}>
             Cancel
           </button>
         ) : null}
-      </div>
+      </ActionButton>
     </form>
   )
 }

@@ -1,23 +1,23 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { ApiError } from '../../app/api'
-import { Feedback, LoadError } from '../../components/Feedback'
+import { ActionButton } from '../../components/ActionButton'
+import { LoadError } from '../../components/Feedback'
 import { FormField } from '../../components/FormField'
+import { useAction } from '../../components/use-action'
 import { useSociety, useUpdateSociety } from './society-api'
 
 export function SocietySettingsPage() {
   const society = useSociety()
-  const update = useUpdateSociety()
+  const update = useAction(useUpdateSociety())
   const [values, setValues] = useState({ name: '', address: '' })
   const [loaded, setLoaded] = useState(false)
   if (society.data && !loaded) {
     setValues({ name: society.data.name, address: society.data.address })
     setLoaded(true)
   }
-  const error = update.error instanceof ApiError ? update.error : undefined
   function submit(event: FormEvent) {
     event.preventDefault()
-    update.mutate(values)
+    update.run(values)
   }
   return (
     <section className="page">
@@ -37,7 +37,7 @@ export function SocietySettingsPage() {
         />
       ) : (
         <form className="ruled-panel" onSubmit={submit}>
-          <FormField label="Society name" error={error?.fieldErrors.name?.[0]}>
+          <FormField label="Society name" error={update.fieldError('name')}>
             {(id) => (
               <input
                 id={id}
@@ -46,7 +46,7 @@ export function SocietySettingsPage() {
               />
             )}
           </FormField>
-          <FormField label="Address" error={error?.fieldErrors.address?.[0]}>
+          <FormField label="Address" error={update.fieldError('address')}>
             {(id) => (
               <textarea
                 id={id}
@@ -57,14 +57,11 @@ export function SocietySettingsPage() {
               />
             )}
           </FormField>
-          <Feedback message={error?.message} />
-          <button
-            className="primary-button"
-            disabled={update.isPending}
-            aria-busy={update.isPending}
-          >
-            {update.isPending ? 'Saving changes…' : 'Save changes'}
-          </button>
+          <ActionButton
+            action={update}
+            label="Save changes"
+            pendingLabel="Saving changes…"
+          />
         </form>
       )}
     </section>
