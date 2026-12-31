@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "test": "vitest run src e2e/support",
     "browser": "node --experimental-strip-types --disable-warning=ExperimentalWarning e2e/support/run.ts",
-    "test:e2e": "npm run browser -- e2e/phase-one.spec.ts e2e/ticket-photo-evidence.spec.ts",
+    "test:e2e": "npm run browser -- e2e/phase-one.spec.ts e2e/ticket-photo-evidence.spec.ts e2e/mutation-feedback.spec.ts",
     "test:a11y": "npm run browser -- e2e/accessibility.spec.ts",
     "typecheck": "tsc -b --pretty false"
   },
