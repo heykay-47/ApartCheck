@@ -1,9 +1,11 @@
 import { useRef, useState, type FormEvent, type RefObject } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ApiError } from '../../app/api'
+import { ActionButton } from '../../components/ActionButton'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Feedback, LoadError } from '../../components/Feedback'
 import { FormField } from '../../components/FormField'
 import { Modal } from '../../components/Modal'
+import { useAction, type Action } from '../../components/use-action'
 import { useCurrentUser } from '../auth/auth-api'
 import { CompletionSubmissionDialog } from './CompletionSubmissionDialog'
 import { TicketEvidenceSection } from './TicketEvidenceSection'
@@ -44,24 +46,29 @@ function photoCountLabel(count: number) {
   return count === 0 ? 'no photos' : `${count} photo${count === 1 ? '' : 's'}`
 }
 
+type TicketDialog =
+  | 'assign'
+  | 'submit'
+  | 'return'
+  | 'reopen'
+  | 'cancel'
+  | 'start'
+  | 'verify'
+  | 'archive'
+
 export function TicketDetailPage() {
   const { id = '' } = useParams()
   const { data: user } = useCurrentUser()
   const ticket = useTicket(id)
   const statusHeadingRef = useRef<HTMLHeadingElement>(null)
-  const archive = useArchiveTicket()
-  const start = useStartTicketWork(id)
-  const verify = useVerifyTicket(id)
-  const submit = useSubmitTicket(id)
-  const returnWork = useReturnTicket(id)
-  const reopen = useReopenTicket(id)
-  const cancel = useCancelTicket(id)
-  const [dialog, setDialog] = useState<
-    'assign' | 'submit' | 'return' | 'reopen' | 'cancel' | null
-  >(null)
-  const [confirming, setConfirming] = useState<
-    'start' | 'verify' | 'archive' | null
-  >(null)
+  const archive = useAction(useArchiveTicket())
+  const start = useAction(useStartTicketWork(id))
+  const verify = useAction(useVerifyTicket(id))
+  const submit = useAction(useSubmitTicket(id))
+  const returnWork = useAction(useReturnTicket(id))
+  const reopen = useAction(useReopenTicket(id))
+  const cancel = useAction(useCancelTicket(id))
+  const [dialog, setDialog] = useState<TicketDialog | null>(null)
   if (ticket.isLoading)
     return (
       <section className="page">
@@ -103,7 +110,8 @@ export function TicketDetailPage() {
   const linkedUnavailable =
     item.status === 'completed' &&
     (!item.unit.active || Boolean(item.asset && !item.asset.active))
-  const close = () => setDialog(null)
+  const close = (closing: TicketDialog) => () =>
+    setDialog((current) => (current === closing ? null : current))
   return (
     <section className="page ticket-detail-page">
       <p className="eyebrow">TICKET DETAIL / {item.id}</p>
@@ -198,7 +206,7 @@ export function TicketDetailPage() {
           <>
             <button
               className="primary-button"
-              onClick={() => setConfirming('verify')}
+              onClick={() => setDialog('verify')}
             >
               Verify work
             </button>
@@ -232,16 +240,13 @@ export function TicketDetailPage() {
         {admin && ['completed', 'cancelled'].includes(item.status) ? (
           <button
             className="text-button destructive"
-            onClick={() => setConfirming('archive')}
+            onClick={() => setDialog('archive')}
           >
             Archive ticket
           </button>
         ) : null}
         {technician && item.status === 'assigned' ? (
-          <button
-            className="primary-button"
-            onClick={() => setConfirming('start')}
-          >
+          <button className="primary-button" onClick={() => setDialog('start')}>
             Start work
           </button>
         ) : null}
@@ -294,7 +299,7 @@ export function TicketDetailPage() {
       {dialog === 'assign' ? (
         <AssignmentDialog
           ticket={item}
-          onClose={close}
+          onClose={close('assign')}
           fallbackFocusRef={statusHeadingRef}
         />
       ) : null}
@@ -302,7 +307,7 @@ export function TicketDetailPage() {
         <CompletionSubmissionDialog
           ticket={item}
           action={submit}
-          onClose={close}
+          onClose={close('submit')}
           fallbackFocusRef={statusHeadingRef}
         />
       ) : null}
@@ -312,7 +317,7 @@ export function TicketDetailPage() {
           label="Reason"
           action={returnWork}
           buildInput={(value) => ({ reason: value })}
-          onClose={close}
+          onClose={close('return')}
           fallbackFocusRef={statusHeadingRef}
         />
       ) : null}
@@ -322,7 +327,7 @@ export function TicketDetailPage() {
           label="Reason"
           action={reopen}
           buildInput={(value) => ({ reason: value })}
-          onClose={close}
+          onClose={close('reopen')}
           fallbackFocusRef={statusHeadingRef}
         />
       ) : null}
@@ -332,56 +337,41 @@ export function TicketDetailPage() {
           label="Reason"
           action={cancel}
           buildInput={(value) => ({ reason: value })}
-          onClose={close}
+          onClose={close('cancel')}
           fallbackFocusRef={statusHeadingRef}
         />
       ) : null}
-      {confirming === 'start' ? (
+      {dialog === 'start' ? (
         <ConfirmDialog
           title="Start work?"
           message="This records that the assigned Technician has started work."
-          pending={start.isPending}
-          error={start.error}
-          onConfirm={() =>
-            start.mutate(undefined, {
-              onSuccess: () => {
-                setConfirming(null)
-                start.reset()
-              },
-            })
-          }
-          onClose={() => setConfirming(null)}
+          action={start}
+          onConfirm={() => start.run(undefined, { onSuccess: close('start') })}
+          onClose={close('start')}
           fallbackFocusRef={statusHeadingRef}
         />
       ) : null}
-      {confirming === 'verify' ? (
+      {dialog === 'verify' ? (
         <ConfirmDialog
           title="Verify completed work?"
           message="This closes the ticket as completed."
-          pending={verify.isPending}
-          error={verify.error}
+          action={verify}
           onConfirm={() =>
-            verify.mutate(undefined, {
-              onSuccess: () => {
-                setConfirming(null)
-                verify.reset()
-              },
-            })
+            verify.run(undefined, { onSuccess: close('verify') })
           }
-          onClose={() => setConfirming(null)}
+          onClose={close('verify')}
           fallbackFocusRef={statusHeadingRef}
         />
       ) : null}
-      {confirming === 'archive' ? (
+      {dialog === 'archive' ? (
         <ConfirmDialog
           title="Archive this ticket?"
           message="Archived tickets leave active ledgers but retain their immutable history."
-          pending={archive.isPending}
-          error={archive.error}
+          action={archive}
           onConfirm={() =>
-            archive.mutate(item.id, { onSuccess: () => setConfirming(null) })
+            archive.run(item.id, { onSuccess: close('archive') })
           }
-          onClose={() => setConfirming(null)}
+          onClose={close('archive')}
           fallbackFocusRef={statusHeadingRef}
         />
       ) : null}
@@ -405,8 +395,7 @@ function AssignmentDialog({
     ticket.requiredPhotoCount,
   )
   const technicians = useEligibleTechnicians({ page, pageSize: 25, search })
-  const assign = useAssignTicket(ticket.id)
-  const error = assign.error instanceof ApiError ? assign.error : undefined
+  const assign = useAction(useAssignTicket(ticket.id))
   const selectedTech = technicians.data?.technicians.find(
     (tech) => tech.id === selected,
   )
@@ -414,10 +403,7 @@ function AssignmentDialog({
     <Modal
       labelledBy="assignment-title"
       className="credential-dialog"
-      onClose={() => {
-        assign.reset()
-        onClose()
-      }}
+      onClose={onClose}
       fallbackFocusRef={fallbackFocusRef}
     >
       <h2 id="assignment-title">Choose technician</h2>
@@ -434,10 +420,7 @@ function AssignmentDialog({
           }}
         />
       </label>
-      <FormField
-        label="Technician"
-        error={error?.fieldErrors.technicianId?.[0]}
-      >
+      <FormField label="Technician" error={assign.fieldError('technicianId')}>
         {(id) => (
           <select
             id={id}
@@ -460,7 +443,7 @@ function AssignmentDialog({
       </FormField>
       <FormField
         label="Required photos"
-        error={error?.fieldErrors.requiredPhotoCount?.[0]}
+        error={assign.fieldError('requiredPhotoCount')}
       >
         {(id) => (
           <select
@@ -480,35 +463,25 @@ function AssignmentDialog({
           </select>
         )}
       </FormField>
-      <Feedback
-        message={
-          error?.message ??
-          (technicians.data?.technicians.length === 0
-            ? 'No active Technicians are available.'
-            : undefined)
+      {technicians.data?.technicians.length === 0 ? (
+        <Feedback message="No active Technicians are available." />
+      ) : null}
+      <ActionButton
+        action={assign}
+        label="Save assignment"
+        pendingLabel="Saving assignment…"
+        disabled={!selected}
+        onActivate={() =>
+          assign.run(
+            { technicianId: selected, requiredPhotoCount },
+            { onSuccess: onClose },
+          )
         }
-      />
-      <div className="dialog-actions">
-        <button
-          className="primary-button"
-          disabled={!selected || assign.isPending}
-          aria-busy={assign.isPending}
-          onClick={() =>
-            assign.mutate(
-              {
-                technicianId: selected,
-                requiredPhotoCount,
-              },
-              { onSuccess: onClose },
-            )
-          }
-        >
-          {assign.isPending ? 'Saving assignment…' : 'Save assignment'}
-        </button>
-        <button className="text-button" onClick={onClose}>
+      >
+        <button className="text-button" type="button" onClick={onClose}>
           Cancel
         </button>
-      </div>
+      </ActionButton>
     </Modal>
   )
 }
@@ -524,28 +497,22 @@ function TextActionDialog<TInput extends TextActionInput>({
 }: {
   title: string
   label: string
-  action: {
-    mutate: (input: TInput, options?: { onSuccess?: () => void }) => void
-    isPending: boolean
-    error: unknown
-    reset: () => void
-  }
+  action: Action<TInput>
   buildInput: (value: string) => TInput
   onClose: () => void
   fallbackFocusRef: RefObject<HTMLElement | null>
 }) {
   const [value, setValue] = useState('')
-  const error = action.error instanceof ApiError ? action.error : undefined
   function dismiss() {
-    action.reset()
+    action.clear()
     setValue('')
     onClose()
   }
   function submitForm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    action.mutate(buildInput(value), {
+    action.run(buildInput(value), {
       onSuccess: () => {
-        action.reset()
+        action.clear()
         onClose()
       },
     })
@@ -559,7 +526,7 @@ function TextActionDialog<TInput extends TextActionInput>({
     >
       <form onSubmit={submitForm} noValidate>
         <h2 id="text-action-title">{title}</h2>
-        <FormField label={label} error={error?.fieldErrors.reason?.[0]}>
+        <FormField label={label} error={action.fieldError('reason')}>
           {(id) => (
             <textarea
               id={id}
@@ -569,66 +536,12 @@ function TextActionDialog<TInput extends TextActionInput>({
             />
           )}
         </FormField>
-        <Feedback message={error?.message} />
-        <div className="dialog-actions">
-          <button
-            className="primary-button"
-            disabled={action.isPending}
-            aria-busy={action.isPending}
-            type="submit"
-          >
-            {action.isPending ? 'Saving…' : 'Confirm'}
-          </button>
+        <ActionButton action={action} label="Confirm" pendingLabel="Saving…">
           <button className="text-button" type="button" onClick={dismiss}>
             Cancel
           </button>
-        </div>
+        </ActionButton>
       </form>
-    </Modal>
-  )
-}
-
-function ConfirmDialog({
-  title,
-  message,
-  pending,
-  error,
-  onConfirm,
-  onClose,
-  fallbackFocusRef,
-}: {
-  title: string
-  message: string
-  pending: boolean
-  error: unknown
-  onConfirm: () => void
-  onClose: () => void
-  fallbackFocusRef: RefObject<HTMLElement | null>
-}) {
-  const apiError = error instanceof ApiError ? error : undefined
-  return (
-    <Modal
-      labelledBy="confirm-title"
-      className="credential-dialog"
-      onClose={onClose}
-      fallbackFocusRef={fallbackFocusRef}
-    >
-      <h2 id="confirm-title">{title}</h2>
-      <p>{message}</p>
-      <Feedback message={apiError?.message} />
-      <div className="dialog-actions">
-        <button
-          className="primary-button"
-          disabled={pending}
-          aria-busy={pending}
-          onClick={onConfirm}
-        >
-          {pending ? 'Saving…' : 'Confirm'}
-        </button>
-        <button className="text-button" onClick={onClose}>
-          Cancel
-        </button>
-      </div>
     </Modal>
   )
 }

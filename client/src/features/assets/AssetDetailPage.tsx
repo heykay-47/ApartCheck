@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { ActionButton } from '../../components/ActionButton'
 import { LoadError } from '../../components/Feedback'
+import { useAction } from '../../components/use-action'
 import { useCurrentUser } from '../auth/auth-api'
 import { useAssetTickets } from '../tickets/ticket-api'
 import { AssetForm } from './AssetForm'
@@ -11,7 +13,7 @@ export function AssetDetailPage() {
   const { id = '' } = useParams()
   const { data: user } = useCurrentUser()
   const asset = useAsset(id)
-  const archive = useArchiveAsset()
+  const archive = useAction(useArchiveAsset())
   const [editing, setEditing] = useState(false)
   const [ticketPage, setTicketPage] = useState(1)
   const activeTickets = useAssetTickets(
@@ -66,14 +68,13 @@ export function AssetDetailPage() {
             >
               {editing ? 'Cancel edit' : 'Edit asset'}
             </button>
-            <button
+            <ActionButton
               className="text-button destructive"
-              onClick={() => archive.mutate(asset.data!.id)}
-              disabled={archive.isPending}
-              aria-busy={archive.isPending}
-            >
-              {archive.isPending ? 'Archiving asset…' : 'Archive asset'}
-            </button>
+              action={archive}
+              label="Archive asset"
+              pendingLabel="Archiving asset…"
+              onActivate={() => archive.run(asset.data!.id)}
+            />
             <button className="text-button" onClick={() => window.print()}>
               Print asset label
             </button>

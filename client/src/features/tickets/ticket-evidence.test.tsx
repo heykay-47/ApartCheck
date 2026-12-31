@@ -528,10 +528,12 @@ describe('Ticket evidence client workflow', () => {
 
   it('keeps completion notes-only compatibility at zero and blocks unmet requirements', async () => {
     const action = {
-      mutate: vi.fn(),
+      run: vi.fn(),
+      clear: vi.fn(),
+      input: undefined,
       isPending: false,
       error: null,
-      reset: vi.fn(),
+      fieldError: () => undefined,
     }
     const actor = userEvent.setup()
     renderWithClient(
@@ -565,7 +567,7 @@ describe('Ticket evidence client workflow', () => {
     await actor.click(
       screen.getByRole('button', { name: 'Confirm submission' }),
     )
-    expect(action.mutate).toHaveBeenCalledWith(
+    expect(action.run).toHaveBeenCalledWith(
       { completionSummary: 'Completed the lift guide inspection.' },
       expect.anything(),
     )
@@ -573,14 +575,16 @@ describe('Ticket evidence client workflow', () => {
 
   it('keeps requirement errors visible and preserves accessible mobile controls', () => {
     const action = {
-      mutate: vi.fn(),
+      run: vi.fn(),
+      clear: vi.fn(),
+      input: undefined,
       isPending: false,
       error: new ApiError(
         409,
         'EVIDENCE_REQUIREMENT_UNMET',
         'Add 1 more photo(s)',
       ),
-      reset: vi.fn(),
+      fieldError: () => undefined,
     }
     renderWithClient(
       <CompletionSubmissionDialog

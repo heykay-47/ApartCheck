@@ -641,6 +641,12 @@ body,
   gap: 24px;
   flex-wrap: wrap;
 }
+/* A failure takes its own line below the actions it came from. */
+.asset-actions .feedback,
+.active-evidence-list .feedback {
+  flex-basis: 100%;
+  order: 1;
+}
 .asset-form {
   max-width: 560px;
   margin-top: 32px;
@@ -705,8 +711,9 @@ body,
 .confirm-panel h2 {
   margin: 0 0 12px;
 }
-.confirm-panel .text-button {
-  margin-left: 16px;
+.confirm-panel .dialog-actions {
+  gap: 16px;
+  margin-top: 0;
 }
 /* Tailwind preflight zeroes every margin; restore modal centering. */
 .credential-dialog {

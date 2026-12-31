@@ -22,6 +22,31 @@ export default tseslint.config(
     rules: { 'react-refresh/only-export-components': 'warn' },
   },
   {
+    files: ['client/src/**/*.tsx'],
+    ignores: ['**/*.test.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'CallExpression[callee.property.name=/^mutate(Async)?$/]',
+          message:
+            'Send through useAction(mutation).run and render an ActionButton, which owns the pending label, lock and announced error.',
+        },
+        {
+          selector:
+            "JSXElement[openingElement.name.name='form'] JSXOpeningElement[name.name='button']:not(:has(JSXAttribute[name.name='type'][value.value='button']))",
+          message:
+            'Submit forms with ActionButton. Other buttons in a form need type="button".',
+        },
+        {
+          selector:
+            "JSXOpeningElement[name.name='button'] MemberExpression[property.name=/^(run|isPending)$/]",
+          message: 'Render an ActionButton for a button that sends an action.',
+        },
+      ],
+    },
+  },
+  {
     files: ['client/e2e/*.ts'],
     rules: {
       'no-restricted-imports': [

@@ -1,8 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { ApiError } from '../../app/api'
-import { Feedback, LoadError } from '../../components/Feedback'
+import { ActionButton } from '../../components/ActionButton'
+import { LoadError } from '../../components/Feedback'
 import { FormField } from '../../components/FormField'
+import { useAction } from '../../components/use-action'
 import { useCurrentUser } from '../auth/auth-api'
 import { useAssets, useAsset } from '../assets/asset-api'
 import { useUnits, useUnit } from '../units/unit-api'
@@ -46,23 +47,20 @@ export function TicketForm() {
     category: '',
   })
   const selectedAsset = useAsset(values.assetId ?? '')
-  const create = useCreateTicket()
-  const error = create.error instanceof ApiError ? create.error : undefined
+  const create = useAction(useCreateTicket())
   const selectedUnit = useUnit(user?.role === 'admin' ? values.unitId : '')
 
-  const resetCreate = create.reset
   useEffect(() => {
     if (myUnit.data?.unit) {
       setValues((current) => ({ ...current, unitId: myUnit.data.unit.id }))
     }
   }, [myUnit.data])
-  useEffect(() => () => resetCreate(), [resetCreate])
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const input = { ...values }
     if (!input.assetId) delete input.assetId
-    create.mutate(input, {
+    create.run(input, {
       onSuccess: (data) => navigate(`/tickets/${data.ticket.id}`),
     })
   }
@@ -129,7 +127,7 @@ export function TicketForm() {
             ) : units.data?.units.length === 0 ? (
               <p className="lookup-state">No active Units match this search.</p>
             ) : null}
-            <FormField label="Unit" error={error?.fieldErrors.unitId?.[0]}>
+            <FormField label="Unit" error={create.fieldError('unitId')}>
               {(id) => (
                 <select
                   id={id}
@@ -187,7 +185,7 @@ export function TicketForm() {
         ) : null}
         <FormField
           label="Asset (optional)"
-          error={error?.fieldErrors.assetId?.[0]}
+          error={create.fieldError('assetId')}
         >
           {(id) => (
             <select
@@ -216,7 +214,7 @@ export function TicketForm() {
           pages={assets.data?.pagination.pages ?? 1}
           onPage={setAssetPage}
         />
-        <FormField label="Title" error={error?.fieldErrors.title?.[0]}>
+        <FormField label="Title" error={create.fieldError('title')}>
           {(id) => (
             <input
               id={id}
@@ -234,10 +232,7 @@ export function TicketForm() {
             />
           )}
         </FormField>
-        <FormField
-          label="Description"
-          error={error?.fieldErrors.description?.[0]}
-        >
+        <FormField label="Description" error={create.fieldError('description')}>
           {(id) => (
             <textarea
               id={id}
@@ -256,16 +251,12 @@ export function TicketForm() {
             />
           )}
         </FormField>
-        <Feedback message={error?.message} />
-        <div className="dialog-actions">
-          <button
-            className="primary-button"
-            type="submit"
-            disabled={create.isPending || !values.unitId}
-            aria-busy={create.isPending}
-          >
-            {create.isPending ? 'Reporting ticket…' : 'Report ticket'}
-          </button>
+        <ActionButton
+          action={create}
+          label="Report ticket"
+          pendingLabel="Reporting ticket…"
+          disabled={!values.unitId}
+        >
           <button
             className="text-button"
             type="button"
@@ -273,7 +264,7 @@ export function TicketForm() {
           >
             Cancel
           </button>
-        </div>
+        </ActionButton>
       </form>
     </section>
   )

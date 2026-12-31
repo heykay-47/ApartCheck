@@ -2,12 +2,14 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { api } from '../../app/api'
+import { ActionButton } from '../../components/ActionButton'
 import { FormField } from '../../components/FormField'
 import { Feedback } from '../../components/Feedback'
+import { useAction } from '../../components/use-action'
 import { useNavigate } from 'react-router-dom'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { useEffect } from 'react'
-import type { User } from './auth-api'
+import { useBootstrapSociety } from './auth-api'
 const schema = z.object({
   societyName: z.string().trim().min(1, 'Enter the society name.'),
   address: z.string().trim().min(1, 'Enter the address.'),
@@ -23,7 +25,7 @@ const schema = z.object({
 })
 export function SetupPage() {
   const navigate = useNavigate()
-  const queryClient = useQueryClient()
+  const bootstrap = useAction(useBootstrapSociety())
   const status = useQuery({
     queryKey: ['bootstrap-status'],
     queryFn: () => api<{ initialized: boolean }>('/api/bootstrap/status'),
@@ -35,9 +37,8 @@ export function SetupPage() {
     resolver: zodResolver(schema),
   })
   const submit = (data: z.infer<typeof schema>) =>
-    api<{ user: User }>('/api/bootstrap', {
-      method: 'POST',
-      body: JSON.stringify({
+    bootstrap.run(
+      {
         society: { name: data.societyName, address: data.address },
         admin: {
           name: data.name,
@@ -45,15 +46,9 @@ export function SetupPage() {
           phone: data.phone,
           password: data.password,
         },
-      }),
-    })
-      .then((data) => {
-        queryClient.setQueryData(['current-user'], data)
-        navigate('/dashboard', { replace: true })
-      })
-      .catch((error: Error) =>
-        form.setError('root', { message: error.message }),
-      )
+      },
+      { onSuccess: () => navigate('/dashboard', { replace: true }) },
+    )
   if (status.isLoading)
     return (
       <main className="auth-page">
@@ -113,16 +108,12 @@ export function SetupPage() {
             <input id={id} type="password" {...form.register('password')} />
           )}
         </FormField>
-        <Feedback message={form.formState.errors.root?.message} />
-        <button
-          className="primary-button"
-          disabled={
-            status.data?.initialized !== false || form.formState.isSubmitting
-          }
-          aria-busy={form.formState.isSubmitting}
-        >
-          {form.formState.isSubmitting ? 'Creating society…' : 'Create society'}
-        </button>
+        <ActionButton
+          action={bootstrap}
+          label="Create society"
+          pendingLabel="Creating society…"
+          disabled={status.data?.initialized !== false}
+        />
       </form>
     </main>
   )

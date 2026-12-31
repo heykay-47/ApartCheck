@@ -225,4 +225,37 @@ describe('society and unit interfaces', () => {
       ),
     ).toBeVisible()
   })
+  it('forgets a failed archive before confirming another unit', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            units: [
+              { id: 'u1', building: 'Tower A', floor: 'G', unitNumber: 'A1' },
+              { id: 'u2', building: 'Tower A', floor: 'G', unitNumber: 'A2' },
+            ],
+            pagination: { page: 1, pageSize: 25, total: 2, pages: 1 },
+          }),
+          { status: 200 },
+        ),
+      )
+      .mockRejectedValueOnce(new ApiError(409, 'CONFLICT', 'Unit is in use.'))
+
+    renderWithClient(<UnitsPage />)
+    await user.click(
+      await screen.findByRole('button', { name: 'Archive unit A1' }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Archive unit' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Unit is in use.',
+    )
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await user.click(screen.getByRole('button', { name: 'Archive unit A2' }))
+
+    expect(
+      screen.getByRole('dialog', { name: 'Archive unit A2?' }),
+    ).toBeVisible()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
 })

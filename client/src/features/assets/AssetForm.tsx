@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { ApiError } from '../../app/api'
-import { Feedback } from '../../components/Feedback'
+import { ActionButton } from '../../components/ActionButton'
 import { FormField } from '../../components/FormField'
+import { useAction } from '../../components/use-action'
 import {
   assetCategories,
   useCreateAsset,
@@ -18,9 +18,9 @@ export function AssetForm({
   asset?: Asset
   onSaved?: (asset: Asset) => void
 }) {
-  const create = useCreateAsset()
-  const update = useUpdateAsset(asset?.id ?? '')
-  const mutation = asset ? update : create
+  const create = useAction(useCreateAsset())
+  const update = useAction(useUpdateAsset(asset?.id ?? ''))
+  const action = asset ? update : create
   const [values, setValues] = useState<AssetInput>({
     name: asset?.name ?? '',
     category: asset?.category ?? 'lift',
@@ -29,14 +29,13 @@ export function AssetForm({
       ? { installDate: asset.installDate.slice(0, 10) }
       : {}),
   })
-  const error = mutation.error instanceof ApiError ? mutation.error : undefined
   function submit(event: FormEvent) {
     event.preventDefault()
-    mutation.mutate(values, { onSuccess: (result) => onSaved?.(result.asset) })
+    action.run(values, { onSuccess: (result) => onSaved?.(result.asset) })
   }
   return (
     <form className="asset-form" onSubmit={submit} noValidate>
-      <FormField label="Asset name" error={error?.fieldErrors.name?.[0]}>
+      <FormField label="Asset name" error={action.fieldError('name')}>
         {(id) => (
           <input
             id={id}
@@ -45,7 +44,7 @@ export function AssetForm({
           />
         )}
       </FormField>
-      <FormField label="Category" error={error?.fieldErrors.category?.[0]}>
+      <FormField label="Category" error={action.fieldError('category')}>
         {(id) => (
           <select
             id={id}
@@ -67,7 +66,7 @@ export function AssetForm({
       </FormField>
       <FormField
         label="Location"
-        error={error?.fieldErrors.locationDescription?.[0]}
+        error={action.fieldError('locationDescription')}
       >
         {(id) => (
           <input
@@ -79,10 +78,7 @@ export function AssetForm({
           />
         )}
       </FormField>
-      <FormField
-        label="Install date"
-        error={error?.fieldErrors.installDate?.[0]}
-      >
+      <FormField label="Install date" error={action.fieldError('installDate')}>
         {(id) => (
           <input
             id={id}
@@ -97,20 +93,11 @@ export function AssetForm({
           />
         )}
       </FormField>
-      <Feedback message={error?.message} />
-      <button
-        className="primary-button"
-        disabled={mutation.isPending}
-        aria-busy={mutation.isPending}
-      >
-        {mutation.isPending
-          ? asset
-            ? 'Saving changes…'
-            : 'Creating asset…'
-          : asset
-            ? 'Save changes'
-            : 'Create asset'}
-      </button>
+      <ActionButton
+        action={action}
+        label={asset ? 'Save changes' : 'Create asset'}
+        pendingLabel={asset ? 'Saving changes…' : 'Creating asset…'}
+      />
     </form>
   )
 }

@@ -1,28 +1,28 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { ApiError } from '../../app/api'
+import { ActionButton } from '../../components/ActionButton'
 import { Feedback } from '../../components/Feedback'
 import { FormField } from '../../components/FormField'
+import { useAction } from '../../components/use-action'
 import { useCreateUnit } from './unit-api'
 
 export function UnitForm() {
-  const create = useCreateUnit()
+  const create = useAction(useCreateUnit())
   const [values, setValues] = useState({
     building: '',
     floor: '',
     unitNumber: '',
   })
   const [created, setCreated] = useState(false)
-  const error = create.error instanceof ApiError ? create.error : undefined
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    create.mutate(values, { onSuccess: () => setCreated(true) })
+    create.run(values, { onSuccess: () => setCreated(true) })
   }
 
   return (
     <form className="unit-form" onSubmit={submit} noValidate>
-      <FormField label="Building" error={error?.fieldErrors.building?.[0]}>
+      <FormField label="Building" error={create.fieldError('building')}>
         {(id) => (
           <input
             id={id}
@@ -31,7 +31,7 @@ export function UnitForm() {
           />
         )}
       </FormField>
-      <FormField label="Floor" error={error?.fieldErrors.floor?.[0]}>
+      <FormField label="Floor" error={create.fieldError('floor')}>
         {(id) => (
           <input
             id={id}
@@ -40,7 +40,7 @@ export function UnitForm() {
           />
         )}
       </FormField>
-      <FormField label="Unit number" error={error?.fieldErrors.unitNumber?.[0]}>
+      <FormField label="Unit number" error={create.fieldError('unitNumber')}>
         {(id) => (
           <input
             id={id}
@@ -51,7 +51,6 @@ export function UnitForm() {
           />
         )}
       </FormField>
-      <Feedback message={error?.message} />
       {created ? (
         <div className="unit-created">
           <Feedback
@@ -70,14 +69,11 @@ export function UnitForm() {
           </button>
         </div>
       ) : (
-        <button
-          className="primary-button"
-          type="submit"
-          disabled={create.isPending}
-          aria-busy={create.isPending}
-        >
-          {create.isPending ? 'Creating unit…' : 'Create unit'}
-        </button>
+        <ActionButton
+          action={create}
+          label="Create unit"
+          pendingLabel="Creating unit…"
+        />
       )}
     </form>
   )
