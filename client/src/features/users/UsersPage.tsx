@@ -14,8 +14,6 @@ import {
   type User,
 } from './user-api'
 
-const noUsers: User[] = []
-
 export function UsersPage() {
   const [search, setSearch] = useState('')
   const [role, setRole] = useState<'' | User['role']>('')
@@ -39,11 +37,8 @@ export function UsersPage() {
   })
   const reset = useAction(useResetUserPassword())
   const status = useAction(useSetUserStatus())
-  const [lastLoaded, setLastLoaded] = useState(noUsers)
-  const settled = users.isError ? noUsers : (users.data?.users ?? noUsers)
-  if (!users.isLoading && lastLoaded !== settled) setLastLoaded(settled)
   const isUnlisted = (user: User) =>
-    !lastLoaded.some(({ id }) => id === user.id)
+    users.isError || !users.data?.users.some(({ id }) => id === user.id)
 
   function showCredential(response: TemporaryCredentialResponse) {
     setCredential(response)
