@@ -1,47 +1,24 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
+import { useProtectedImage } from '../../app/use-protected-image'
 import { fetchAssetQr, assetCategories, type Asset } from './asset-api'
 import './asset-print.css'
 
 export function AssetIdentityPlate({
   asset,
-  qrUrl: suppliedQrUrl,
   allowQr = false,
-  onQrReady,
   titleLevel: Title = 'h2',
 }: {
   asset: Asset
-  qrUrl?: string
   allowQr?: boolean
-  onQrReady?: (url: string) => void
   /** h1 when the plate is the page's subject; h2 under another page title. */
   titleLevel?: 'h1' | 'h2'
 }) {
-  const [qrUrl, setQrUrl] = useState(suppliedQrUrl)
+  const { image: qr, load, release } = useProtectedImage()
   useEffect(() => {
-    let cancelled = false
-    let current: string | undefined
-    setQrUrl(suppliedQrUrl)
-    if (suppliedQrUrl || !allowQr) {
-      return () => {
-        cancelled = true
-      }
-    }
-    void fetchAssetQr(asset.id)
-      .then((url) => {
-        if (cancelled) {
-          URL.revokeObjectURL(url)
-          return
-        }
-        current = url
-        setQrUrl(url)
-        onQrReady?.(url)
-      })
-      .catch(() => undefined)
-    return () => {
-      cancelled = true
-      if (current) URL.revokeObjectURL(current)
-    }
-  }, [allowQr, asset.id, onQrReady, suppliedQrUrl])
+    if (!allowQr) return
+    void load((signal) => fetchAssetQr(asset.id, signal))
+    return release
+  }, [allowQr, asset.id, load, release])
   const category =
     assetCategories.find((item) => item.value === asset.category)?.label ??
     asset.category
@@ -80,14 +57,12 @@ export function AssetIdentityPlate({
         </dl>
       </div>
       <div className="plate-qr">
-        {qrUrl ? (
+        {qr.status === 'ready' ? (
           <>
-            <img src={qrUrl} alt={`QR code for ${asset.assetCode}`} />
-            {allowQr ? (
-              <a href={qrUrl} download={`${asset.assetCode}.svg`}>
-                Download QR
-              </a>
-            ) : null}
+            <img src={qr.url} alt={`QR code for ${asset.assetCode}`} />
+            <a href={qr.url} download={`${asset.assetCode}.svg`}>
+              Download QR
+            </a>
           </>
         ) : (
           <span aria-label="QR code loading">QR loading</span>
