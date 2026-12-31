@@ -1,6 +1,7 @@
 import type { Pagination, Unit, UnitResponse } from '@apartcheck/contracts'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api, apiBlob } from '../../app/api'
+import { useRead } from '../../components/use-read'
 import type { Role } from '../auth/auth-api'
 
 export const ticketStatuses = [
@@ -132,14 +133,14 @@ function paramsFor(filters: Partial<TicketFilters>) {
 }
 
 export function useTickets(filters: TicketFilters) {
-  return useQuery({
+  return useRead({
     queryKey: [...ticketKeys.all, filters],
     queryFn: () => api<TicketList>(`/api/tickets?${paramsFor(filters)}`),
   })
 }
 
 export function useTicket(id: string) {
-  return useQuery({
+  return useRead({
     queryKey: ticketKeys.detail(id),
     queryFn: () => api<{ ticket: Ticket }>(`/api/tickets/${id}`),
     enabled: Boolean(id),
@@ -152,7 +153,7 @@ export function useAssetTickets(
   filters: TicketFilters,
   enabled = true,
 ) {
-  return useQuery({
+  return useRead({
     queryKey: ticketKeys.asset(assetId, filters),
     queryFn: () =>
       api<TicketList>(
@@ -163,7 +164,7 @@ export function useAssetTickets(
 }
 
 export function useEligibleTechnicians(filters: EligibleTechnicianFilters) {
-  return useQuery({
+  return useRead({
     queryKey: ticketKeys.eligibleTechnicians(filters),
     queryFn: () =>
       api<{ technicians: EligibleTechnician[]; pagination: Pagination }>(
@@ -173,7 +174,7 @@ export function useEligibleTechnicians(filters: EligibleTechnicianFilters) {
 }
 
 export function useMyUnit(enabled = true) {
-  return useQuery({
+  return useRead({
     queryKey: ['my-unit'],
     queryFn: () => api<UnitResponse>('/api/units/me'),
     enabled,

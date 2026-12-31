@@ -2,10 +2,10 @@ import type { SocietyResponse } from '@apartcheck/contracts'
 import {
   queryOptions,
   useMutation,
-  useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
 import { api } from '../../app/api'
+import { useRead } from '../../components/use-read'
 
 export const societyQuery = queryOptions({
   queryKey: ['society'],
@@ -13,7 +13,7 @@ export const societyQuery = queryOptions({
 })
 
 export function useSociety() {
-  return useQuery({
+  return useRead({
     ...societyQuery,
     select: (response) => response.society,
   })

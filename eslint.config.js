@@ -80,6 +80,42 @@ export default tseslint.config(
           message:
             'Render Modal or ConfirmDialog, which return focus when the dialog closes.',
         },
+        {
+          selector: "Literal[value='loaded']",
+          message:
+            "Handle a read's 'loading' and 'failed' states by name. Its data is typed once both are handled.",
+        },
+      ],
+    },
+  },
+  {
+    files: ['client/src/**/*.{ts,tsx}'],
+    ignores: [
+      '**/*.test.tsx',
+      'client/src/components/use-read.ts',
+      // RouteGuard handles the session read for every page inside it.
+      'client/src/features/auth/auth-api.ts',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@tanstack/react-query',
+              importNames: [
+                'useQuery',
+                'useQueries',
+                'useInfiniteQuery',
+                'useSuspenseQuery',
+                'useSuspenseQueries',
+                'useSuspenseInfiniteQuery',
+              ],
+              message:
+                'Read through useRead(), whose data is typed only after its failure is handled.',
+            },
+          ],
+        },
       ],
     },
   },

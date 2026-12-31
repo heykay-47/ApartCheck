@@ -3,6 +3,7 @@ import { ApiError } from '../../app/api'
 import { ActionButton, ActionFailure } from '../../components/ActionButton'
 import { LoadError } from '../../components/Feedback'
 import { Modal } from '../../components/Modal'
+import { Pagination } from '../../components/Pagination'
 import { useAction } from '../../components/use-action'
 import { TemporaryPasswordDialog } from './TemporaryPasswordDialog'
 import { UserForm } from './UserForm'
@@ -13,8 +14,6 @@ import {
   type TemporaryCredentialResponse,
   type User,
 } from './user-api'
-
-const noUsers: User[] = []
 
 export function UsersPage() {
   const [search, setSearch] = useState('')
@@ -41,11 +40,10 @@ export function UsersPage() {
   })
   const reset = useAction(useResetUserPassword())
   const status = useAction(useSetUserStatus())
-  const [lastLoaded, setLastLoaded] = useState(noUsers)
-  const settled = users.isError ? noUsers : (users.data?.users ?? noUsers)
-  if (!users.isLoading && lastLoaded !== settled) setLastLoaded(settled)
   const isUnlisted = (user: User) =>
-    !lastLoaded.some(({ id }) => id === user.id)
+    users.status === 'loading' ||
+    users.status === 'failed' ||
+    !users.data.users.some(({ id }) => id === user.id)
 
   function showCredential(response: TemporaryCredentialResponse) {
     setCredential(response)
@@ -57,13 +55,13 @@ export function UsersPage() {
     reset.run(user, { onSuccess: showCredential })
   }
 
-  function setUserStatus(user: User) {
+  function setUserStatus(user: User, readAt: number) {
     status.run(
       { user, active: !user.active },
       {
         onError: (error) => {
           if (error instanceof ApiError && error.code === 'LAST_ACTIVE_ADMIN') {
-            setLastAdmin({ id: user.id, readAt: users.dataUpdatedAt })
+            setLastAdmin({ id: user.id, readAt })
           }
         },
       },
@@ -140,15 +138,11 @@ export function UsersPage() {
           what={`The request to ${status.input.active ? 're-enable' : 'disable'} ${status.input.user.name}'s account failed.`}
         />
       ) : null}
-      {users.isLoading ? (
+      {users.status === 'loading' ? (
         <p>Loading users...</p>
-      ) : users.isError ? (
-        <LoadError
-          message="Users are unavailable."
-          retrying={users.isFetching}
-          onRetry={() => void users.refetch()}
-        />
-      ) : users.data?.users.length ? (
+      ) : users.status === 'failed' ? (
+        <LoadError message="Users are unavailable." read={users} />
+      ) : users.data.users.length ? (
         <div className="user-ledger">
           {users.data.users.map((user) => (
             <div className="user-row" key={user.id}>
@@ -196,9 +190,9 @@ export function UsersPage() {
                   }
                   disabled={
                     lastAdmin?.id === user.id &&
-                    lastAdmin.readAt === users.dataUpdatedAt
+                    lastAdmin.readAt === users.readAt
                   }
-                  onActivate={() => setUserStatus(user)}
+                  onActivate={() => setUserStatus(user, users.readAt)}
                 />
               </div>
             </div>
@@ -209,27 +203,7 @@ export function UsersPage() {
           No user accounts yet. Create the first account for this society.
         </p>
       )}
-      {users.data && users.data.pagination.pages > 1 ? (
-        <div className="pagination">
-          <button
-            className="text-button"
-            disabled={page === 1}
-            onClick={() => setPage(page - 1)}
-          >
-            Previous
-          </button>
-          <span>
-            Page {page} of {users.data.pagination.pages}
-          </span>
-          <button
-            className="text-button"
-            disabled={page === users.data.pagination.pages}
-            onClick={() => setPage(page + 1)}
-          >
-            Next
-          </button>
-        </div>
-      ) : null}
+      <Pagination read={users} page={page} onPage={setPage} />
       {showForm ? (
         <Modal
           className="credential-dialog"

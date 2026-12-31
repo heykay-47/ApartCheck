@@ -7,10 +7,10 @@ import type {
 import {
   queryOptions,
   useMutation,
-  useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
 import { api, apiBlob } from '../../app/api'
+import { useRead } from '../../components/use-read'
 
 export type { Asset, AssetCategory }
 export type AssetFilters = {
@@ -49,7 +49,7 @@ export function assetListQuery(filters: AssetFilters) {
 }
 
 export function useAssets(filters: AssetFilters) {
-  return useQuery(assetListQuery(filters))
+  return useRead(assetListQuery(filters))
 }
 
 export function assetQuery(id: string) {
@@ -60,7 +60,7 @@ export function assetQuery(id: string) {
 }
 
 export function useAsset(id: string) {
-  return useQuery({
+  return useRead({
     ...assetQuery(id),
     enabled: Boolean(id),
     select: (data) => data.asset,
@@ -75,7 +75,7 @@ export function assetScanQuery(token: string) {
 }
 
 export function useScanAsset(token: string) {
-  return useQuery({
+  return useRead({
     ...assetScanQuery(token),
     enabled: Boolean(token),
     retry: false,

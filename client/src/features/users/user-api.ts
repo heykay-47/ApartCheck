@@ -7,10 +7,10 @@ import type {
 import {
   queryOptions,
   useMutation,
-  useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
 import { api } from '../../app/api'
+import { useRead } from '../../components/use-read'
 import type { Role } from '../auth/auth-api'
 
 export type { TemporaryCredentialResponse, User }
@@ -49,7 +49,7 @@ export function userListQuery(filters: UserFilters) {
 }
 
 export function useUsers(filters: UserFilters) {
-  return useQuery(userListQuery(filters))
+  return useRead(userListQuery(filters))
 }
 
 export function useCreateUser() {

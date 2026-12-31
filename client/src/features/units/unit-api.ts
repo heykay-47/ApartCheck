@@ -6,10 +6,10 @@ import type {
 import {
   queryOptions,
   useMutation,
-  useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
 import { api } from '../../app/api'
+import { useRead } from '../../components/use-read'
 
 export type { Unit }
 export type UnitFilters = { page: number; pageSize: number; search: string }
@@ -27,7 +27,7 @@ export function unitListQuery(filters: UnitFilters) {
 }
 
 export function useUnits(filters: UnitFilters, enabled = true) {
-  return useQuery({ ...unitListQuery(filters), enabled })
+  return useRead({ ...unitListQuery(filters), enabled })
 }
 
 export function unitQuery(id: string) {
@@ -38,7 +38,7 @@ export function unitQuery(id: string) {
 }
 
 export function useUnit(id: string) {
-  return useQuery({
+  return useRead({
     ...unitQuery(id),
     enabled: Boolean(id),
     select: (response) => response.unit,

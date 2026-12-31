@@ -26,6 +26,31 @@ describe('society and unit interfaces', () => {
   })
   afterEach(cleanup)
 
+  it('never counts zero records for a ledger that failed to load', async () => {
+    let failing = true
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+      failing
+        ? new Response('{}', { status: 503 })
+        : new Response(
+            JSON.stringify({
+              units: [],
+              pagination: { page: 1, pageSize: 25, total: 0, pages: 0 },
+            }),
+          ),
+    )
+    renderWithClient(<UnitsPage />)
+    expect(screen.queryByText('0 records')).toBeNull()
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Units are unavailable.',
+    )
+    expect(screen.queryByText('0 records')).toBeNull()
+
+    failing = false
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(await screen.findByText('0 records')).toBeVisible()
+    expect(screen.getByText(/No units yet/)).toBeVisible()
+  })
+
   it('turns missing counts into actionable admin setup rows', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const path = String(input)

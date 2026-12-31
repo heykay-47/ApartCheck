@@ -64,20 +64,28 @@ describe('asset identity experience', () => {
 
   it('uses exact category filters and deferred ledger search', async () => {
     const user = userEvent.setup()
-    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          user: {
-            id: 'u1',
-            name: 'Resident',
-            email: 'r@x.test',
-            role: 'resident',
-            mustChangePassword: false,
-          },
-        }),
-        { status: 200 },
-      ),
-    )
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async (input) =>
+        String(input).endsWith('/api/auth/me')
+          ? new Response(
+              JSON.stringify({
+                user: {
+                  id: 'u1',
+                  name: 'Resident',
+                  email: 'r@x.test',
+                  role: 'resident',
+                  mustChangePassword: false,
+                },
+              }),
+            )
+          : new Response(
+              JSON.stringify({
+                assets: [],
+                pagination: { page: 1, pageSize: 25, total: 0, pages: 0 },
+              }),
+            ),
+      )
     renderWithClient(<AssetsPage />)
     expect(
       await screen.findByText('No assets match current ledger filters.'),
@@ -356,9 +364,53 @@ describe('asset identity experience', () => {
     ).toBeVisible()
   })
 
+  it('retries an unavailable Asset record and shows it', async () => {
+    let failing = true
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input)
+      if (url === '/api/assets/a1' && !failing)
+        return new Response(JSON.stringify({ asset }))
+      if (url.startsWith('/api/tickets/for-asset/'))
+        return new Response(
+          JSON.stringify({
+            tickets: [],
+            pagination: { page: 1, pageSize: 25, total: 0, pages: 0 },
+          }),
+        )
+      return new Response('{}', { status: 503 })
+    })
+    renderWithClient(
+      <Routes>
+        <Route path="/assets/:id" element={<AssetDetailPage />} />
+      </Routes>,
+      ['/assets/a1'],
+    )
+    expect(
+      await screen.findByRole('heading', { name: 'Asset unavailable.' }),
+    ).toBeVisible()
+    expect(screen.getAllByRole('alert')).toHaveLength(1)
+
+    failing = false
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(
+      await screen.findByRole('heading', { name: 'Passenger lift' }),
+    ).toBeVisible()
+    expect(
+      await screen.findByText('No active tickets visible to you.'),
+    ).toBeVisible()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
   it('animates the resolved scan into view', async () => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(JSON.stringify({ asset }), { status: 200 }),
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) =>
+      String(input).startsWith('/api/scan/')
+        ? new Response(JSON.stringify({ asset }))
+        : new Response(
+            JSON.stringify({
+              tickets: [],
+              pagination: { page: 1, pageSize: 25, total: 0, pages: 0 },
+            }),
+          ),
     )
     renderWithClient(
       <Routes>
