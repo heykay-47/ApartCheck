@@ -56,5 +56,7 @@ async function stop() {
   await replicaSet.stop()
 }
 
-process.once('SIGTERM', () => void stop())
-process.once('SIGINT', () => void stop())
+// npm and the process group can each deliver the same signal. A second one
+// without a handler would kill stop() halfway.
+process.on('SIGTERM', () => void stop())
+process.on('SIGINT', () => void stop())
