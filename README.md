@@ -121,6 +121,11 @@ MongoDB and fake image storage, so these browser checks do not contact
 Cloudinary or require Cloudinary credentials. The Ticket flow verifies that the browser
 uses the same-origin binary endpoint rather than a direct provider URL.
 
+Each suite bootstraps the first Administrator on a fresh stack before its specs run.
+The suite command stops before launch when a port is taken or no disk-backed directory
+has 2 GB free. Set `E2E_SERVER_PORT` to move the API port and `TMPDIR` to choose the
+directory. After the specs, the command fails if a server or its MongoDB data remains.
+
 GitHub Actions runs this sequence on pushes and pull requests. It uploads the
 Playwright report only when E2E or accessibility checks fail.
 

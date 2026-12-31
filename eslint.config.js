@@ -21,4 +21,19 @@ export default tseslint.config(
     plugins: { 'react-refresh': reactRefresh },
     rules: { 'react-refresh/only-export-components': 'warn' },
   },
+  {
+    files: ['client/e2e/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: ['@playwright/test', '@axe-core/playwright'].map((name) => ({
+            name,
+            message:
+              'Import from ./support/fixtures.ts, which owns sign-in, dialog and audit readiness.',
+          })),
+        },
+      ],
+    },
+  },
 )
