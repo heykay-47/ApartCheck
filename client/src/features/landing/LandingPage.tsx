@@ -14,7 +14,7 @@ function LandingHeader(): JSX.Element {
       style={{ position: 'sticky', top: 0, zIndex: 10 }}
     >
       <a
-        className="brand-mark"
+        className="landing-wordmark"
         href="#landing-content"
         aria-label="ApartCheck home"
       >
@@ -151,10 +151,10 @@ export function LandingPage(): JSX.Element {
           <div className="benefit-sections">
             <section className="benefit-section" aria-labelledby="asset-title">
               <div>
-                <h3 id="asset-title" data-reveal>
+                <h3 id="asset-title" className="benefit-title" data-reveal>
                   Know the Asset before work begins.
                 </h3>
-                <p data-reveal>
+                <p className="benefit-copy" data-reveal>
                   Start with the Unit and Asset identity, not a vague message
                   thread. The record gives the person doing the work the place,
                   equipment, and context before the first visit.
@@ -170,10 +170,14 @@ export function LandingPage(): JSX.Element {
               aria-labelledby="responsibility-title"
             >
               <div>
-                <h3 id="responsibility-title" data-reveal>
+                <h3
+                  id="responsibility-title"
+                  className="benefit-title"
+                  data-reveal
+                >
                   Keep responsibility visible.
                 </h3>
-                <p data-reveal>
+                <p className="benefit-copy" data-reveal>
                   Assignment is a recorded step. Administrators can see who owns
                   the inspection, while Technicians can see the work that is
                   waiting for them.
@@ -189,10 +193,10 @@ export function LandingPage(): JSX.Element {
               aria-labelledby="history-title"
             >
               <div>
-                <h3 id="history-title" data-reveal>
+                <h3 id="history-title" className="benefit-title" data-reveal>
                   Preserve what happened.
                 </h3>
-                <p data-reveal>
+                <p className="benefit-copy" data-reveal>
                   Completion notes and verification stay attached to the Ticket.
                   The next person gets the sequence, not a reconstructed story.
                 </p>
@@ -265,7 +269,7 @@ export function LandingPage(): JSX.Element {
       </main>
 
       <footer className="landing-footer">
-        <span className="brand-mark">
+        <span className="landing-wordmark">
           APART<span>CHECK</span>
         </span>
         <p>Asset &amp; Ticket accountability</p>

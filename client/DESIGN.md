@@ -328,6 +328,8 @@ The minimum supported width is 320px (`html { min-width: 320px }`). No content m
 
 **The Boundary Rule.** The landing's synthetic preview, section pacing, dark contrast panels, and workflow tour explain the shipped Ticket lifecycle. They are not templates for authenticated screens.
 
+**The Owned-Region Rule.** A feature stylesheet stays loaded after its route closes, so `<feature>.css` selects only inside `.<feature>-page` and prefixes its keyframes with `<feature>-`. A component nested in a panel owns its own text: the panel styles its copy through a named class such as `benefit-copy`, never through a bare `p` or `h3`. The app shell and the landing have separate wordmark classes, `brand-mark` and `landing-wordmark`. `client/src/styles/scope.test.tsx` enforces the scope and the preview boundary. Print rules are exempt because they hide the shell on paper.
+
 ## Elevation & Depth
 
 The system is flat. Tone (white canvas, soft-gray panels, field-gray controls, dark contrast sections) and 1px rules carry depth. Buttons, inputs, cards, tiles, windows, navigation, and sections all resolve to `shadow.flat` (none). Only surfaces that float above the page take the floating shadow.
