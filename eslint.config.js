@@ -21,4 +21,18 @@ export default tseslint.config(
     plugins: { 'react-refresh': reactRefresh },
     rules: { 'react-refresh/only-export-components': 'warn' },
   },
+  {
+    files: ['client/src/features/{assets,society,units,users}/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'CallExpression[callee.property.name="setQueryData"][arguments.0.type="ArrayExpression"]',
+          message:
+            'Pass the queryKey from the queryOptions() entry. A literal key accepts any value.',
+        },
+      ],
+    },
+  },
 )

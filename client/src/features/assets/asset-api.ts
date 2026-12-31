@@ -1,31 +1,23 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type {
+  Asset,
+  AssetCategory,
+  AssetListResponse,
+  AssetResponse,
+} from '@apartcheck/contracts'
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { ApiError, advanceSession, api, sessionRequest } from '../../app/api'
 
-export type AssetCategory = 'lift' | 'plumbing' | 'electrical'
-export type Asset = {
-  id: string
-  assetCode: string
-  name: string
-  category: AssetCategory
-  locationDescription: string
-  installDate: string | null
-  archivedAt: string | null
-}
+export type { Asset, AssetCategory }
 export type AssetFilters = {
   page: number
   pageSize: number
   search: string
   category: AssetCategory | ''
-}
-export type AssetList = AssetFilters & {
-  assets: Asset[]
-  pagination: Pagination
-}
-export type Pagination = {
-  page: number
-  pageSize: number
-  total: number
-  pages: number
 }
 export type AssetInput = {
   name: string
@@ -49,34 +41,53 @@ function paramsFor(filters: AssetFilters) {
   })
 }
 
-export function useAssets(filters: AssetFilters) {
-  return useQuery({
+export function assetListQuery(filters: AssetFilters) {
+  return queryOptions({
     queryKey: ['assets', filters],
-    queryFn: () => api<AssetList>(`/api/assets?${paramsFor(filters)}`),
+    queryFn: () => api<AssetListResponse>(`/api/assets?${paramsFor(filters)}`),
   })
 }
+
+export function useAssets(filters: AssetFilters) {
+  return useQuery(assetListQuery(filters))
+}
+
+export function assetQuery(id: string) {
+  return queryOptions({
+    queryKey: ['asset', id],
+    queryFn: () => api<AssetResponse>(`/api/assets/${id}`),
+  })
+}
+
 export function useAsset(id: string) {
   return useQuery({
-    queryKey: ['asset', id],
-    queryFn: () => api<{ asset: Asset }>(`/api/assets/${id}`),
+    ...assetQuery(id),
     enabled: Boolean(id),
     select: (data) => data.asset,
   })
 }
+
+export function assetScanQuery(token: string) {
+  return queryOptions({
+    queryKey: ['asset-scan', token],
+    queryFn: () => api<AssetResponse>(`/api/scan/${token}`),
+  })
+}
+
 export function useScanAsset(token: string) {
   return useQuery({
-    queryKey: ['asset-scan', token],
-    queryFn: () => api<{ asset: Asset }>(`/api/scan/${token}`),
+    ...assetScanQuery(token),
     enabled: Boolean(token),
     retry: false,
     select: (data) => data.asset,
   })
 }
+
 export function useCreateAsset() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: AssetInput) =>
-      api<{ asset: Asset }>('/api/assets', {
+      api<AssetResponse>('/api/assets', {
         method: 'POST',
         body: JSON.stringify(serverInput(input)),
       }),
@@ -94,12 +105,12 @@ export function useUpdateAsset(id: string) {
   const client = useQueryClient()
   return useMutation({
     mutationFn: (input: AssetInput) =>
-      api<{ asset: Asset }>(`/api/assets/${id}`, {
+      api<AssetResponse>(`/api/assets/${id}`, {
         method: 'PATCH',
         body: JSON.stringify(serverInput(input)),
       }),
     onSuccess: (data) => {
-      client.setQueryData(['asset', id], data)
+      client.setQueryData(assetQuery(id).queryKey, data)
       return client.invalidateQueries({ queryKey: ['assets'] })
     },
   })
@@ -110,7 +121,7 @@ export function useArchiveAsset() {
     mutationFn: (id: string) =>
       api<void>(`/api/assets/${id}`, { method: 'DELETE' }),
     onSuccess: (_, id) => {
-      client.removeQueries({ queryKey: ['asset', id] })
+      client.removeQueries({ queryKey: assetQuery(id).queryKey })
       return client.invalidateQueries({ queryKey: ['assets'] })
     },
   })
