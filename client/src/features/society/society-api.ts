@@ -1,12 +1,20 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { SocietyResponse } from '@apartcheck/contracts'
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { api } from '../../app/api'
 
-export type Society = { id: string; name: string; address: string }
+export const societyQuery = queryOptions({
+  queryKey: ['society'],
+  queryFn: () => api<SocietyResponse>('/api/society'),
+})
 
 export function useSociety() {
   return useQuery({
-    queryKey: ['society'],
-    queryFn: () => api<{ society: Society }>('/api/society'),
+    ...societyQuery,
     select: (response) => response.society,
   })
 }
@@ -14,11 +22,12 @@ export function useSociety() {
 export function useUpdateSociety() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (input: Pick<Society, 'name' | 'address'>) =>
-      api<{ society: Society }>('/api/society', {
+    mutationFn: (input: Pick<SocietyResponse['society'], 'name' | 'address'>) =>
+      api<SocietyResponse>('/api/society', {
         method: 'PATCH',
         body: JSON.stringify(input),
       }),
-    onSuccess: (response) => client.setQueryData(['society'], response),
+    onSuccess: (response) =>
+      client.setQueryData(societyQuery.queryKey, response),
   })
 }

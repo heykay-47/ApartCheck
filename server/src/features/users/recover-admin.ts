@@ -1,10 +1,8 @@
+import type { TemporaryCredentialResponse } from '@apartcheck/contracts'
 import { AppError } from '../../http/app-error.js'
 import { generateTemporaryPassword, hashPassword } from '../auth/password.js'
 import { UserModel } from './user.model.js'
-import {
-  serializeSafeUser,
-  type TemporaryCredentialResponse,
-} from './user.dto.js'
+import { serializeSafeUser } from './user.dto.js'
 
 export async function recoverAdmin(
   email: string,

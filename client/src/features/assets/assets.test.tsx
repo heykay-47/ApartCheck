@@ -42,12 +42,15 @@ function LocationProbe() {
 
 const asset = {
   id: 'a1',
+  societyId: 's1',
   assetCode: 'LFT-4F2A91',
   name: 'Passenger lift',
   category: 'lift' as const,
   locationDescription: 'Tower A lobby',
   installDate: '2024-04-12T00:00:00.000Z',
   archivedAt: null,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
 }
 
 describe('asset identity experience', () => {

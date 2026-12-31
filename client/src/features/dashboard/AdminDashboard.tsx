@@ -1,11 +1,10 @@
+import type { Pagination } from '@apartcheck/contracts'
 import { useQueries } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { api } from '../../app/api'
 import { LoadError } from '../../components/Feedback'
 
-type CountResponse = {
-  pagination: { page: number; pageSize: number; total: number; pages: number }
-}
+type CountResponse = { pagination: Pagination }
 export function AdminDashboard() {
   const results = useQueries({
     queries: ['units', 'users', 'assets'].map((resource) => ({

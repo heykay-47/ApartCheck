@@ -1,4 +1,7 @@
+import type { AssetListResponse, AssetResponse } from '@apartcheck/contracts'
 import type { RequestHandler } from 'express'
+import type { JsonHandler } from '../../http/json-handler.js'
+import { toAssetDto } from './asset.dto.js'
 import {
   assetCreateSchema,
   assetListSchema,
@@ -10,30 +13,30 @@ function id(request: Parameters<RequestHandler>[0]): string {
   return typeof request.params.id === 'string' ? request.params.id : ''
 }
 
-function safeAsset(asset: unknown) {
-  const value =
-    (asset as { toJSON?: () => Record<string, unknown> }).toJSON?.() ?? asset
-  if (value && typeof value === 'object')
-    delete (value as Record<string, unknown>).qrToken
-  return value
-}
-
-export const listAssets: RequestHandler = async (request, response, next) => {
+export const listAssets: JsonHandler<AssetListResponse> = async (
+  request,
+  response,
+  next,
+) => {
   try {
-    const result = await AssetService.list(
+    const { assets, pagination } = await AssetService.list(
       request.actor.societyId,
       assetListSchema.parse(request.query),
     )
-    response.json({ ...result, assets: result.assets.map(safeAsset) })
+    response.json({ assets: assets.map(toAssetDto), pagination })
   } catch (error) {
     next(error)
   }
 }
 
-export const createAsset: RequestHandler = async (request, response, next) => {
+export const createAsset: JsonHandler<AssetResponse> = async (
+  request,
+  response,
+  next,
+) => {
   try {
     response.status(201).json({
-      asset: safeAsset(
+      asset: toAssetDto(
         await AssetService.create(
           request.actor.societyId,
           assetCreateSchema.parse(request.body),
@@ -45,10 +48,14 @@ export const createAsset: RequestHandler = async (request, response, next) => {
   }
 }
 
-export const getAsset: RequestHandler = async (request, response, next) => {
+export const getAsset: JsonHandler<AssetResponse> = async (
+  request,
+  response,
+  next,
+) => {
   try {
     response.json({
-      asset: safeAsset(
+      asset: toAssetDto(
         await AssetService.get(request.actor.societyId, id(request)),
       ),
     })
@@ -57,10 +64,14 @@ export const getAsset: RequestHandler = async (request, response, next) => {
   }
 }
 
-export const updateAsset: RequestHandler = async (request, response, next) => {
+export const updateAsset: JsonHandler<AssetResponse> = async (
+  request,
+  response,
+  next,
+) => {
   try {
     response.json({
-      asset: safeAsset(
+      asset: toAssetDto(
         await AssetService.update(
           request.actor.societyId,
           id(request),
@@ -100,12 +111,18 @@ export const downloadQr: RequestHandler = async (request, response, next) => {
   }
 }
 
-export const scanAsset: RequestHandler = async (request, response, next) => {
+export const scanAsset: JsonHandler<AssetResponse> = async (
+  request,
+  response,
+  next,
+) => {
   try {
     const token =
       typeof request.params.token === 'string' ? request.params.token : ''
     response.json({
-      asset: safeAsset(await AssetService.scan(request.actor.societyId, token)),
+      asset: toAssetDto(
+        await AssetService.scan(request.actor.societyId, token),
+      ),
     })
   } catch (error) {
     next(error)
