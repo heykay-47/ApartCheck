@@ -108,11 +108,17 @@ npm run format:check
 npm run lint
 npm run typecheck
 npm test
-npm run build
+npm run verify:release
 npx playwright install --with-deps chromium
 npm run test:e2e
 npm run test:a11y
 ```
+
+`verify:release` copies the working tree to a temporary hidden directory and runs the
+`buildCommand` and `startCommand` from `render.yaml` there. It uses production mode, a
+local replica set, and synthetic secrets, and it never contacts Render, Atlas, or
+Cloudinary. It then requests the health check, `/`, `/login`, the client script, and
+an unknown API path. A failure names the step that failed.
 
 `test:e2e` runs the Phase 1 flow and the Ticket photo-evidence flow in one
 Playwright invocation. Run `test:a11y` afterward, not concurrently: both suites
