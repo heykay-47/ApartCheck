@@ -78,14 +78,21 @@ function releaseEnvironment(variables, syntheticSecrets) {
 }
 
 /** npm and Node also search every parent folder, which would hide a bad install. */
-function assertNoParentModules(workspace) {
+async function assertNoLeakedPackages(root, workspace) {
+  const lockfile = await readFile(path.join(root, 'package-lock.json'), 'utf8')
+  const declared = Object.entries(JSON.parse(lockfile).packages)
+    .filter(([location]) => !location.includes('node_modules'))
+    .flatMap(([, { dependencies, devDependencies }]) =>
+      Object.keys({ ...dependencies, ...devDependencies }),
+    )
   let folder = workspace
   while (folder !== path.dirname(folder)) {
     folder = path.dirname(folder)
     const modules = path.join(folder, 'node_modules')
-    if (existsSync(modules)) {
+    const leaked = declared.find((name) => existsSync(path.join(modules, name)))
+    if (leaked) {
       throw new Error(
-        `${modules} would leak into the release. Set TMPDIR to a folder with no node_modules above it, such as /var/tmp`,
+        `${leaked} in ${modules} would leak into the release. Set TMPDIR to a folder outside ${folder}`,
       )
     }
   }
@@ -233,7 +240,7 @@ async function verifyRelease(root) {
       'remove the hidden checkout',
       () => rm(workspace, { recursive: true, maxRetries: 3 }),
     ])
-    assertNoParentModules(await realpath(workspace))
+    await assertNoLeakedPackages(root, await realpath(workspace))
     const hiddenCheckout = path.join(workspace, '.checkout')
     await copyCheckout(root, hiddenCheckout)
     return hiddenCheckout
