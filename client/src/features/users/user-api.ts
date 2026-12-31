@@ -1,20 +1,19 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type {
+  TemporaryCredentialResponse,
+  User,
+  UserListResponse,
+  UserResponse,
+} from '@apartcheck/contracts'
+import {
+  queryOptions,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { api } from '../../app/api'
 import type { Role } from '../auth/auth-api'
 
-export type User = {
-  id: string
-  name: string
-  email: string
-  phone: string
-  role: Role
-  societyId?: string
-  unitId?: string | null
-  mustChangePassword?: boolean
-  active: boolean
-  createdAt?: string
-  updatedAt?: string
-}
+export type { TemporaryCredentialResponse, User }
 
 export type UserFilters = {
   page: number
@@ -22,16 +21,6 @@ export type UserFilters = {
   search: string
   role: Role | ''
   active: 'all' | 'true' | 'false'
-}
-
-export type UserList = UserFilters & {
-  users: User[]
-  pagination: { page: number; pageSize: number; total: number; pages: number }
-}
-
-export type TemporaryCredentialResponse = {
-  user: User
-  temporaryPassword: string
 }
 
 export type UserInput = {
@@ -52,11 +41,15 @@ function userParams(filters: UserFilters) {
   })
 }
 
-export function useUsers(filters: UserFilters) {
-  return useQuery({
+export function userListQuery(filters: UserFilters) {
+  return queryOptions({
     queryKey: ['users', filters],
-    queryFn: () => api<UserList>(`/api/users?${userParams(filters)}`),
+    queryFn: () => api<UserListResponse>(`/api/users?${userParams(filters)}`),
   })
+}
+
+export function useUsers(filters: UserFilters) {
+  return useQuery(userListQuery(filters))
 }
 
 export function useCreateUser() {
@@ -76,7 +69,7 @@ export function useUpdateUser() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: UserInput }) =>
-      api<{ user: User }>(`/api/users/${id}`, {
+      api<UserResponse>(`/api/users/${id}`, {
         method: 'PATCH',
         body: JSON.stringify(input),
       }),
@@ -88,7 +81,7 @@ export function useSetUserStatus() {
   const client = useQueryClient()
   return useMutation({
     mutationFn: ({ user, active }: { user: User; active: boolean }) =>
-      api<{ user: User }>(`/api/users/${user.id}/status`, {
+      api<UserResponse>(`/api/users/${user.id}/status`, {
         method: 'PATCH',
         body: JSON.stringify({ active }),
       }),

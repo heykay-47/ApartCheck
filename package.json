@@ -7,10 +7,10 @@
     "verify:release": "node scripts/verify-release.mjs",
     "build": "npm run build -w client && npm run build -w server",
     "test": "npm run test -w server && npm run test -w client",
-    "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
+    "typecheck": "tsc -p contracts && npm run typecheck -w server && npm run typecheck -w client",
     "test:e2e": "npm run test:e2e -w client --",
     "test:a11y": "npm run test:a11y -w client --",
-    "lint": "eslint client server",
+    "lint": "eslint client contracts server",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

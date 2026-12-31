@@ -1,8 +1,7 @@
+import type { Pagination, Unit, UnitResponse } from '@apartcheck/contracts'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, apiBlob } from '../../app/api'
 import type { Role } from '../auth/auth-api'
-import type { Pagination } from '../assets/asset-api'
-import type { Unit } from '../units/unit-api'
 
 export const ticketStatuses = [
   'open',
@@ -31,7 +30,10 @@ export type TicketPerson = {
   active?: boolean
   role?: Role | null
 }
-export type TicketUnit = Unit & { active: boolean }
+export type TicketUnit = Pick<
+  Unit,
+  'id' | 'building' | 'floor' | 'unitNumber'
+> & { active: boolean }
 export type TicketAsset = {
   id: string
   assetCode: string
@@ -173,7 +175,7 @@ export function useEligibleTechnicians(filters: EligibleTechnicianFilters) {
 export function useMyUnit(enabled = true) {
   return useQuery({
     queryKey: ['my-unit'],
-    queryFn: () => api<{ unit: Unit }>('/api/units/me'),
+    queryFn: () => api<UnitResponse>('/api/units/me'),
     enabled,
   })
 }
@@ -273,11 +275,9 @@ export function useRemoveTicketEvidence(id: string) {
 export function getTicketEvidenceImage(
   id: string,
   evidenceId: string,
-  signal?: AbortSignal,
+  signal: AbortSignal,
 ) {
-  return apiBlob(`/api/tickets/${id}/evidence/${evidenceId}/view`, {
-    ...(signal ? { signal } : {}),
-  })
+  return apiBlob(`/api/tickets/${id}/evidence/${evidenceId}/view`, signal)
 }
 
 export function useStartTicketWork(id: string) {

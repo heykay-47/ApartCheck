@@ -1,4 +1,10 @@
+import type {
+  TemporaryCredentialResponse,
+  UserListResponse,
+  UserResponse,
+} from '@apartcheck/contracts'
 import type { RequestHandler } from 'express'
+import type { JsonHandler } from '../../http/json-handler.js'
 import {
   userCreateSchema,
   userListSchema,
@@ -11,7 +17,11 @@ import { UserService } from './user.service.js'
 const id = (request: Parameters<RequestHandler>[0]) =>
   typeof request.params.id === 'string' ? request.params.id : ''
 
-export const listUsers: RequestHandler = async (request, response, next) => {
+export const listUsers: JsonHandler<UserListResponse> = async (
+  request,
+  response,
+  next,
+) => {
   try {
     response.json(
       await UserService.list(
@@ -24,7 +34,11 @@ export const listUsers: RequestHandler = async (request, response, next) => {
   }
 }
 
-export const createUser: RequestHandler = async (request, response, next) => {
+export const createUser: JsonHandler<TemporaryCredentialResponse> = async (
+  request,
+  response,
+  next,
+) => {
   try {
     response
       .status(201)
@@ -39,7 +53,11 @@ export const createUser: RequestHandler = async (request, response, next) => {
   }
 }
 
-export const updateUser: RequestHandler = async (request, response, next) => {
+export const updateUser: JsonHandler<UserResponse> = async (
+  request,
+  response,
+  next,
+) => {
   try {
     response.json(
       await UserService.update(
@@ -53,7 +71,7 @@ export const updateUser: RequestHandler = async (request, response, next) => {
   }
 }
 
-export const setUserStatus: RequestHandler = async (
+export const setUserStatus: JsonHandler<UserResponse> = async (
   request,
   response,
   next,
@@ -71,11 +89,9 @@ export const setUserStatus: RequestHandler = async (
   }
 }
 
-export const resetUserPassword: RequestHandler = async (
-  request,
-  response,
-  next,
-) => {
+export const resetUserPassword: JsonHandler<
+  TemporaryCredentialResponse
+> = async (request, response, next) => {
   try {
     response.json(
       await UserService.resetPassword(request.actor.societyId, id(request)),
@@ -85,7 +101,11 @@ export const resetUserPassword: RequestHandler = async (
   }
 }
 
-export const updateSelf: RequestHandler = async (request, response, next) => {
+export const updateSelf: JsonHandler<UserResponse> = async (
+  request,
+  response,
+  next,
+) => {
   try {
     response.json(
       await UserService.updateSelf(

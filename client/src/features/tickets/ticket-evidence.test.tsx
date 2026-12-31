@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { advanceSession, ApiError, sessionRequest } from '../../app/api'
 import { queryClient } from '../../app/query-client'
 import { FormField } from '../../components/FormField'
+import { trackObjectUrls } from '../../test/object-urls'
 import { CompletionSubmissionDialog } from './CompletionSubmissionDialog'
 import { EvidenceAttemptGallery } from './EvidenceAttemptGallery'
 import { EvidenceUploader } from './EvidenceUploader'
@@ -495,6 +496,50 @@ describe('Ticket evidence client workflow', () => {
     await waitFor(() => expect(fetchFinished).toBe(true))
     expect(createObjectUrl).not.toHaveBeenCalled()
     expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('shows only the photo chosen last when an earlier one arrives late', async () => {
+    const second = { ...attempt.photos[0]!, id: 'sealed-2', displayOrder: 2 }
+    let resolveFirst!: (response: Response) => void
+    vi.spyOn(globalThis, 'fetch').mockImplementation((input) =>
+      String(input).includes('sealed-1')
+        ? new Promise<Response>((resolve) => {
+            resolveFirst = resolve
+          })
+        : Promise.resolve(new Response('second-photo')),
+    )
+    const urls = trackObjectUrls()
+    const actor = userEvent.setup()
+    renderWithClient(
+      <EvidenceAttemptGallery
+        ticketId="t1"
+        attempts={[{ ...attempt, photos: [attempt.photos[0]!, second] }]}
+      />,
+    )
+
+    await actor.click(
+      screen.getByRole('button', {
+        name: 'View evidence photo 1 from submission attempt 1',
+      }),
+    )
+    await actor.click(
+      screen.getByRole('button', {
+        name: 'View evidence photo 2 from submission attempt 1',
+      }),
+    )
+    await screen.findByRole('dialog', { name: 'Evidence photo 2' })
+    resolveFirst(new Response('first-photo'))
+    await new Promise((resolve) => setTimeout(resolve, 20))
+
+    expect(
+      screen.getByRole('dialog', { name: 'Evidence photo 2' }),
+    ).toBeVisible()
+    expect(
+      screen.queryByRole('dialog', { name: 'Evidence photo 1' }),
+    ).toBeNull()
+    await actor.click(screen.getByRole('button', { name: 'Close photo' }))
+    expect(urls.created).toHaveLength(1)
+    expect(urls.live.size).toBe(0)
   })
 
   it('revokes an open evidence object URL when the session changes', async () => {

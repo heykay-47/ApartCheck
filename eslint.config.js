@@ -3,6 +3,15 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 
+// ESLint keeps only the last no-restricted-syntax entry that matches a file,
+// so an entry for a narrower set of files has to repeat this one.
+const literalQueryKey = {
+  selector:
+    'CallExpression[callee.property.name="setQueryData"][arguments.0.type="ArrayExpression"]',
+  message:
+    'Pass the queryKey from the queryOptions() entry. A literal key accepts any value.',
+}
+
 export default tseslint.config(
   {
     ignores: [
@@ -22,11 +31,33 @@ export default tseslint.config(
     rules: { 'react-refresh/only-export-components': 'warn' },
   },
   {
+    files: ['client/src/**/*.{ts,tsx}'],
+    ignores: [
+      'client/src/app/use-protected-image.ts',
+      'client/src/features/tickets/EvidenceUploader.tsx',
+    ],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        {
+          property: 'createObjectURL',
+          message:
+            'Load protected images with useProtectedImage(). It cancels the request and revokes the URL.',
+        },
+      ],
+    },
+  },
+  {
+    files: ['client/src/features/{assets,society,units,users}/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-syntax': ['error', literalQueryKey] },
+  },
+  {
     files: ['client/src/**/*.tsx'],
     ignores: ['**/*.test.tsx'],
     rules: {
       'no-restricted-syntax': [
         'error',
+        literalQueryKey,
         {
           selector: 'CallExpression[callee.property.name=/^mutate(Async)?$/]',
           message:

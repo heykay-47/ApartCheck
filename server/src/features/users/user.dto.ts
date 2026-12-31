@@ -1,26 +1,7 @@
+import type { User as UserDto } from '@apartcheck/contracts'
 import type { User } from './user.model.js'
 
-export type PublicUser = {
-  id: string
-  name: string
-  email: string
-  phone: string
-  role: User['role']
-  societyId: string
-  unitId: string | null
-  mustChangePassword: boolean
-}
-
-export type SafeUser = PublicUser & {
-  active: boolean
-  createdAt: string
-  updatedAt: string
-}
-
-export type TemporaryCredentialResponse = {
-  user: SafeUser
-  temporaryPassword: string
-}
+export type PublicUser = Omit<UserDto, 'active' | 'createdAt' | 'updatedAt'>
 
 type UserForSerialization = Pick<
   User,
@@ -51,7 +32,7 @@ type SafeUserForSerialization = UserForSerialization & {
   updatedAt: Date | string
 }
 
-export function serializeSafeUser(user: SafeUserForSerialization): SafeUser {
+export function serializeSafeUser(user: SafeUserForSerialization): UserDto {
   return {
     ...serializePublicUser(user),
     active: user.active,

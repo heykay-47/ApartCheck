@@ -1,6 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { readFileSync } from 'node:fs'
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -10,8 +11,10 @@ import {
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { advanceSession } from '../../app/api'
 import { queryClient } from '../../app/query-client'
 import { AppShell } from '../../components/AppShell'
+import { trackObjectUrls } from '../../test/object-urls'
 import { LoginPage } from '../auth/LoginPage'
 import { AssetCreatePage } from './AssetCreatePage'
 import { AssetDetailPage } from './AssetDetailPage'
@@ -19,7 +22,6 @@ import { AssetIdentityPlate } from './AssetIdentityPlate'
 import { AssetForm } from './AssetForm'
 import { AssetsPage } from './AssetsPage'
 import { ScanAssetPage } from './ScanAssetPage'
-import { fetchAssetQr } from './asset-api'
 
 const printCss = readFileSync('src/features/assets/asset-print.css', 'utf8')
 
@@ -42,12 +44,15 @@ function LocationProbe() {
 
 const asset = {
   id: 'a1',
+  societyId: 's1',
   assetCode: 'LFT-4F2A91',
   name: 'Passenger lift',
   category: 'lift' as const,
   locationDescription: 'Tower A lobby',
   installDate: '2024-04-12T00:00:00.000Z',
   archivedAt: null,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
 }
 
 describe('asset identity experience', () => {
@@ -242,43 +247,38 @@ describe('asset identity experience', () => {
     )
   })
 
-  it('fetches QR from approved SVG endpoint', async () => {
-    const createObjectUrl = vi
-      .spyOn(URL, 'createObjectURL')
-      .mockReturnValue('blob:qr')
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response('svg', { status: 200 }),
-    )
+  it('shows and downloads the QR from the approved SVG endpoint', async () => {
+    trackObjectUrls()
+    const fetchMock = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(new Response('svg', { status: 200 }))
+    renderWithClient(<AssetIdentityPlate asset={asset} allowQr />)
 
-    await fetchAssetQr('a1')
-
-    expect(globalThis.fetch).toHaveBeenCalledWith(
+    expect(
+      await screen.findByRole('img', { name: 'QR code for LFT-4F2A91' }),
+    ).toHaveAttribute('src', 'blob:test-1')
+    const download = screen.getByRole('link', { name: 'Download QR' })
+    expect(download).toHaveAttribute('href', 'blob:test-1')
+    expect(download).toHaveAttribute('download', 'LFT-4F2A91.svg')
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
       '/api/assets/a1/qr.svg',
-      expect.objectContaining({
-        credentials: 'include',
-        signal: expect.any(AbortSignal),
-      }),
+      expect.objectContaining({ credentials: 'include' }),
     )
-    expect(createObjectUrl).toHaveBeenCalled()
   })
 
-  it('renders identity plate fields and QR accessible name', () => {
-    renderWithClient(<AssetIdentityPlate asset={asset} qrUrl="blob:qr" />)
+  it('renders identity plate fields', () => {
+    renderWithClient(<AssetIdentityPlate asset={asset} />)
     expect(screen.getByText('LFT-4F2A91')).toBeVisible()
     expect(screen.getByText('Passenger lift')).toBeVisible()
     expect(screen.getByText('ASSET IDENTITY / Lift')).toBeVisible()
     expect(screen.getByText('Tower A lobby')).toBeVisible()
     expect(screen.getByText('April 12, 2024')).toBeVisible()
-    expect(
-      screen.getByRole('img', { name: 'QR code for LFT-4F2A91' }),
-    ).toHaveAttribute('src', 'blob:qr')
   })
 
   it('formats install date using UTC date components', () => {
     renderWithClient(
       <AssetIdentityPlate
         asset={{ ...asset, installDate: '2024-04-12T00:00:00.000Z' }}
-        qrUrl="blob:qr"
       />,
     )
     expect(screen.getByText('April 12, 2024')).toBeVisible()
@@ -291,24 +291,54 @@ describe('asset identity experience', () => {
     expect(printCss).toMatch(/\.identity-plate\s*\{/)
   })
 
-  it('revokes resolved QR URL after plate unmounts during fetch', async () => {
+  it('cancels a late QR and leaves no object URL after the plate unmounts', async () => {
     let resolveResponse!: (response: Response) => void
-    const response = new Promise<Response>((resolve) => {
-      resolveResponse = resolve
-    })
-    vi.spyOn(globalThis, 'fetch').mockReturnValue(response)
-    const createObjectUrl = vi
-      .spyOn(URL, 'createObjectURL')
-      .mockReturnValue('blob:late')
-    const revokeObjectUrl = vi.spyOn(URL, 'revokeObjectURL')
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockReturnValue(
+      new Promise<Response>((resolve) => {
+        resolveResponse = resolve
+      }),
+    )
+    const urls = trackObjectUrls()
     const view = renderWithClient(<AssetIdentityPlate asset={asset} allowQr />)
 
     view.unmount()
-    resolveResponse(new Response('svg', { status: 200 }))
-    await waitFor(() =>
-      expect(revokeObjectUrl).toHaveBeenCalledWith('blob:late'),
+    expect(fetchMock.mock.calls[0]?.[1]?.signal?.aborted).toBe(true)
+    await act(async () => resolveResponse(new Response('svg')))
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(urls.live.size).toBe(0)
+  })
+
+  it('replaces the QR when the plate shows another asset', async () => {
+    const urls = trackObjectUrls()
+    vi.spyOn(globalThis, 'fetch').mockImplementation(
+      async () => new Response('svg'),
     )
-    expect(createObjectUrl).toHaveBeenCalled()
+    const plate = (shown: typeof asset) => (
+      <QueryClientProvider client={queryClient}>
+        <AssetIdentityPlate asset={shown} allowQr />
+      </QueryClientProvider>
+    )
+    const view = render(plate(asset))
+    await screen.findByRole('img', { name: 'QR code for LFT-4F2A91' })
+
+    view.rerender(plate({ ...asset, id: 'a2', assetCode: 'LFT-SECOND' }))
+    await waitFor(() =>
+      expect(
+        screen.getByRole('img', { name: 'QR code for LFT-SECOND' }),
+      ).toHaveAttribute('src', 'blob:test-2'),
+    )
+    expect([...urls.live]).toEqual(['blob:test-2'])
+  })
+
+  it('releases the QR when the session changes', async () => {
+    const urls = trackObjectUrls()
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('svg'))
+    renderWithClient(<AssetIdentityPlate asset={asset} allowQr />)
+    await screen.findByRole('img', { name: 'QR code for LFT-4F2A91' })
+
+    await act(() => advanceSession({ clearCaches: false }))
+    expect(screen.queryByRole('img')).toBeNull()
+    expect(urls.live.size).toBe(0)
   })
 
   it('uses one indistinguishable unavailable state for scan failures', async () => {

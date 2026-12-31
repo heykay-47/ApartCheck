@@ -1,4 +1,7 @@
+import type { UnitListResponse, UnitResponse } from '@apartcheck/contracts'
 import type { RequestHandler } from 'express'
+import type { JsonHandler } from '../../http/json-handler.js'
+import { toUnitDto } from './unit.dto.js'
 import {
   unitCreateSchema,
   unitListSchema,
@@ -11,56 +14,81 @@ function unitId(request: Parameters<RequestHandler>[0]): string {
   return typeof value === 'string' ? value : ''
 }
 
-export const listUnits: RequestHandler = async (request, response, next) => {
+export const listUnits: JsonHandler<UnitListResponse> = async (
+  request,
+  response,
+  next,
+) => {
   try {
-    response.json(
-      await UnitService.list(
-        request.actor.societyId,
-        unitListSchema.parse(request.query),
-      ),
-    )
-  } catch (error) {
-    next(error)
-  }
-}
-
-export const getMyUnit: RequestHandler = async (request, response, next) => {
-  try {
-    response.json({ unit: await UnitService.getMyUnit(request.actor) })
-  } catch (error) {
-    next(error)
-  }
-}
-
-export const createUnit: RequestHandler = async (request, response, next) => {
-  try {
-    const unit = await UnitService.create(
+    const { units, pagination } = await UnitService.list(
       request.actor.societyId,
-      unitCreateSchema.parse(request.body),
+      unitListSchema.parse(request.query),
     )
-    response.status(201).json({ unit })
+    response.json({ units: units.map(toUnitDto), pagination })
   } catch (error) {
     next(error)
   }
 }
 
-export const getUnit: RequestHandler = async (request, response, next) => {
+export const getMyUnit: JsonHandler<UnitResponse> = async (
+  request,
+  response,
+  next,
+) => {
   try {
     response.json({
-      unit: await UnitService.get(request.actor.societyId, unitId(request)),
+      unit: toUnitDto(await UnitService.getMyUnit(request.actor)),
     })
   } catch (error) {
     next(error)
   }
 }
 
-export const updateUnit: RequestHandler = async (request, response, next) => {
+export const createUnit: JsonHandler<UnitResponse> = async (
+  request,
+  response,
+  next,
+) => {
+  try {
+    const unit = await UnitService.create(
+      request.actor.societyId,
+      unitCreateSchema.parse(request.body),
+    )
+    response.status(201).json({ unit: toUnitDto(unit) })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export const getUnit: JsonHandler<UnitResponse> = async (
+  request,
+  response,
+  next,
+) => {
   try {
     response.json({
-      unit: await UnitService.update(
-        request.actor.societyId,
-        unitId(request),
-        unitUpdateSchema.parse(request.body),
+      unit: toUnitDto(
+        await UnitService.get(request.actor.societyId, unitId(request)),
+      ),
+    })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export const updateUnit: JsonHandler<UnitResponse> = async (
+  request,
+  response,
+  next,
+) => {
+  try {
+    response.json({
+      unit: toUnitDto(
+        await UnitService.update(
+          request.actor.societyId,
+          unitId(request),
+          unitUpdateSchema.parse(request.body),
+        ),
       ),
     })
   } catch (error) {
