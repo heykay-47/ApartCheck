@@ -46,19 +46,30 @@ function strayRules(css: string, feature: string): string[] {
   return parse(css).nodes.flatMap(stray)
 }
 
-/** Selectors that style a Ticket preview without naming one of its classes. */
+/**
+ * Selectors that style a Ticket preview without naming one of its classes. The
+ * page may still reset a bare element, because a reset leaves its look alone.
+ */
 function selectorsReachingPreview(css: string, page: ParentNode): string[] {
-  const routeBase = /^\.landing-page (?:[a-z\d]+|:is\([a-z\d, ]+\))$/
+  const bareElement = /^\.landing-page (?:[a-z\d]+|:is\([a-z\d, ]+\))$/
   const reaching: string[] = []
   const sheet = parse(css)
   sheet.walkAtRules('keyframes', (frames) => {
     frames.remove()
   })
   sheet.walkRules((rule) => {
+    const isReset = rule.nodes.every(
+      (node) =>
+        node.type === 'comment' ||
+        (node.type === 'decl' && /^(?:0|none|inherit)$/.test(node.value)),
+    )
     for (const selector of rule.selectors) {
-      const named = selector.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, '')
+      const named = selector.replace(
+        /:(?:not|has)\((?:[^()]|\([^()]*\))*\)/g,
+        '',
+      )
       if (/\.(?:product-)?preview\b/.test(named)) continue
-      if (routeBase.test(selector)) continue
+      if (isReset && bareElement.test(selector)) continue
       const target = selector.replace(
         /::[\w-]+|:(?:hover|active|focus-visible)/g,
         '',
@@ -128,11 +139,16 @@ describe('feature style scope', () => {
     const reaching = [
       '.landing-page .benefit-section:nth-child(2) p',
       '.landing-page .benefit-section :not(.product-preview) p',
+      '.landing-page .benefit-section:has(.product-preview) p',
+      '.landing-page p',
     ]
 
     expect(selectorsReachingPreview(landingCss, container)).toEqual([])
     expect(
-      selectorsReachingPreview(`${reaching.join(',')} {}`, container),
+      selectorsReachingPreview(
+        `${reaching.join(',')} { color: red }`,
+        container,
+      ),
     ).toEqual(reaching)
   })
 })
