@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { ActionButton } from '../../components/ActionButton'
 import { FormField } from '../../components/FormField'
+import { Lookup } from '../../components/Lookup'
 import { useAction } from '../../components/use-action'
 import { useUnits, type Unit } from '../units/unit-api'
 import {
@@ -100,32 +101,46 @@ export function UserForm({
         )}
       </FormField>
       {resident ? (
-        <FormField label="Unit" error={action.fieldError('unitId')}>
-          {(id) => (
-            <select
-              id={id}
-              value={values.unitId ?? ''}
-              onChange={(e) => update('unitId', e.target.value)}
-            >
-              <option value="">Select active unit</option>
-              {(units.data?.units ?? []).map((unit) => {
-                const archivedAt = (
-                  unit as Unit & { archivedAt?: string | null }
-                ).archivedAt
-                return (
-                  <option
-                    key={unit.id}
-                    value={unit.id}
-                    disabled={Boolean(archivedAt)}
-                  >
-                    {unit.building} / {unit.floor} / {unit.unitNumber}
-                    {archivedAt ? ' (archived)' : ''}
-                  </option>
-                )
-              })}
-            </select>
+        <Lookup
+          read={units}
+          options={(data) => data.units}
+          loading="Reading active Units…"
+          failed="Units are unavailable."
+          empty={
+            <p className="lookup-state">
+              No active Units yet. Create a Unit before adding a Resident.
+            </p>
+          }
+        >
+          {(options) => (
+            <FormField label="Unit" error={action.fieldError('unitId')}>
+              {(id) => (
+                <select
+                  id={id}
+                  value={values.unitId ?? ''}
+                  onChange={(e) => update('unitId', e.target.value)}
+                >
+                  <option value="">Select active unit</option>
+                  {options.map((unit) => {
+                    const archivedAt = (
+                      unit as Unit & { archivedAt?: string | null }
+                    ).archivedAt
+                    return (
+                      <option
+                        key={unit.id}
+                        value={unit.id}
+                        disabled={Boolean(archivedAt)}
+                      >
+                        {unit.building} / {unit.floor} / {unit.unitNumber}
+                        {archivedAt ? ' (archived)' : ''}
+                      </option>
+                    )
+                  })}
+                </select>
+              )}
+            </FormField>
           )}
-        </FormField>
+        </Lookup>
       ) : null}
       <ActionButton
         action={action}

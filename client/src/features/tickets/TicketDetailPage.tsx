@@ -4,6 +4,7 @@ import { ActionButton } from '../../components/ActionButton'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Feedback, LoadError } from '../../components/Feedback'
 import { FormField } from '../../components/FormField'
+import { Lookup } from '../../components/Lookup'
 import { Modal } from '../../components/Modal'
 import { useAction, type Action } from '../../components/use-action'
 import { useCurrentUser } from '../auth/auth-api'
@@ -69,21 +70,20 @@ export function TicketDetailPage() {
   const reopen = useAction(useReopenTicket(id))
   const cancel = useAction(useCancelTicket(id))
   const [dialog, setDialog] = useState<TicketDialog | null>(null)
-  if (ticket.isLoading)
+  if (ticket.status === 'loading')
     return (
       <section className="page">
         <p>Loading Ticket…</p>
       </section>
     )
-  if (ticket.isError || !ticket.data)
+  if (ticket.status === 'failed')
     return (
       <section className="message-page">
         <p className="eyebrow">TICKET / UNAVAILABLE</p>
         <h1>Ticket unavailable.</h1>
         <LoadError
           message="This ticket is unavailable. Check the record or ask the society admin."
-          retrying={ticket.isFetching}
-          onRetry={() => void ticket.refetch()}
+          read={ticket}
         />
       </section>
     )
@@ -396,9 +396,6 @@ function AssignmentDialog({
   )
   const technicians = useEligibleTechnicians({ page, pageSize: 25, search })
   const assign = useAction(useAssignTicket(ticket.id))
-  const selectedTech = technicians.data?.technicians.find(
-    (tech) => tech.id === selected,
-  )
   return (
     <Modal
       labelledBy="assignment-title"
@@ -420,27 +417,43 @@ function AssignmentDialog({
           }}
         />
       </label>
-      <FormField label="Technician" error={assign.fieldError('technicianId')}>
-        {(id) => (
-          <select
-            id={id}
-            value={selected}
-            onChange={(event) => setSelected(event.target.value)}
-          >
-            <option value="">Choose a technician</option>
-            {selectedTech ? (
-              <option value={selectedTech.id}>
-                {selectedTech.name} — {selectedTech.email}
-              </option>
-            ) : null}
-            {technicians.data?.technicians.map((tech) => (
-              <option key={tech.id} value={tech.id}>
-                {tech.name} — {tech.email}
-              </option>
-            ))}
-          </select>
-        )}
-      </FormField>
+      <Lookup
+        read={technicians}
+        options={(data) => data.technicians}
+        loading="Reading active Technicians…"
+        failed="Technicians are unavailable."
+        empty={<Feedback message="No active Technicians are available." />}
+      >
+        {(options) => {
+          const selectedTech = options.find((tech) => tech.id === selected)
+          return (
+            <FormField
+              label="Technician"
+              error={assign.fieldError('technicianId')}
+            >
+              {(id) => (
+                <select
+                  id={id}
+                  value={selected}
+                  onChange={(event) => setSelected(event.target.value)}
+                >
+                  <option value="">Choose a technician</option>
+                  {selectedTech ? (
+                    <option value={selectedTech.id}>
+                      {selectedTech.name} — {selectedTech.email}
+                    </option>
+                  ) : null}
+                  {options.map((tech) => (
+                    <option key={tech.id} value={tech.id}>
+                      {tech.name} — {tech.email}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </FormField>
+          )
+        }}
+      </Lookup>
       <FormField
         label="Required photos"
         error={assign.fieldError('requiredPhotoCount')}
@@ -463,9 +476,6 @@ function AssignmentDialog({
           </select>
         )}
       </FormField>
-      {technicians.data?.technicians.length === 0 ? (
-        <Feedback message="No active Technicians are available." />
-      ) : null}
       <ActionButton
         action={assign}
         label="Save assignment"

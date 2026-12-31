@@ -469,6 +469,41 @@ describe('user management interfaces', () => {
     expect(row).toContainElement(screen.getByRole('alert'))
   })
 
+  it('says why the Unit lookup is missing and keeps the form usable', async () => {
+    const user = userEvent.setup()
+    let failing = true
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () =>
+      failing
+        ? new Response('{}', { status: 503 })
+        : new Response(
+            JSON.stringify({
+              units: [
+                {
+                  id: 'u1',
+                  building: 'Tower A',
+                  floor: 'G',
+                  unitNumber: 'A1',
+                },
+              ],
+              pagination: { page: 1, pageSize: 100, total: 1, pages: 1 },
+            }),
+          ),
+    )
+    renderWithClient(<UserForm />)
+    await user.type(screen.getByLabelText('Name'), 'Mira')
+    await user.selectOptions(screen.getByLabelText('Role'), 'resident')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Units are unavailable.',
+    )
+    expect(screen.queryByText(/No active Units yet/)).toBeNull()
+
+    failing = false
+    await user.click(screen.getByRole('button', { name: 'Retry' }))
+    expect(await screen.findByRole('option', { name: /A1/ })).toBeEnabled()
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.getByLabelText('Name')).toHaveValue('Mira')
+  })
+
   it.each([
     {
       action: 'Issue new temporary password for Mira',

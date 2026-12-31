@@ -4,14 +4,15 @@ import { ActionButton } from '../../components/ActionButton'
 import { LoadError } from '../../components/Feedback'
 import { FormField } from '../../components/FormField'
 import { useAction } from '../../components/use-action'
+import { keepLastGood } from '../../components/use-read'
 import { useSociety, useUpdateSociety } from './society-api'
 
 export function SocietySettingsPage() {
-  const society = useSociety()
+  const society = keepLastGood(useSociety())
   const update = useAction(useUpdateSociety())
   const [values, setValues] = useState({ name: '', address: '' })
   const [loaded, setLoaded] = useState(false)
-  if (society.data && !loaded) {
+  if (!loaded && society.status !== 'loading' && society.status !== 'failed') {
     setValues({ name: society.data.name, address: society.data.address })
     setLoaded(true)
   }
@@ -27,14 +28,10 @@ export function SocietySettingsPage() {
         This identity appears wherever residents and operators need confidence
         in the record.
       </p>
-      {society.isLoading ? (
+      {society.status === 'loading' ? (
         <p role="status">Loading society details…</p>
-      ) : !society.data ? (
-        <LoadError
-          message="Society details are unavailable."
-          retrying={society.isFetching}
-          onRetry={() => void society.refetch()}
-        />
+      ) : society.status === 'failed' ? (
+        <LoadError message="Society details are unavailable." read={society} />
       ) : (
         <form className="ruled-panel" onSubmit={submit}>
           <FormField label="Society name" error={update.fieldError('name')}>

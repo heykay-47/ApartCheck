@@ -1,3 +1,5 @@
+import type { FailedRead } from './use-read'
+
 export function Feedback({
   message,
   tone = 'error',
@@ -18,12 +20,10 @@ export function Feedback({
 /** A failed load: say what is missing and offer a retry, never an empty state. */
 export function LoadError({
   message,
-  retrying,
-  onRetry,
+  read,
 }: {
   message: string
-  retrying: boolean
-  onRetry: () => void
+  read: Pick<FailedRead<unknown>, 'retrying' | 'retry'>
 }) {
   return (
     <div className="feedback-error load-error" role="alert">
@@ -31,11 +31,11 @@ export function LoadError({
       <button
         className="text-button"
         type="button"
-        disabled={retrying}
-        aria-busy={retrying}
-        onClick={onRetry}
+        disabled={read.retrying}
+        aria-busy={read.retrying}
+        onClick={read.retry}
       >
-        {retrying ? 'Retrying…' : 'Retry'}
+        {read.retrying ? 'Retrying…' : 'Retry'}
       </button>
     </div>
   )

@@ -1,24 +1,31 @@
-import { useQueries } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import { api } from '../../app/api'
 import { LoadError } from '../../components/Feedback'
+import { keepLastGood, useRead } from '../../components/use-read'
 
 type CountResponse = {
   pagination: { page: number; pageSize: number; total: number; pages: number }
 }
-export function AdminDashboard() {
-  const results = useQueries({
-    queries: ['units', 'users', 'assets'].map((resource) => ({
-      queryKey: ['setup-count', resource],
-      queryFn: () => api<CountResponse>(`/api/${resource}?pageSize=1`),
-    })),
+
+function useSetupCount(resource: 'units' | 'users' | 'assets') {
+  return useRead({
+    queryKey: ['setup-count', resource],
+    queryFn: () => api<CountResponse>(`/api/${resource}?pageSize=1`),
   })
-  const labels = [
-    ['units', 'Units', 'Add first unit', '/admin/units'],
-    ['users', 'Users', 'Invite first user', '/admin/users'],
-    ['assets', 'Assets', 'Register first asset', '/assets'],
+}
+
+export function AdminDashboard() {
+  const units = useSetupCount('units')
+  const users = useSetupCount('users')
+  const assets = useSetupCount('assets')
+  const rows = [
+    [units, 'units', 'Units', 'Add first unit', '/admin/units'],
+    [users, 'users', 'Users', 'Invite first user', '/admin/users'],
+    [assets, 'assets', 'Assets', 'Register first asset', '/assets'],
   ] as const
-  const failed = results.filter((result) => result.isError)
+  const failed = [units, users, assets].filter(
+    (count) => count.status === 'failed',
+  )
   return (
     <section className="page">
       <p className="eyebrow">01 / ADMIN DESK</p>
@@ -29,19 +36,23 @@ export function AdminDashboard() {
       {failed.length ? (
         <LoadError
           message="Setup counts are unavailable."
-          retrying={failed.some((result) => result.isFetching)}
-          onRetry={() => failed.forEach((result) => void result.refetch())}
+          read={{
+            retrying: failed.some((count) => count.retrying),
+            retry: () => failed.forEach((count) => count.retry()),
+          }}
         />
       ) : null}
       <div className="setup-checklist">
-        {labels.map(([resource, title, action, href], index) => {
-          const result = results[index]
-          const total = result?.data?.pagination.total
-          const [summary, next] = !result?.data
-            ? [title, result?.isError ? 'Open' : 'Checking…']
-            : total
-              ? [`${total} ${resource}`, 'Recorded']
-              : [action, 'Start here']
+        {rows.map(([read, resource, title, action, href], index) => {
+          const count = keepLastGood(read)
+          const [summary, next] =
+            count.status === 'loading'
+              ? [title, 'Checking…']
+              : count.status === 'failed'
+                ? [title, 'Open']
+                : count.data.pagination.total
+                  ? [`${count.data.pagination.total} ${resource}`, 'Recorded']
+                  : [action, 'Start here']
           return (
             <Link className="setup-row" to={href} key={resource}>
               <span>{String(index + 1).padStart(2, '0')}</span>

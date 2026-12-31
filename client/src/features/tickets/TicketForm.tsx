@@ -3,20 +3,46 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ActionButton } from '../../components/ActionButton'
 import { LoadError } from '../../components/Feedback'
 import { FormField } from '../../components/FormField'
+import { Lookup } from '../../components/Lookup'
+import { Pagination } from '../../components/Pagination'
 import { useAction } from '../../components/use-action'
+import { keepLastGood, type Read } from '../../components/use-read'
 import { useCurrentUser } from '../auth/auth-api'
 import { useAssets, useAsset } from '../assets/asset-api'
 import { useUnits, useUnit } from '../units/unit-api'
 import { useCreateTicket, useMyUnit, type TicketInput } from './ticket-api'
 
-function uniqueOptions<T extends { id: string }>(
-  items: Array<T | undefined>,
+/** The selected record leads the options, even when the search excludes it. */
+function withSelected<T extends { id: string }>(
+  options: T[],
+  id: string | null | undefined,
+  selected: Read<T>,
 ): T[] {
-  const options = new Map<string, T>()
-  for (const item of items) {
-    if (item) options.set(item.id, item)
-  }
-  return [...options.values()]
+  const listed = options.find((option) => option.id === id)
+  const chosen =
+    listed ??
+    (selected.status === 'loading' || selected.status === 'failed'
+      ? undefined
+      : selected.data)
+  if (!chosen) return options
+  return [chosen, ...options.filter((option) => option.id !== chosen.id)]
+}
+
+/** Says why a selected record is missing from its loaded options. */
+function SelectionError({
+  read,
+  list,
+  listed,
+  message,
+}: {
+  read: Read<unknown>
+  list: Read<unknown>
+  listed: boolean
+  message: string
+}) {
+  if (list.status === 'loading' || list.status === 'failed') return null
+  if (read.status !== 'failed' || listed) return null
+  return <LoadError message={message} read={read} />
 }
 
 export function TicketForm() {
@@ -35,7 +61,11 @@ export function TicketForm() {
   const [unitPage, setUnitPage] = useState(1)
   const [assetSearch, setAssetSearch] = useState('')
   const [assetPage, setAssetPage] = useState(1)
-  const myUnit = useMyUnit(resident)
+  const myUnit = keepLastGood(useMyUnit(resident))
+  const residentUnitId =
+    myUnit.status === 'loading' || myUnit.status === 'failed'
+      ? undefined
+      : myUnit.data.unit.id
   const units = useUnits(
     { page: unitPage, pageSize: 25, search: unitSearch },
     user?.role === 'admin',
@@ -46,15 +76,17 @@ export function TicketForm() {
     search: assetSearch,
     category: '',
   })
-  const selectedAsset = useAsset(values.assetId ?? '')
+  const selectedAsset = keepLastGood(useAsset(values.assetId ?? ''))
   const create = useAction(useCreateTicket())
-  const selectedUnit = useUnit(user?.role === 'admin' ? values.unitId : '')
+  const selectedUnit = keepLastGood(
+    useUnit(user?.role === 'admin' ? values.unitId : ''),
+  )
 
   useEffect(() => {
-    if (myUnit.data?.unit) {
-      setValues((current) => ({ ...current, unitId: myUnit.data.unit.id }))
+    if (residentUnitId) {
+      setValues((current) => ({ ...current, unitId: residentUnitId }))
     }
-  }, [myUnit.data])
+  }, [residentUnitId])
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -64,19 +96,6 @@ export function TicketForm() {
       onSuccess: (data) => navigate(`/tickets/${data.ticket.id}`),
     })
   }
-  const chosenUnit = units.data?.units?.find(
-    (unit) => unit.id === values.unitId,
-  )
-  const chosenAsset = assets.data?.assets?.find(
-    (asset) => asset.id === values.assetId,
-  )
-  const unitOption = chosenUnit ?? selectedUnit.data
-  const assetOption = chosenAsset ?? selectedAsset.data
-  const unitOptions = uniqueOptions([unitOption, ...(units.data?.units ?? [])])
-  const assetOptions = uniqueOptions([
-    assetOption,
-    ...(assets.data?.assets ?? []),
-  ])
 
   return (
     <section className="page ticket-form-page">
@@ -89,15 +108,19 @@ export function TicketForm() {
         {resident ? (
           <div className="field">
             <span>Unit</span>
-            <p>
-              {myUnit.data?.unit
-                ? `${myUnit.data.unit.building} / ${myUnit.data.unit.floor} / ${myUnit.data.unit.unitNumber}`
-                : myUnit.isLoading
-                  ? 'Loading your Unit…'
-                  : myUnit.isError
-                    ? 'Your Unit is unavailable. Ask the Society Administrator to confirm your current Unit.'
-                    : 'Your Unit is unavailable.'}
-            </p>
+            {myUnit.status === 'loading' ? (
+              <p>Loading your Unit…</p>
+            ) : myUnit.status === 'failed' ? (
+              <LoadError
+                message="Your Unit is unavailable. Ask the Society Administrator to confirm your current Unit."
+                read={myUnit}
+              />
+            ) : (
+              <p>
+                {myUnit.data.unit.building} / {myUnit.data.unit.floor} /{' '}
+                {myUnit.data.unit.unitNumber}
+              </p>
+            )}
           </div>
         ) : (
           <>
@@ -114,47 +137,54 @@ export function TicketForm() {
                 placeholder="Example: Tower A or 401…"
               />
             </label>
-            {units.isLoading ? (
-              <p className="lookup-state" role="status">
-                Reading active Units…
-              </p>
-            ) : units.isError ? (
-              <LoadError
-                message="Units are unavailable."
-                retrying={units.isFetching}
-                onRetry={() => void units.refetch()}
-              />
-            ) : units.data?.units.length === 0 ? (
-              <p className="lookup-state">No active Units match this search.</p>
-            ) : null}
-            <FormField label="Unit" error={create.fieldError('unitId')}>
-              {(id) => (
-                <select
-                  id={id}
-                  name="unitId"
-                  autoComplete="off"
-                  value={values.unitId}
-                  onChange={(event) =>
-                    setValues((current) => ({
-                      ...current,
-                      unitId: event.target.value,
-                    }))
-                  }
-                >
-                  <option value="">Choose a unit</option>
-                  {unitOptions.map((unit) => (
-                    <option key={unit.id} value={unit.id}>
-                      {unit.building} / {unit.floor} / {unit.unitNumber}
-                    </option>
-                  ))}
-                </select>
+            <Lookup
+              read={units}
+              options={(data) => data.units}
+              loading="Reading active Units…"
+              failed="Units are unavailable."
+              empty={
+                <p className="lookup-state">
+                  No active Units match this search.
+                </p>
+              }
+            >
+              {(options) => (
+                <>
+                  <SelectionError
+                    read={selectedUnit}
+                    list={units}
+                    message="The chosen Unit is unavailable."
+                    listed={options.some(({ id }) => id === values.unitId)}
+                  />
+                  <FormField label="Unit" error={create.fieldError('unitId')}>
+                    {(id) => (
+                      <select
+                        id={id}
+                        name="unitId"
+                        autoComplete="off"
+                        value={values.unitId}
+                        onChange={(event) =>
+                          setValues((current) => ({
+                            ...current,
+                            unitId: event.target.value,
+                          }))
+                        }
+                      >
+                        <option value="">Choose a unit</option>
+                        {withSelected(options, values.unitId, selectedUnit).map(
+                          (unit) => (
+                            <option key={unit.id} value={unit.id}>
+                              {unit.building} / {unit.floor} / {unit.unitNumber}
+                            </option>
+                          ),
+                        )}
+                      </select>
+                    )}
+                  </FormField>
+                </>
               )}
-            </FormField>
-            <PaginationControls
-              page={unitPage}
-              pages={units.data?.pagination.pages ?? 1}
-              onPage={setUnitPage}
-            />
+            </Lookup>
+            <Pagination read={units} page={unitPage} onPage={setUnitPage} />
           </>
         )}
         <label className="search-field">
@@ -170,50 +200,55 @@ export function TicketForm() {
             placeholder="Example: LFT-0007 or passenger lift…"
           />
         </label>
-        {assets.isLoading ? (
-          <p className="lookup-state" role="status">
-            Reading active Assets…
-          </p>
-        ) : assets.isError ? (
-          <LoadError
-            message="Assets are unavailable."
-            retrying={assets.isFetching}
-            onRetry={() => void assets.refetch()}
-          />
-        ) : assets.data?.assets.length === 0 ? (
-          <p className="lookup-state">No active Assets match this search.</p>
-        ) : null}
-        <FormField
-          label="Asset (optional)"
-          error={create.fieldError('assetId')}
+        <Lookup
+          read={assets}
+          options={(data) => data.assets}
+          loading="Reading active Assets…"
+          failed="Assets are unavailable."
+          empty={
+            <p className="lookup-state">No active Assets match this search.</p>
+          }
         >
-          {(id) => (
-            <select
-              id={id}
-              name="assetId"
-              autoComplete="off"
-              value={values.assetId ?? ''}
-              onChange={(event) =>
-                setValues((current) => ({
-                  ...current,
-                  assetId: event.target.value || null,
-                }))
-              }
-            >
-              <option value="">No linked asset</option>
-              {assetOptions.map((asset) => (
-                <option key={asset.id} value={asset.id}>
-                  {asset.assetCode} — {asset.name}
-                </option>
-              ))}
-            </select>
+          {(options) => (
+            <>
+              <SelectionError
+                read={selectedAsset}
+                list={assets}
+                message="The chosen Asset is unavailable."
+                listed={options.some(({ id }) => id === values.assetId)}
+              />
+              <FormField
+                label="Asset (optional)"
+                error={create.fieldError('assetId')}
+              >
+                {(id) => (
+                  <select
+                    id={id}
+                    name="assetId"
+                    autoComplete="off"
+                    value={values.assetId ?? ''}
+                    onChange={(event) =>
+                      setValues((current) => ({
+                        ...current,
+                        assetId: event.target.value || null,
+                      }))
+                    }
+                  >
+                    <option value="">No linked asset</option>
+                    {withSelected(options, values.assetId, selectedAsset).map(
+                      (asset) => (
+                        <option key={asset.id} value={asset.id}>
+                          {asset.assetCode} — {asset.name}
+                        </option>
+                      ),
+                    )}
+                  </select>
+                )}
+              </FormField>
+            </>
           )}
-        </FormField>
-        <PaginationControls
-          page={assetPage}
-          pages={assets.data?.pagination.pages ?? 1}
-          onPage={setAssetPage}
-        />
+        </Lookup>
+        <Pagination read={assets} page={assetPage} onPage={setAssetPage} />
         <FormField label="Title" error={create.fieldError('title')}>
           {(id) => (
             <input
@@ -267,40 +302,5 @@ export function TicketForm() {
         </ActionButton>
       </form>
     </section>
-  )
-}
-
-function PaginationControls({
-  page,
-  pages,
-  onPage,
-}: {
-  page: number
-  pages: number
-  onPage: (page: number) => void
-}) {
-  if (pages <= 1) return null
-  return (
-    <div className="pagination">
-      <button
-        className="text-button"
-        type="button"
-        disabled={page <= 1}
-        onClick={() => onPage(page - 1)}
-      >
-        Previous
-      </button>
-      <span>
-        Page {page} of {pages}
-      </span>
-      <button
-        className="text-button"
-        type="button"
-        disabled={page >= pages}
-        onClick={() => onPage(page + 1)}
-      >
-        Next
-      </button>
-    </div>
   )
 }
