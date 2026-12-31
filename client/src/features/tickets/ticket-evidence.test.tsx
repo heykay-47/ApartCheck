@@ -239,6 +239,9 @@ describe('Ticket evidence client workflow', () => {
     expect(
       await screen.findByRole('button', { name: 'Retry proof.png' }),
     ).toBeVisible()
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'proof.png could not be uploaded.',
+    )
     await actor.click(screen.getByRole('button', { name: 'Retry proof.png' }))
     await waitFor(() => expect(attempts).toBe(2))
     expect(
