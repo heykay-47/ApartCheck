@@ -87,8 +87,8 @@ export function useUpdateUser() {
 export function useSetUserStatus() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, active }: { id: string; active: boolean }) =>
-      api<{ user: User }>(`/api/users/${id}/status`, {
+    mutationFn: ({ user, active }: { user: User; active: boolean }) =>
+      api<{ user: User }>(`/api/users/${user.id}/status`, {
         method: 'PATCH',
         body: JSON.stringify({ active }),
       }),
@@ -99,8 +99,8 @@ export function useSetUserStatus() {
 export function useResetUserPassword() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (id: string) =>
-      api<TemporaryCredentialResponse>(`/api/users/${id}/reset-password`, {
+    mutationFn: (user: User) =>
+      api<TemporaryCredentialResponse>(`/api/users/${user.id}/reset-password`, {
         method: 'POST',
       }),
     gcTime: 0,

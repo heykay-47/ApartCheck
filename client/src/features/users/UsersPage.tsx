@@ -1,6 +1,6 @@
 import { useDeferredValue, useState } from 'react'
 import { ApiError } from '../../app/api'
-import { ActionButton } from '../../components/ActionButton'
+import { ActionButton, ActionFailure } from '../../components/ActionButton'
 import { LoadError } from '../../components/Feedback'
 import { Modal } from '../../components/Modal'
 import { useAction } from '../../components/use-action'
@@ -13,6 +13,8 @@ import {
   type TemporaryCredentialResponse,
   type User,
 } from './user-api'
+
+const noUsers: User[] = []
 
 export function UsersPage() {
   const [search, setSearch] = useState('')
@@ -37,6 +39,11 @@ export function UsersPage() {
   })
   const reset = useAction(useResetUserPassword())
   const status = useAction(useSetUserStatus())
+  const [lastLoaded, setLastLoaded] = useState(noUsers)
+  const settled = users.isError ? noUsers : (users.data?.users ?? noUsers)
+  if (!users.isLoading && lastLoaded !== settled) setLastLoaded(settled)
+  const isUnlisted = (user: User) =>
+    !lastLoaded.some(({ id }) => id === user.id)
 
   function showCredential(response: TemporaryCredentialResponse) {
     setCredential(response)
@@ -44,12 +51,12 @@ export function UsersPage() {
   }
 
   function issuePassword(user: User) {
-    reset.run(user.id, { onSuccess: showCredential })
+    reset.run(user, { onSuccess: showCredential })
   }
 
   function setUserStatus(user: User) {
     status.run(
-      { id: user.id, active: !user.active },
+      { user, active: !user.active },
       {
         onError: (error) => {
           if (error instanceof ApiError && error.code === 'LAST_ACTIVE_ADMIN') {
@@ -116,6 +123,18 @@ export function UsersPage() {
           </select>
         </label>
       </div>
+      {reset.input && isUnlisted(reset.input) ? (
+        <ActionFailure
+          action={reset}
+          what={`The request for a new temporary password for ${reset.input.name} failed.`}
+        />
+      ) : null}
+      {status.input && isUnlisted(status.input.user) ? (
+        <ActionFailure
+          action={status}
+          what={`The request to ${status.input.active ? 're-enable' : 'disable'} ${status.input.user.name}'s account failed.`}
+        />
+      ) : null}
       {users.isLoading ? (
         <p>Loading users...</p>
       ) : users.isError ? (
@@ -154,7 +173,7 @@ export function UsersPage() {
                 <ActionButton
                   className="text-button"
                   action={reset}
-                  ownsOutcome={reset.input === user.id}
+                  ownsOutcome={reset.input?.id === user.id}
                   label="Issue new temporary password"
                   accessibleLabel={`Issue new temporary password for ${user.name}`}
                   pendingLabel="Issuing temporary password…"
@@ -163,7 +182,7 @@ export function UsersPage() {
                 <ActionButton
                   className="text-button"
                   action={status}
-                  ownsOutcome={status.input?.id === user.id}
+                  ownsOutcome={status.input?.user.id === user.id}
                   label={user.active ? 'Disable account' : 'Re-enable account'}
                   pendingLabel={
                     status.input?.active

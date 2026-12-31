@@ -20,6 +20,18 @@ export type ActionOutcome = {
   ownsOutcome?: boolean | undefined
 }
 
+/** Announces a failure whose button has left the page, so `what` names the record. */
+export function ActionFailure({
+  action,
+  what,
+}: {
+  action: Pick<Action<never>, 'error'>
+  what: string
+}) {
+  const reason = action.error ? errorMessage(action.error) : undefined
+  return <Feedback message={reason && `${what} ${reason}`} />
+}
+
 /**
  * A button that shows its action's pending label, stays disabled meanwhile and
  * announces its failure. Without `onActivate` it submits the enclosing form.
