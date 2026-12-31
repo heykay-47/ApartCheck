@@ -18,7 +18,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build
+      - name: Build, start and probe the release declared in render.yaml
+        run: npm run verify:release
       - run: npx playwright install --with-deps chromium
       - name: Run E2E suites sequentially on the shared browser ports
         id: e2e
