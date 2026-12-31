@@ -409,4 +409,74 @@ describe('user management interfaces', () => {
     expect(alert.closest('.user-row')).toHaveTextContent('Mira')
     expect(other).toBeEnabled()
   })
+
+  it.each([
+    {
+      action: 'Issue new temporary password for Mira',
+      failure:
+        'The request for a new temporary password for Mira failed. Try again shortly.',
+    },
+    {
+      action: 'Disable account',
+      failure:
+        "The request to disable Mira's account failed. Try again shortly.",
+    },
+  ])(
+    'names the account when $action fails after its row is filtered out',
+    async ({ action, failure }) => {
+      const user = userEvent.setup()
+      let answer!: (response: Response) => void
+      vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+        if (init?.method)
+          return new Promise<Response>((resolve) => {
+            answer = resolve
+          })
+        const filtered = /role=admin|search=/.test(String(input))
+        return new Response(
+          JSON.stringify({
+            users: filtered
+              ? []
+              : [
+                  {
+                    id: 'u1',
+                    name: 'Mira',
+                    email: 'mira@example.com',
+                    phone: '+919876543210',
+                    role: 'technician',
+                    active: true,
+                  },
+                ],
+            pagination: { page: 1, pageSize: 25, total: 1, pages: 1 },
+          }),
+          { status: 200 },
+        )
+      })
+
+      renderWithClient(<UsersPage />)
+      await user.click(await screen.findByRole('button', { name: action }))
+      await user.selectOptions(screen.getByLabelText('Role'), 'admin')
+      expect(await screen.findByText(/No user accounts yet/)).toBeVisible()
+      answer(
+        new Response(
+          JSON.stringify({
+            error: { code: 'UNAVAILABLE', message: 'Try again shortly.' },
+          }),
+          { status: 503 },
+        ),
+      )
+      const alert = await screen.findByRole('alert')
+      expect(alert).toHaveTextContent(failure)
+
+      await user.type(screen.getByLabelText('Search users'), 'x')
+      expect(await screen.findByText(/No user accounts yet/)).toBeVisible()
+      expect(screen.getByRole('alert')).toBe(alert)
+
+      await user.clear(screen.getByLabelText('Search users'))
+      await user.selectOptions(screen.getByLabelText('Role'), '')
+      const row = (await screen.findByText('mira@example.com')).closest(
+        '.user-row',
+      )
+      expect(row).toContainElement(screen.getByRole('alert'))
+    },
+  )
 })

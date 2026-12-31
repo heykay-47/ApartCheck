@@ -133,3 +133,45 @@ test('a password change submits once and announces a rejection', async ({
   ).toBeEnabled()
   expect(requests).toBe(1)
 })
+
+test('a failed password reset is announced after its row is filtered out', async ({
+  page,
+  session,
+}) => {
+  await session.signIn(admin)
+  const technician = await session.createAccount({
+    role: 'technician',
+    name: 'Filtered Technician',
+  })
+  let fail = () => {}
+  const failed = new Promise<void>((resolve) => {
+    fail = resolve
+  })
+  await page.route('**/api/users/*/reset-password', async (route) => {
+    await failed
+    await route.fulfill({
+      status: 503,
+      json: {
+        error: {
+          code: 'UNAVAILABLE',
+          message: 'Try again shortly.',
+          requestId: 'browser-suite',
+        },
+      },
+    })
+  })
+
+  await page
+    .getByRole('button', {
+      name: `Issue new temporary password for ${technician.name}`,
+    })
+    .click()
+  await page.getByLabel('Role').selectOption('admin')
+  await expect(page.getByText(admin.email)).toBeVisible()
+  await expect(page.getByText(technician.email)).toHaveCount(0)
+
+  fail()
+  await expect(page.getByRole('alert')).toHaveText(
+    `The request for a new temporary password for ${technician.name} failed. Try again shortly.`,
+  )
+})
