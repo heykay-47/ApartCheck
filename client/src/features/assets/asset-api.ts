@@ -10,7 +10,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { ApiError, advanceSession, api, sessionRequest } from '../../app/api'
+import { api, apiBlob } from '../../app/api'
 
 export type { Asset, AssetCategory }
 export type AssetFilters = {
@@ -126,16 +126,7 @@ export function useArchiveAsset() {
     },
   })
 }
-export async function fetchAssetQr(id: string) {
-  return sessionRequest(`/api/assets/${id}/qr.svg`, {}, async (response) => {
-    if (!response.ok) {
-      if (response.status === 401) await advanceSession()
-      throw new ApiError(
-        response.status,
-        response.status === 401 ? 'UNAUTHENTICATED' : 'REQUEST_FAILED',
-        'QR image unavailable.',
-      )
-    }
-    return URL.createObjectURL(await response.blob())
-  })
+
+export function fetchAssetQr(id: string, signal: AbortSignal) {
+  return apiBlob(`/api/assets/${id}/qr.svg`, signal)
 }

@@ -130,16 +130,10 @@ export async function api<T>(
 
 export async function apiBlob(
   path: string,
-  init: RequestInit = {},
-  options: SessionRequestOptions = {},
+  signal: AbortSignal,
 ): Promise<Blob> {
-  return sessionRequest(
-    path,
-    init,
-    async (response) => {
-      if (!response.ok) await throwApiError(response)
-      return response.blob()
-    },
-    options,
-  )
+  return sessionRequest(path, { signal }, async (response) => {
+    if (!response.ok) await throwApiError(response)
+    return response.blob()
+  })
 }

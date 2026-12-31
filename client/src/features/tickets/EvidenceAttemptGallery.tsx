@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { ApiError } from '../../app/api'
 import {
-  ApiError,
-  getSessionGeneration,
-  subscribeSessionGeneration,
-} from '../../app/api'
+  useProtectedImage,
+  type ProtectedImage,
+} from '../../app/use-protected-image'
 import { Feedback } from '../../components/Feedback'
 import { Modal } from '../../components/Modal'
 import {
@@ -20,23 +20,13 @@ function outcomeLabel(outcome: TicketEvidenceAttempt['outcome']) {
       : 'Verified'
 }
 
-function viewError(error: unknown) {
-  return error instanceof ApiError
-    ? error.message
+function viewError(image: ProtectedImage | null) {
+  if (image?.status === 'undecodable')
+    return 'Evidence image could not be displayed. Try again.'
+  if (image?.status !== 'failed') return undefined
+  return image.error instanceof ApiError
+    ? image.error.message
     : 'Evidence image is unavailable. Try again.'
-}
-
-function releaseEvidenceResources(
-  requestRef: { current: AbortController | null },
-  objectUrlRef: { current: string | null },
-) {
-  const request = requestRef.current
-  requestRef.current = null
-  request?.abort()
-
-  const objectUrl = objectUrlRef.current
-  objectUrlRef.current = null
-  if (objectUrl) URL.revokeObjectURL(objectUrl)
 }
 
 export function EvidenceAttemptGallery({
@@ -47,73 +37,12 @@ export function EvidenceAttemptGallery({
   attempts: TicketEvidenceAttempt[]
 }) {
   const fallbackFocusRef = useRef<HTMLElement | null>(null)
-  const requestRef = useRef<AbortController | null>(null)
-  const objectUrlRef = useRef<string | null>(null)
-  const [view, setView] = useState<{
-    photo: TicketEvidence
-    url?: string
-    error?: string
-    pending: boolean
-  } | null>(null)
+  const [viewedId, setViewedId] = useState<string | null>(null)
+  const { image, load, release, rejectImage } = useProtectedImage()
 
-  useEffect(() => {
-    const unsubscribe = subscribeSessionGeneration(() => {
-      releaseEvidenceResources(requestRef, objectUrlRef)
-      setView(null)
-    })
-    return () => {
-      unsubscribe()
-      releaseEvidenceResources(requestRef, objectUrlRef)
-    }
-  }, [])
-
-  async function load(photo: TicketEvidence) {
-    releaseEvidenceResources(requestRef, objectUrlRef)
-    const generation = getSessionGeneration()
-    const controller = new AbortController()
-    requestRef.current = controller
-    setView({ photo, pending: true })
-    try {
-      const blob = await getTicketEvidenceImage(
-        ticketId,
-        photo.id,
-        controller.signal,
-      )
-      if (
-        controller.signal.aborted ||
-        requestRef.current !== controller ||
-        generation !== getSessionGeneration()
-      )
-        return
-      const objectUrl = URL.createObjectURL(blob)
-      objectUrlRef.current = objectUrl
-      setView({ photo, url: objectUrl, pending: false })
-    } catch (error) {
-      if (
-        controller.signal.aborted ||
-        requestRef.current !== controller ||
-        generation !== getSessionGeneration() ||
-        (error instanceof DOMException && error.name === 'AbortError')
-      )
-        return
-      setView({ photo, error: viewError(error), pending: false })
-    } finally {
-      if (requestRef.current === controller) requestRef.current = null
-    }
-  }
-
-  function imageLoadFailed(photo: TicketEvidence) {
-    releaseEvidenceResources(requestRef, objectUrlRef)
-    setView({
-      photo,
-      error: 'Evidence image could not be displayed. Try again.',
-      pending: false,
-    })
-  }
-
-  function closeView() {
-    releaseEvidenceResources(requestRef, objectUrlRef)
-    setView(null)
+  function viewPhoto(photo: TicketEvidence) {
+    setViewedId(photo.id)
+    void load((signal) => getTicketEvidenceImage(ticketId, photo.id, signal))
   }
 
   return (
@@ -137,10 +66,12 @@ export function EvidenceAttemptGallery({
             {attempt.photos.map((photo, index) => {
               const photoNumber = photo.displayOrder ?? index + 1
               const label = `evidence photo ${photoNumber} from submission attempt ${attempt.setNumber}`
-              const current = view?.photo.id === photo.id ? view : null
+              const current = viewedId === photo.id ? image : null
+              const pending = current?.status === 'loading'
+              const error = viewError(current)
               return (
                 <li className="evidence-photo" key={photo.id}>
-                  {current?.url ? null : (
+                  {current?.status === 'ready' ? null : (
                     <div
                       className="evidence-photo-placeholder"
                       role="img"
@@ -153,25 +84,25 @@ export function EvidenceAttemptGallery({
                     type="button"
                     onClick={(event) => {
                       fallbackFocusRef.current = event.currentTarget
-                      void load(photo)
+                      viewPhoto(photo)
                     }}
-                    disabled={current?.pending}
+                    disabled={pending}
                   >
-                    {current?.pending ? 'Loading evidence…' : `View ${label}`}
+                    {pending ? 'Loading evidence…' : `View ${label}`}
                   </button>
-                  {current?.error ? (
+                  {error ? (
                     <>
-                      <Feedback message={current.error} />
-                      <button type="button" onClick={() => void load(photo)}>
+                      <Feedback message={error} />
+                      <button type="button" onClick={() => viewPhoto(photo)}>
                         Retry viewing {label}
                       </button>
                     </>
                   ) : null}
-                  {current?.url ? (
+                  {current?.status === 'ready' ? (
                     <Modal
                       labelledBy={`evidence-view-${photo.id}`}
                       className="credential-dialog evidence-view-dialog"
-                      onClose={closeView}
+                      onClose={release}
                       fallbackFocusRef={fallbackFocusRef}
                     >
                       <h2 id={`evidence-view-${photo.id}`}>
@@ -180,9 +111,9 @@ export function EvidenceAttemptGallery({
                       <img
                         src={current.url}
                         alt={`Evidence photo ${photoNumber} from submission attempt ${attempt.setNumber}`}
-                        onError={() => imageLoadFailed(photo)}
+                        onError={rejectImage}
                       />
-                      <button type="button" onClick={closeView}>
+                      <button type="button" onClick={release}>
                         Close photo
                       </button>
                     </Modal>

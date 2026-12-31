@@ -275,11 +275,9 @@ export function useRemoveTicketEvidence(id: string) {
 export function getTicketEvidenceImage(
   id: string,
   evidenceId: string,
-  signal?: AbortSignal,
+  signal: AbortSignal,
 ) {
-  return apiBlob(`/api/tickets/${id}/evidence/${evidenceId}/view`, {
-    ...(signal ? { signal } : {}),
-  })
+  return apiBlob(`/api/tickets/${id}/evidence/${evidenceId}/view`, signal)
 }
 
 export function useStartTicketWork(id: string) {
