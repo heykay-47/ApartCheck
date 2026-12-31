@@ -4,6 +4,7 @@
   "description": "Phase 1 accountability ledger for apartment fixtures",
   "scripts": {
     "dev": "concurrently -k \"npm run dev -w server\" \"npm run dev -w client\"",
+    "verify:release": "node scripts/verify-release.mjs",
     "build": "npm run build -w client && npm run build -w server",
     "test": "npm run test -w server && npm run test -w client",
     "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
