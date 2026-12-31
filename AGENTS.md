@@ -16,18 +16,18 @@
 
 ## Verification
 
-- CI order: `npm ci`, `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run verify:release`, `npx playwright install --with-deps chromium`, `npm run test:e2e`, `npm run test:a11y`. Keep E2E and a11y sequential because both own frontend port `5173`; browser server setup injects fake image storage and needs no Cloudinary credentials.
-- Focus server test: `npm run test -w server -- tests/integration/auth.test.ts`.
-- Focus client test: `npm run test -w client -- src/features/assets/assets.test.tsx`.
-- Run browser suites through `npm run test:e2e` and `npm run test:a11y`, which accept Playwright arguments after `--`. `client/e2e/support/run.ts` checks ports `5173` and `3000`, picks a disk-backed temp directory (or checks yours in `TMPDIR`), and fails a run that leaves a listener or MongoDB data behind. Plain `npx playwright test` skips those checks. If `3000` is occupied, set `E2E_SERVER_PORT=3301`.
-- Browser specs import `test`, `expect`, and helpers from `client/e2e/support/fixtures.ts`; ESLint rejects direct Playwright and axe imports. `bootstrap.setup.ts` creates the Administrator on each fresh stack before any spec, so a spec starts with `session.signIn(admin)`.
+- Run the gates in `.github/workflows/ci.yml` in order, one at a time. `npm run verify:release` tests the release in `render.yaml`.
+- Run browser suites through `npm run test:e2e` and `npm run test:a11y`; plain `npx playwright test` skips their port, temp-space, and teardown checks. If port `3000` is taken, set `E2E_SERVER_PORT=3301` instead of stopping its owner. Add new specs to `client/package.json` to include them reliably in CI; pass a path after `--` to run one before that.
+- Components send mutations with `useAction` and `ActionButton`, read with `useRead`, load protected images with `useProtectedImage`, and open dialogs with `Modal` or `ConfirmDialog`. Browser specs import from `client/e2e/support/fixtures.ts`. `npm run lint` catches the usual ways to break these, not every one. In `eslint.config.js`, a later entry's options replace earlier ones for the same rule and files, so add a `no-restricted-*` selector or import to the entry that already applies.
+- `npm run typecheck` checks Society, Unit, User, and Asset responses against `contracts/api.d.ts`.
+- Focus one test by its path in the workspace. `npm run test -w server -- tests/integration/ticket-evidence.test.ts` covers `ticket-evidence-writes.ts`, which owns evidence commit and cleanup. `npm exec -w client -- vitest run src/styles/scope.test.tsx` checks that a feature stylesheet, print rules aside, stays inside its `.<feature>-page` root.
 
 ## Invariants
 
 - Product UI supports one society, but every resource query must include authenticated `societyId`; isolation tests create a second society directly.
 - Roles are exactly `admin`, `resident`, `technician`. Asset categories are exactly `lift`, `plumbing`, `electrical`.
 - Browser code never reads JWTs. Sessions use an HttpOnly cookie; password reset, disable, and recovery increment `tokenVersion`.
-- API collections use `{ assets|units|users, pagination }`; single resources use named envelopes. Errors use `{ error: { code, message, fieldErrors?, requestId } }`.
+- Ticket responses also use named envelopes, but `contracts/` does not type them. Errors use `{ error: { code, message, fieldErrors?, requestId } }`.
 - Temporary passwords may appear only in creation/reset/recovery responses and one UI handoff; never persist them in query/mutation cache, storage, logs, or models.
 - Unknown, archived, malformed-ID, and cross-society QR lookups must remain indistinguishable `404` responses.
 - Ticket Evidence queries must include authenticated `societyId` and `ticketId`; provider IDs never authorize access. Only the assigned Technician can upload or remove active evidence during assigned/in-progress work. Submission seals an immutable evidence set; sealed photos have no ordinary deletion path. Authorized evidence reads stream same-origin image bytes with `private, no-store`; Cloudinary signed URLs remain internal adapter details and never enter Ticket/browser cache state or persisted DTOs. Limits are 8 MiB per photo, five active photos per Ticket, and 40 MiB per request.
