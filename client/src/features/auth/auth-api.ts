@@ -32,6 +32,7 @@ export function useLogin() {
         },
         { ignoreSessionBoundary: true },
       ),
+    gcTime: 0,
     onSuccess: async (data) => {
       await advanceSession()
       client.setQueryData(['current-user'], data)
@@ -57,6 +58,7 @@ export function useChangePassword() {
         method: 'POST',
         body: JSON.stringify(input),
       }),
+    gcTime: 0,
     onSuccess: (data) => client.setQueryData(['current-user'], data),
   })
 }

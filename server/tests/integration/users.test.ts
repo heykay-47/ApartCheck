@@ -165,6 +165,37 @@ describe('user administration', () => {
     expect(denied.status).toBe(403)
   })
 
+  it('disables an admin only while another active admin remains', async () => {
+    const society = await createSocietyFixture()
+    const [admin, secondAdmin] = await Promise.all(
+      [0, 1].map(() =>
+        createUserFixture({
+          societyId: society._id,
+          role: 'admin',
+          mustChangePassword: false,
+        }),
+      ),
+    )
+    await createUserFixture({ role: 'admin' })
+    const app = createApp()
+    const session = await login(app, admin!.email)
+    const disable = (id: string) =>
+      request(app)
+        .patch(`/api/users/${id}/status`)
+        .set('Cookie', session)
+        .send({ active: false })
+
+    expect((await disable(secondAdmin!.id)).status).toBe(200)
+
+    const refused = await disable(admin!.id)
+    expect(refused.status).toBe(409)
+    expect(refused.body.error.code).toBe('LAST_ACTIVE_ADMIN')
+    expect(
+      (await request(app).get('/api/test/protected').set('Cookie', session))
+        .status,
+    ).toBe(200)
+  })
+
   it('invalidates sessions on reset, disable, and re-enable, and protects last admin', async () => {
     const society = await createSocietyFixture()
     const admin = await createUserFixture({

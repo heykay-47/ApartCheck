@@ -689,10 +689,10 @@ body,
 }
 
 /* Dialogs */
+/* The browser pins a modal dialog to every edge, so top and left need releasing. */
 .confirm-panel {
   position: fixed;
-  right: 24px;
-  bottom: 24px;
+  inset: auto 24px 24px auto;
   z-index: 2;
   max-width: 440px;
   padding: var(--duna-layout-panel-padding);

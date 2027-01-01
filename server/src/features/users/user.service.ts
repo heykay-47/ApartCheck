@@ -3,7 +3,7 @@ import { AppError } from '../../http/app-error.js'
 import { generateTemporaryPassword, hashPassword } from '../auth/password.js'
 import { UnitModel } from '../units/unit.model.js'
 import { guardSocietyMutation } from '../societies/society-transaction.js'
-import { UserModel, type UserRole } from './user.model.js'
+import { UserModel } from './user.model.js'
 import type {
   UserCreateInput,
   UserListInput,
@@ -43,10 +43,8 @@ function safe(user: Parameters<typeof serializeSafeUser>[0]) {
 async function assertLastAdmin(
   societyId: string,
   targetId: string,
-  nextRole: UserRole,
   session: mongoose.ClientSession,
 ): Promise<void> {
-  if (nextRole === 'admin') return
   const target = await UserModel.findOne({
     _id: targetId,
     societyId,
@@ -157,7 +155,7 @@ export const UserService = {
         throw new AppError(400, 'VALIDATION_ERROR', 'Residents require a unit.')
       if (nextRole === 'resident')
         await assertUnit(societyId, String(nextUnit), session)
-      await assertLastAdmin(societyId, id, nextRole, session)
+      if (nextRole !== 'admin') await assertLastAdmin(societyId, id, session)
       const updated = await UserModel.findOneAndUpdate(
         { _id: id, societyId },
         {
@@ -179,7 +177,7 @@ export const UserService = {
         .session(session)
         .select('+tokenVersion')
       if (!current) throw notFound()
-      if (!active) await assertLastAdmin(societyId, id, current.role, session)
+      if (!active) await assertLastAdmin(societyId, id, session)
       const updated = await UserModel.findOneAndUpdate(
         { _id: id, societyId },
         { $set: { active }, $inc: { tokenVersion: 1 } },

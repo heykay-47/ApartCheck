@@ -238,6 +238,71 @@ describe('auth routes', () => {
     expect(screen.getAllByRole('main')).toHaveLength(1)
   })
 
+  it.each([
+    {
+      name: 'a changed password',
+      path: '/change-password',
+      fields: ['Current password', 'New password'],
+      submit: 'Save password',
+      signedIn: true,
+      status: 200,
+    },
+    {
+      name: 'a rejected sign-in',
+      path: '/login',
+      fields: ['Password'],
+      submit: 'Sign in',
+      signedIn: false,
+      status: 401,
+    },
+  ])(
+    'drops $name from memory once the form closes',
+    async ({ path, fields, submit, signedIn, status }) => {
+      const user = userEvent.setup()
+      const account = {
+        user: { id: '1', role: 'resident', mustChangePassword: false },
+      }
+      vi.spyOn(globalThis, 'fetch').mockImplementation(async (_input, init) =>
+        init?.method === 'POST'
+          ? new Response(JSON.stringify(account), { status })
+          : new Response(JSON.stringify(signedIn ? account : {}), {
+              status: signedIn ? 200 : 401,
+            }),
+      )
+      const router = createMemoryRouter(routes, { initialEntries: [path] })
+      const view = render(
+        <QueryClientProvider client={queryClient}>
+          <RouterProvider router={router} />
+        </QueryClientProvider>,
+      )
+      if (!signedIn)
+        await user.type(
+          await screen.findByLabelText('Email'),
+          'mira@example.com',
+        )
+      for (const field of fields)
+        await user.type(await screen.findByLabelText(field), 'typed-password')
+      await user.click(screen.getByRole('button', { name: submit }))
+      await waitFor(() =>
+        expect(
+          vi
+            .mocked(globalThis.fetch)
+            .mock.calls.some(([, init]) => init?.method === 'POST'),
+        ).toBe(true),
+      )
+      await waitFor(() => expect(queryClient.isMutating()).toBe(0))
+      view.unmount()
+
+      await waitFor(() => {
+        const held = queryClient
+          .getMutationCache()
+          .getAll()
+          .map(({ state }) => state.variables)
+        expect(JSON.stringify(held)).not.toContain('typed-password')
+      })
+    },
+  )
+
   it('shows access denied for resident admin navigation', async () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(

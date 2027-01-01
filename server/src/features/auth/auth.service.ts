@@ -7,6 +7,8 @@ import type { BootstrapInput } from './auth.schema.js'
 
 const invalidCredentials = () =>
   new AppError(401, 'INVALID_CREDENTIALS', 'Invalid email or password.')
+const invalidSession = () =>
+  new AppError(401, 'INVALID_SESSION', 'Invalid session.')
 
 function isSocietySingletonDuplicate(error: unknown): boolean {
   return (
@@ -102,8 +104,14 @@ export async function changeOwnPassword(
   const user = await UserModel.findOne({ _id: userId, active: true }).select(
     '+passwordHash +tokenVersion',
   )
-  if (!user || !(await verifyPassword(currentPassword, user.passwordHash))) {
-    throw invalidCredentials()
+  if (!user) throw invalidSession()
+  if (!(await verifyPassword(currentPassword, user.passwordHash))) {
+    // Not 401: the session is still valid, and the client signs out on any 401.
+    throw new AppError(
+      400,
+      'CURRENT_PASSWORD_INCORRECT',
+      'Current password is incorrect.',
+    )
   }
 
   const passwordHash = await hashPassword(newPassword)
@@ -115,6 +123,6 @@ export async function changeOwnPassword(
     },
     { returnDocument: 'after' },
   ).select('+tokenVersion')
-  if (!updated) throw new AppError(401, 'INVALID_SESSION', 'Invalid session.')
+  if (!updated) throw invalidSession()
   return updated
 }
