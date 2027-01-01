@@ -102,6 +102,32 @@ describe('authentication lifecycle', () => {
     ).toBe(200)
   })
 
+  it('rejects a wrong current password without ending the session', async () => {
+    const user = await createUserFixture({ mustChangePassword: false })
+    const app = createApp()
+    const session = cookie(
+      await request(app)
+        .post('/api/auth/login')
+        .send({ email: user.email, password }),
+    )
+
+    const rejected = await request(app)
+      .post('/api/auth/change-password')
+      .set('Cookie', session)
+      .send({
+        currentPassword: 'mistyped-password',
+        newPassword: 'new-apartcheck-password',
+      })
+
+    // The client signs out on any 401.
+    expect(rejected.status).toBe(400)
+    expect(rejected.body.error.code).toBe('CURRENT_PASSWORD_INCORRECT')
+    expect(
+      (await request(app).get('/api/test/protected').set('Cookie', session))
+        .status,
+    ).toBe(200)
+  })
+
   it('populates actor token version and applies shared protection to every resource route', async () => {
     const user = await createUserFixture({ mustChangePassword: false })
     const app = createApp()
